@@ -1,0 +1,27 @@
+{
+  "id": "qstore",
+  "name": "QStore",
+  "tagline": "The QStore client. Browse and install internal apps in one click.",
+  "description": "The native QStore client for macOS.\n\nBrowse every internal app, install with one click, and see at a glance which of your apps have updates waiting.\n\nInstalling through this app avoids the Gatekeeper prompt entirely: downloads made here never carry the quarantine flag that makes macOS refuse un-notarized apps. Every download is checked against its SHA-256 before anything is written to Applications.\n\nInstall this once and every other app in the store becomes a single click from the website.",
+  "category": "Internal Tools",
+  "author": "Amjad K",
+  "authorEmail": "amjadk@qburst.com",
+  "repository": "",
+  "bundleId": "com.qburst.qstore",
+  "releases": [
+    {
+      "version": "1.0.0",
+      "build": "1",
+      "date": "2026-07-30T03:02:42+00:00",
+      "file": "qstore-1.0.0.zip",
+      "length": 520422,
+      "sha256": "4ebcbaf4d91cafa3fd38a1c820aa9bbddf982868a4a6f238cfa000cbf675a91f",
+      "edSignature": "GSPWclw6hmOaVWC6hUosaKz5ERyFW1EvODVU7b+uUsrSeBGv8ISW83StRhHkpyz4/ZSF9N6hO82hAhsGhMSiDA==",
+      "minimumSystemVersion": "13.0",
+      "notes": "First release. Browse, search, install and update; handles qstore:// links from the website.",
+      "publishedBy": "Amjad K",
+      "publishedByEmail": "amjadk@qburst.com"
+    }
+  ],
+  "icon": "icons/qstore.png"
+}
