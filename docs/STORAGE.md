@@ -61,39 +61,82 @@ That third point is what disqualifies most consumer file-sharing services.
 
 ## Options, ranked for this store
 
-### 1. Cloudflare R2 — recommended
+### 1. Backblaze B2 — recommended
 
-10 GB free storage, and **egress is free**, which is the part that normally
-costs money elsewhere. Plus 1M Class A and 10M Class B operations/month, which
-an internal store will never approach. Same account and same CLI you already use.
+10 GB always free, and **unlimited free egress through Cloudflare**, because B2
+is in the Bandwidth Alliance. Since the store already sits on Cloudflare, that
+makes downloads unmetered — the only real limit is the 10 GB of storage, about
+100 releases of a 100 MB app.
 
-R2 has to be switched on once in the dashboard (**R2 → Enable**). Note that this
-runs through a checkout flow that generally wants a card on file, even though
-usage inside the free tier is not billed. Then:
+**You have to do these two steps** — creating accounts and handling API keys are
+not things this tooling does for you:
 
-```bash
-npx wrangler r2 bucket create qstore-artifacts
+1. Sign up at [backblaze.com](https://www.backblaze.com/sign-up/cloud-storage)
+   and create a **public** bucket, e.g. `qstore-artifacts`.
+   Public matters: Sparkle and the `curl` installer fetch anonymously.
+2. **App Keys → Add a New Application Key**, restricted to that bucket, with
+   *Read and Write* access. Note the `keyID` and `applicationKey` — the secret
+   is shown only once.
+
+B2 then displays an **Endpoint** like `s3.us-west-004.backblazeb2.com`. The
+`us-west-004` part is the region. Put both in `config.json`:
+
+```json
+{
+  "artifactBaseUrl": "https://f004.backblazeb2.com/file/qstore-artifacts",
+  "artifactStore": {
+    "backend": "s3",
+    "bucket": "qstore-artifacts",
+    "endpoint": "https://s3.us-west-004.backblazeb2.com",
+    "region": "us-west-004"
+  }
+}
 ```
 
-Enable public access on the bucket (**Settings → Public access**), point
-`artifactBaseUrl` at the `r2.dev` URL it gives you, then:
+The friendly download URL for a public B2 bucket is
+`https://f<NNN>.backblazeb2.com/file/<bucket>` — B2 shows it on any uploaded
+file's detail page. Use whatever it shows you rather than assembling it by hand.
+
+Credentials go in the **environment, never in `config.json`** — that file is
+committed, and a bucket key in git is a bucket key in everyone's clone:
+
+```bash
+export QSTORE_S3_KEY_ID=...
+export QSTORE_S3_APP_KEY=...
+```
+
+Then check the whole setup before trusting it with a release:
+
+```bash
+./bin/qstore storage
+```
+
+That prints the resolved config, confirms the credentials reach the bucket, and
+separately confirms **anonymous** reads work — which is a different question,
+and the one that breaks installs and Sparkle updates if you get it wrong.
+
+Finally:
 
 ```bash
 ./bin/qstore upload && ./bin/qstore deploy
 ```
 
-`upload` only sends archives the bucket does not already have, so re-running it
-after one new release does not re-send the back catalogue.
+`upload` skips objects already in the bucket, so re-running it after one new
+release does not re-send the back catalogue.
 
-**Ceiling:** ~100 releases of a 100 MB app, or ~250 of a 40 MB one, inside the
-free 10 GB. Pruning old releases — you only need the latest plus one rollback —
-makes that effectively unlimited.
+### 2. Cloudflare R2
 
-### 2. Backblaze B2
+Same 10 GB free and zero egress, same CLI you already use for deploys. The
+catch for a strictly-no-cost setup: R2 has to be enabled once in the dashboard,
+and that runs through a checkout flow which generally wants a card on file —
+even though usage inside the free tier is not billed.
 
-10 GB free, and B2 is in the Bandwidth Alliance with Cloudflare, so serving it
-through a Cloudflare domain makes egress free too. A good option if you want
-more headroom than R2's free tier, or would rather not enable R2.
+Two ways to use it:
+
+- **`backend: "r2-wrangler"`** — uploads through your existing `wrangler` OAuth
+  session, so there are no keys to manage at all.
+- **`backend: "s3"`** — R2 also speaks the S3 API. Endpoint is
+  `https://<account-id>.r2.cloudflarestorage.com` and region is `auto`.
 
 ### 3. GitHub Releases — free, but read the caveat
 
@@ -117,13 +160,47 @@ Google Drive, Dropbox, OneDrive and similar consumer services fail requirement
 expiring links, or rate limits that surface as random install failures. Do not
 use them as the artifact host.
 
-## Also worth doing once artifacts get large
+## Once storage is live: take artifacts out of git
 
-Take `artifacts/` out of git, or move it to Git LFS. Once binaries live in
-object storage, committing them as well means every release is stored twice and
-the repo grows forever. The registry JSON is the source of truth and records the
-SHA-256 of every artifact, so integrity is still verifiable without the bytes in
-git.
+Committing binaries *and* storing them in a bucket means every release is kept
+twice, and the repo grows forever. Add this to `.gitignore`:
 
-Keep running `./bin/qstore verify` wherever the artifacts do live — it re-checks
+```
+artifacts/*.zip
+```
+
+Nothing is lost. The registry JSON is the source of truth and records the
+SHA-256 of every artifact, so `qstore verify` still proves integrity — it just
+checks the bytes wherever they actually live.
+
+No history rewrite is needed, and this is worth being clear about because it is
+the usual reason people rush this decision. The expensive migration is *purging*
+old blobs from history. We only need to stop **adding** new ones. Whatever is
+already committed is small and can stay.
+
+### Why not Git LFS
+
+LFS looks like the obvious answer and is the wrong tool here, for three reasons
+specific to this project:
+
+1. **`git-lfs` is not installed on macOS by default** — not with the OS, not
+   with Xcode Command Line Tools. Every contributor would need
+   `brew install git-lfs` before they could publish.
+2. **The failure mode if they forget is actively misleading.** Without git-lfs, a
+   clone gets ~130-byte *pointer files* where the archives should be. `qstore
+   verify` then hashes the pointer, the hash does not match, and it reports
+   `sha256 MISMATCH - artifact was modified` — which reads as a tampering alert
+   and sends someone hunting for a security incident that does not exist. CI
+   hits the same wall: `actions/checkout` defaults to `lfs: false`.
+3. **Bandwidth is metered on exactly the operations this workflow performs.**
+   The free quota is 10 GiB storage and 10 GiB bandwidth per month, and
+   bandwidth is consumed by *every clone and every CI checkout* that pulls LFS
+   objects. On overage without a payment method, LFS is disabled until the next
+   calendar month — so publishing stops mid-month.
+
+The deeper problem is that LFS would have you paying bandwidth for the same
+bytes twice: once out of LFS to sign in CI, once out of the CDN to users. Object
+storage serves both from one place.
+
+Keep running `./bin/qstore verify` wherever the artifacts live — it re-checks
 every hash and signature.

@@ -5,6 +5,12 @@
   "tagline": "Internal Mac apps, built by us, for us.",
   "baseUrl": "https://qstore.pages.dev",
   "artifactBaseUrl": "",
+  "artifactStore": {
+    "backend": "",
+    "bucket": "",
+    "endpoint": "",
+    "region": ""
+  },
   "theme": {
     "bg": "#0F0F11",
     "panel": "#17171A",

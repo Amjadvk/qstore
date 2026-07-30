@@ -107,7 +107,8 @@ one place, not on every laptop.**
 | `qstore new <id>` | Scaffold a registry entry by hand. |
 | `qstore publish` | Package and register without submitting. |
 | `qstore submit` | Open a pull request for an already-published release. |
-| `qstore upload` | Push archives to the R2 bucket serving them. |
+| `qstore upload` | Push archives to the bucket serving them. |
+| `qstore storage` | Check artifact store config, keys and public reads. |
 | `qstore deploy` | Build and deploy to Cloudflare Pages. |
 | `qstore build` | Regenerate `dist/`. |
 | `qstore serve --lan` | Serve locally on this Mac's Wi-Fi address, for testing. |

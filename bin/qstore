@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
+import hmac
 import json
 import os
 import plistlib
@@ -23,6 +24,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 from email.utils import format_datetime
 from pathlib import Path
@@ -247,6 +251,115 @@ def ed_verify(path: Path, signature: str) -> bool:
         return True
     except (InvalidSignature, ValueError):
         return False
+
+
+# ----------------------------------------------------------- object storage
+#
+# Backblaze B2, Cloudflare R2 and plain S3 all speak the S3 API, so one
+# SigV4 signer covers every option. Implemented on the standard library
+# rather than boto3 so contributors need nothing beyond what QStore already
+# requires.
+
+
+def storage_config(cfg: dict) -> dict:
+    """Resolve the artifact store, with credentials from the environment only.
+
+    Keys are never read from or written to config.json - that file is
+    committed, and a bucket key in git is a bucket key in everyone's clone.
+    """
+    store = dict(cfg.get("artifactStore") or {})
+    store.setdefault("backend", "")
+    store.setdefault("bucket", "")
+    store.setdefault("endpoint", "")
+    store.setdefault("region", "")
+    store["keyId"] = os.environ.get("QSTORE_S3_KEY_ID", "")
+    store["appKey"] = os.environ.get("QSTORE_S3_APP_KEY", "")
+    return store
+
+
+def _sigv4(store: dict, method: str, key: str, payload_sha: str,
+           content_type: str = "") -> tuple:
+    """Return (url, headers) signed with AWS Signature Version 4."""
+    endpoint = store["endpoint"].rstrip("/")
+    if not endpoint.startswith("http"):
+        endpoint = "https://" + endpoint
+    host = urllib.parse.urlparse(endpoint).netloc
+
+    # Path-style addressing: /<bucket>/<key>. Both B2 and R2 accept it, and it
+    # avoids DNS propagation issues with freshly created buckets.
+    canonical_uri = "/" + urllib.parse.quote(
+        f"{store['bucket']}/{key}", safe="/~")
+
+    now = datetime.now(timezone.utc)
+    amz_date = now.strftime("%Y%m%dT%H%M%SZ")
+    datestamp = now.strftime("%Y%m%d")
+
+    headers = {
+        "host": host,
+        "x-amz-content-sha256": payload_sha,
+        "x-amz-date": amz_date,
+    }
+    if content_type:
+        headers["content-type"] = content_type
+
+    signed_headers = ";".join(sorted(headers))
+    canonical_headers = "".join(
+        f"{k}:{headers[k].strip()}\n" for k in sorted(headers))
+    canonical_request = "\n".join([
+        method, canonical_uri, "", canonical_headers, signed_headers, payload_sha,
+    ])
+
+    scope = f"{datestamp}/{store['region']}/s3/aws4_request"
+    string_to_sign = "\n".join([
+        "AWS4-HMAC-SHA256", amz_date, scope,
+        hashlib.sha256(canonical_request.encode()).hexdigest(),
+    ])
+
+    def sign(key_bytes, msg):
+        return hmac.new(key_bytes, msg.encode(), hashlib.sha256).digest()
+
+    k_date = sign(("AWS4" + store["appKey"]).encode(), datestamp)
+    k_region = sign(k_date, store["region"])
+    k_service = sign(k_region, "s3")
+    k_signing = sign(k_service, "aws4_request")
+    signature = hmac.new(
+        k_signing, string_to_sign.encode(), hashlib.sha256).hexdigest()
+
+    headers["Authorization"] = (
+        f"AWS4-HMAC-SHA256 Credential={store['keyId']}/{scope}, "
+        f"SignedHeaders={signed_headers}, Signature={signature}"
+    )
+    return endpoint + canonical_uri, headers
+
+
+def s3_request(store: dict, method: str, key: str, body: bytes = b"",
+               content_type: str = "") -> tuple:
+    """Perform a signed S3 request. Returns (status, response_bytes)."""
+    payload_sha = hashlib.sha256(body).hexdigest()
+    url, headers = _sigv4(store, method, key, payload_sha, content_type)
+    req = urllib.request.Request(url, data=body or None, method=method)
+    for name, value in headers.items():
+        req.add_header(name, value)
+    try:
+        with urllib.request.urlopen(req, timeout=300) as resp:
+            return resp.status, resp.read()
+    except urllib.error.HTTPError as exc:
+        return exc.code, exc.read()
+    except urllib.error.URLError as exc:
+        raise Fail(f"Could not reach {store['endpoint']}: {exc.reason}")
+
+
+def s3_exists(store: dict, key: str, expect_size: int = -1) -> bool:
+    status, _ = s3_request(store, "HEAD", key)
+    return status == 200
+
+
+def s3_put_file(store: dict, path: Path, key: str) -> None:
+    status, body = s3_request(
+        store, "PUT", key, path.read_bytes(), "application/zip")
+    if status not in (200, 201):
+        detail = body.decode("utf-8", "replace")[:400].strip()
+        raise Fail(f"Upload of {key} failed (HTTP {status}).\n{detail}")
 
 
 # ------------------------------------------------------------ bundle helpers
@@ -815,49 +928,159 @@ def cmd_submit(args) -> None:
     say("Once it is merged, CI rebuilds and deploys the store.")
 
 
-def cmd_upload(args) -> None:
-    """Push archives to the R2 bucket that serves them.
-
-    Only artifacts referenced by the registry are uploaded, and each is skipped
-    if an object of the same size is already there - so re-running after adding
-    one release does not re-send every previous one.
-    """
-    cfg = load_config()
-    bucket = args.bucket
-    if not cfg.get("artifactBaseUrl"):
-        warn("artifactBaseUrl is not set in config.json, so the store still")
-        warn("expects archives on the site host. Uploading anyway.")
-
-    npx = shutil.which("npx")
-    if not npx:
-        raise Fail("npx not found. Install Node: brew install node")
-
+def registry_artifacts() -> list:
+    """Every archive the registry currently references, newest first."""
     wanted = []
     for app in load_registry():
         for release in sorted_releases(app):
             src = ROOT / "artifacts" / release.get("file", "")
-            if src.exists():
+            if src.exists() and src not in wanted:
                 wanted.append(src)
+    return wanted
+
+
+def cmd_storage(args) -> None:
+    """Check the artifact store end to end before trusting it with a release."""
+    cfg = load_config()
+    store = storage_config(cfg)
+
+    step("Artifact store")
+    rows = [
+        ("backend", store["backend"] or "(none - archives served from the site host)"),
+        ("bucket", store["bucket"] or "-"),
+        ("endpoint", store["endpoint"] or "-"),
+        ("region", store["region"] or "-"),
+        ("artifactBaseUrl", cfg.get("artifactBaseUrl") or "-"),
+        ("credentials",
+         ("set" if (store["keyId"] and store["appKey"]) else "MISSING")
+         + "  (QSTORE_S3_KEY_ID / QSTORE_S3_APP_KEY)"),
+    ]
+    width = max(len(k) for k, _ in rows)
+    for label, value in rows:
+        say(f"{label.ljust(width)}  {value}")
+    creds = "set" if (store["keyId"] and store["appKey"]) else "MISSING"
+    print()
+
+    if store["backend"] != "s3":
+        warn("Nothing to check: artifactStore.backend is not 's3'.")
+        say("See docs/STORAGE.md to configure Backblaze B2 or R2.")
+        return
+    if creds == "MISSING":
+        raise Fail(
+            "No credentials in the environment. Export them for this shell:\n"
+            "  export QSTORE_S3_KEY_ID=...\n"
+            "  export QSTORE_S3_APP_KEY=...\n"
+            "They are deliberately not read from config.json, which is committed."
+        )
+
+    step("Checking bucket access")
+    # HEAD on the bucket root rather than a list: no query string to sign, and
+    # it answers exactly the question - do these credentials reach this bucket.
+    status, body = s3_request(store, "HEAD", "")
+    if status == 200:
+        ok("credentials accepted, bucket is reachable")
+    elif status in (401, 403):
+        raise Fail(
+            f"Bucket refused the credentials (HTTP {status}).\n"
+            "Check the key has write access to this exact bucket, and that "
+            "region/endpoint match the bucket's region.\n"
+            + body.decode("utf-8", "replace")[:300]
+        )
+    elif status == 404:
+        raise Fail(f"Bucket '{store['bucket']}' not found at {store['endpoint']}.")
+    else:
+        raise Fail(f"Unexpected HTTP {status}:\n"
+                   + body.decode("utf-8", "replace")[:300])
+
+    # Public reachability is a separate question from credentials: the bucket
+    # can accept uploads and still not serve them anonymously, which would
+    # break every install and every Sparkle update.
+    base = cfg.get("artifactBaseUrl")
+    artifacts = registry_artifacts()
+    if base and artifacts:
+        print()
+        step("Checking public read access")
+        probe = f"{base}/{artifacts[0].name}"
+        try:
+            req = urllib.request.Request(probe, method="HEAD")
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                ok(f"{resp.status}  {probe}")
+                ok("anonymous download works - installs and updates will too")
+        except urllib.error.HTTPError as exc:
+            warn(f"HTTP {exc.code} for {probe}")
+            warn("Uploads work but anonymous reads do not. Enable public access")
+            warn("on the bucket, or installs and Sparkle updates will fail.")
+        except urllib.error.URLError as exc:
+            warn(f"Could not reach {probe}: {exc.reason}")
+            warn("If nothing is uploaded yet, run ./bin/qstore upload first.")
+
+
+def cmd_upload(args) -> None:
+    """Push archives to the bucket that serves them.
+
+    Objects already present are skipped, so re-running after adding one release
+    does not re-send the back catalogue.
+    """
+    cfg = load_config()
+    store = storage_config(cfg)
+    if not cfg.get("artifactBaseUrl"):
+        warn("artifactBaseUrl is not set, so the store still expects archives")
+        warn("on the site host. Uploading anyway.")
+
+    wanted = registry_artifacts()
     if not wanted:
         raise Fail("No artifacts to upload.")
 
-    step(f"Uploading {len(wanted)} archive(s) to r2://{bucket}")
-    existing = subprocess.run(
-        [npx, "wrangler", "r2", "object", "list", bucket],
-        capture_output=True, text=True, cwd=str(ROOT),
-    ).stdout
+    backend = args.backend or store["backend"]
+    if backend == "s3":
+        if not (store["keyId"] and store["appKey"]):
+            raise Fail(
+                "No credentials in the environment:\n"
+                "  export QSTORE_S3_KEY_ID=...\n"
+                "  export QSTORE_S3_APP_KEY=...\n"
+                "Run ./bin/qstore storage to check the whole setup."
+            )
+        if not (store["bucket"] and store["endpoint"] and store["region"]):
+            raise Fail("artifactStore needs bucket, endpoint and region in config.json.")
+        step(f"Uploading {len(wanted)} archive(s) to {store['bucket']}")
+        sent = skipped = 0
+        for src in wanted:
+            if not args.force and s3_exists(store, src.name):
+                say(f"skip  {src.name} (already there)")
+                skipped += 1
+                continue
+            s3_put_file(store, src, src.name)
+            ok(f"sent  {src.name} ({human_size(src.stat().st_size)})")
+            sent += 1
 
-    sent = skipped = 0
-    for src in wanted:
-        if src.name in existing and not args.force:
-            say(f"skip  {src.name} (already uploaded)")
-            skipped += 1
-            continue
-        run([npx, "wrangler", "r2", "object", "put",
-             f"{bucket}/{src.name}", "--file", str(src),
-             "--content-type", "application/zip"], cwd=str(ROOT))
-        ok(f"sent  {src.name} ({human_size(src.stat().st_size)})")
-        sent += 1
+    elif backend == "r2-wrangler":
+        # Uses the existing wrangler OAuth session, so no keys are needed.
+        npx = shutil.which("npx")
+        if not npx:
+            raise Fail("npx not found. Install Node: brew install node")
+        bucket = store["bucket"] or args.bucket
+        step(f"Uploading {len(wanted)} archive(s) to r2://{bucket}")
+        existing = subprocess.run(
+            [npx, "wrangler", "r2", "object", "list", bucket],
+            capture_output=True, text=True, cwd=str(ROOT),
+        ).stdout
+        sent = skipped = 0
+        for src in wanted:
+            if src.name in existing and not args.force:
+                say(f"skip  {src.name} (already there)")
+                skipped += 1
+                continue
+            run([npx, "wrangler", "r2", "object", "put",
+                 f"{bucket}/{src.name}", "--file", str(src),
+                 "--content-type", "application/zip"], cwd=str(ROOT))
+            ok(f"sent  {src.name} ({human_size(src.stat().st_size)})")
+            sent += 1
+    else:
+        raise Fail(
+            "No artifact store configured. Set artifactStore.backend in "
+            "config.json to 's3' (Backblaze B2, R2 or any S3) or 'r2-wrangler'.\n"
+            "See docs/STORAGE.md."
+        )
 
     print()
     step(f"{sent} uploaded, {skipped} already present")
@@ -1375,10 +1598,16 @@ def main() -> int:
     p.add_argument("--app", required=True, help="registry id")
     p.set_defaults(func=cmd_submit)
 
-    p = sub.add_parser("upload", help="push archives to the R2 bucket serving them")
-    p.add_argument("--bucket", default="qstore-artifacts", help="R2 bucket name")
+    p = sub.add_parser("upload", help="push archives to the bucket serving them")
+    p.add_argument("--backend", choices=["s3", "r2-wrangler"],
+                   help="override artifactStore.backend")
+    p.add_argument("--bucket", default="qstore-artifacts",
+                   help="bucket name (r2-wrangler only; s3 uses config)")
     p.add_argument("--force", action="store_true", help="re-upload existing objects")
     p.set_defaults(func=cmd_upload)
+
+    p = sub.add_parser("storage", help="check artifact store config and access")
+    p.set_defaults(func=cmd_storage)
 
     p = sub.add_parser("deploy", help="build and deploy dist/ to Cloudflare Pages")
     p.add_argument("--project", default="qstore", help="Cloudflare Pages project name")
