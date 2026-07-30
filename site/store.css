@@ -502,6 +502,14 @@ pre.cmd code {
   font-size: 13.5px; line-height: 1.6; color: var(--ink-2);
 }
 .callout strong { color: var(--ink); }
+.callout code { background: rgba(0, 0, 0, .28); }
+/* The tip sits directly under the command, so it stays visually quieter than
+   the rule callout further down. */
+.callout-tip {
+  background: var(--panel-2);
+  border-color: var(--line);
+}
+.callout-tip .muted { color: var(--ink-3); font-size: 12.5px; }
 
 @media (max-width: 520px) {
   .tabs { grid-template-columns: 1fr; }

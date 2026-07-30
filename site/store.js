@@ -279,10 +279,14 @@
         '<pre class="cmd cmd-hero"><code>./bin/qstore ship ~/Desktop/MyApp.app' +
         "</code></pre>" +
 
-        '<p class="muted"><strong>Tip:</strong> type ' +
-        "<code>./bin/qstore ship&nbsp;</code> then drag your <code>.app</code> " +
-        "from Finder onto the Terminal window &mdash; it fills in the path for " +
-        "you, so you never have to type it.</p>" +
+        '<div class="callout callout-tip">' +
+          "<strong>Tip: don't type the path.</strong> Type " +
+          "<code>./bin/qstore ship</code>, then <strong>press the space bar</strong>, " +
+          "then drag your <code>.app</code> from Finder onto the Terminal " +
+          "window. It fills in the path for you." +
+          '<br><span class="muted">Dragging does not add that space itself, and ' +
+          "without it you get an error.</span>" +
+        "</div>" +
 
         "<h3>What happens next</h3>" +
         '<ol class="plain-steps">' +

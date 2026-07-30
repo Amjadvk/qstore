@@ -20,6 +20,7 @@ import hmac
 import json
 import os
 import plistlib
+import re
 import shutil
 import subprocess
 import sys
@@ -1683,8 +1684,37 @@ def write_install_script(app: dict, release: dict, cfg: dict) -> None:
 # --------------------------------------------------------------------- main
 
 
+class Parser(argparse.ArgumentParser):
+    """argparse, but it recognises the mistake people actually make.
+
+    Dragging a file onto Terminal after typing `ship` produces
+    `ship/Users/...` with no space, and argparse's default reply is a wall of
+    valid choices that never mentions the space.
+    """
+
+    def error(self, message):
+        match = re.search(r"invalid choice: '([^']+)'", message)
+        if match:
+            bad = match.group(1)
+            for name in ("ship", "publish", "submit", "new", "sign", "verify"):
+                if bad.startswith(name) and len(bad) > len(name):
+                    rest = bad[len(name):]
+                    if rest[0] in "/~.":
+                        quoted = rest if " " not in rest else f'"{rest}"'
+                        sys.stderr.write(
+                            f"\n\033[31merror\033[0m Missing a space after "
+                            f"'{name}'.\n\n"
+                            f"  You typed:  {name}{rest}\n"
+                            f"  Try:        ./bin/qstore {name} {quoted}\n\n"
+                            "  (Dragging a file onto Terminal does not add the "
+                            "space for you.)\n"
+                        )
+                        sys.exit(2)
+        super().error(message)
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(
+    parser = Parser(
         prog="qstore", description="Internal Mac app store, no Apple fees required."
     )
     sub = parser.add_subparsers(dest="command", required=True)
