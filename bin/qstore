@@ -420,6 +420,13 @@ def adhoc_sign(app_bundle: Path) -> None:
 
     Nested code is signed inside-out; --deep is deliberately avoided because it
     does not correctly re-sign nested bundles that carry their own entitlements.
+
+    Deliberately NOT --options runtime. Hardened runtime turns on library
+    validation, which requires every loaded framework to share the main
+    executable's Team ID. Ad-hoc signatures have no Team ID, so an app that
+    embeds a framework fails validation and dies at launch with
+    "Library not loaded: ... (code signature ...)". Since these apps are not
+    notarized, hardened runtime buys nothing here and breaks framework loading.
     """
     nested = []
     frameworks = app_bundle / "Contents" / "Frameworks"
@@ -438,7 +445,7 @@ def adhoc_sign(app_bundle: Path) -> None:
         ])
     run([
         "/usr/bin/codesign", "--force", "--sign", "-",
-        "--options", "runtime", "--timestamp=none", str(app_bundle),
+        "--timestamp=none", str(app_bundle),
     ])
 
 
@@ -615,7 +622,20 @@ def cmd_publish(args) -> None:
     strip_quarantine(staged)
 
     if is_signed(staged) and not args.resign:
-        ok("bundle already carries a valid signature - left untouched")
+        # An ad-hoc signature with hardened runtime plus an embedded framework
+        # is a launch crash: library validation rejects the framework because
+        # ad-hoc code has no Team ID to match. Re-sign rather than ship it.
+        flags = subprocess.run(
+            ["/usr/bin/codesign", "-d", "--verbose=2", str(staged)],
+            capture_output=True, text=True).stderr
+        has_frameworks = (staged / "Contents" / "Frameworks").exists()
+        if has_frameworks and "runtime" in flags and "adhoc" in flags:
+            warn("bundle is ad-hoc signed with hardened runtime and embeds a")
+            warn("framework - that combination crashes at launch. Re-signing.")
+            adhoc_sign(staged)
+            ok("re-signed without hardened runtime")
+        else:
+            ok("bundle already carries a valid signature - left untouched")
     else:
         adhoc_sign(staged)
         ok("ad-hoc signed (codesign --sign -)")
