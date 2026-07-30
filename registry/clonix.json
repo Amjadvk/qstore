@@ -1,0 +1,27 @@
+{
+  "id": "clonix",
+  "name": "Clonix",
+  "tagline": "Clone any macOS app into a fully independent copy.",
+  "description": "Clone any macOS app into a fully independent copy.",
+  "category": "Utilities",
+  "author": "Amjad K",
+  "authorEmail": "amjadk@qburst.com",
+  "repository": "",
+  "bundleId": "com.clonix.app",
+  "releases": [
+    {
+      "version": "1.0",
+      "build": "1",
+      "date": "2026-07-30T02:48:50+00:00",
+      "file": "clonix-1.0.zip",
+      "length": 1334605,
+      "sha256": "50ccf4e7663a84da6cc710a85da3834c8afa001c0d6f41f71f01f10dbe8ef1c6",
+      "edSignature": "CIQ8uXXnz1+95+gDhK7rE2M4EatVeNYkGe9r4ChZL5ek75JhuqvyNkMlFnfsFXzejV1UpxDanDMAF++bYhpEBA==",
+      "minimumSystemVersion": "14.0",
+      "notes": "",
+      "publishedBy": "Amjad K",
+      "publishedByEmail": "amjadk@qburst.com"
+    }
+  ],
+  "icon": "icons/clonix.png"
+}
