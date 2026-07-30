@@ -210,49 +210,127 @@
   // ------------------------------------------------------- publish flow
 
   function renderSubmit(store) {
-    var repo = store.repository;
-    var clone = repo
-      ? "git clone " + repo.replace(/\/$/, "") + ".git && cd qstore"
-      : "git clone <ask the maintainer for the QStore repo URL> && cd qstore";
+    var repoUrl = (store.repository || "").replace(/\/$/, "");
+    var cloneUrl = repoUrl
+      ? repoUrl + ".git"
+      : "<ask the maintainer for the QStore repo URL>";
 
+    // Split by whether the reader has ever set this up. Previously the one
+    // command came first and the prerequisites came after it, so you only
+    // learned there was setup once you had already tried and failed.
     document.getElementById("submit-body").innerHTML =
       "<h2>Publish your app to " + escapeHtml(store.name) + "</h2>" +
-      "<p>Point one command at your built <code>.app</code>. That is the whole " +
-      "process.</p>" +
+      "<p>Built a Mac app the rest of us should have? Here is how to get it " +
+      "listed. Pick whichever describes you.</p>" +
 
-      '<pre class="cmd cmd-hero"><code>./bin/qstore ship ~/path/to/My\\ App.app' +
-      "</code></pre>" +
+      '<div class="tabs" role="tablist">' +
+        '<button class="tab" role="tab" id="tab-new" aria-controls="panel-new" ' +
+          'aria-selected="true">' +
+          "<strong>I have never done this</strong>" +
+          "<span>3 steps, about 5 minutes</span>" +
+        "</button>" +
+        '<button class="tab" role="tab" id="tab-ready" aria-controls="panel-ready" ' +
+          'aria-selected="false">' +
+          "<strong>I am already set up</strong>" +
+          "<span>1 command</span>" +
+        "</button>" +
+      "</div>" +
 
-      "<p>It reads the name and version out of your bundle, asks two questions " +
-      "the first time (what it does, which category), packages and signs it, " +
-      "credits you as the publisher, and opens a pull request. A maintainer " +
-      "merges it and your app shows up here.</p>" +
+      // ---------------------------------------------------------- first time
+      '<div class="tabpanel" id="panel-new" role="tabpanel" aria-labelledby="tab-new">' +
+        "<p>Do these three once on this Mac. You never repeat them.</p>" +
 
-      '<p class="muted">Shipping a new version later? Same command. It ' +
-      "recognises the app and skips the questions.</p>" +
+        '<h3 class="step-head"><span class="step-num">1</span>' +
+          "Install two tools</h3>" +
+        '<pre class="cmd"><code>brew install gh\n' +
+        "python3 -m pip install --user cryptography</code></pre>" +
+        '<p class="muted">No Homebrew yet? Get it from ' +
+        "<code>brew.sh</code> first. <code>gh</code> is GitHub's command line " +
+        "tool; <code>cryptography</code> is what signs your app.</p>" +
 
-      '<h3 class="step-head"><span class="step-num">1</span>One-time setup</h3>' +
-      '<pre class="cmd"><code>' + escapeHtml(clone) + "\n" +
-      'git config --global user.name "Your Name"\n' +
-      'git config --global user.email "you@qburst.com"</code></pre>' +
-      '<p class="muted">Your git identity is how the store credits you &mdash; ' +
-      "there is nothing to sign up for and no password to remember. You do " +
-      "<strong>not</strong> need the signing key; a maintainer signs releases " +
-      "when merging.</p>" +
+        '<h3 class="step-head"><span class="step-num">2</span>' +
+          "Download the store</h3>" +
+        '<pre class="cmd"><code>git clone ' + escapeHtml(cloneUrl) + "\n" +
+        "cd qstore</code></pre>" +
+        '<p class="muted">This folder is where you publish from. Keep it &mdash; ' +
+        "you will come back to it for every release.</p>" +
 
-      '<h3 class="step-head"><span class="step-num">2</span>Add in-app updates ' +
-      "(worth ten minutes)</h3>" +
-      "<p>Without them, every future version needs everyone to reinstall by " +
-      "hand. With Sparkle, updates just arrive. About ten lines of Swift, no " +
-      "Apple account &mdash; see <code>docs/SPARKLE.md</code>.</p>" +
+        '<h3 class="step-head"><span class="step-num">3</span>' +
+          "Say who you are</h3>" +
+        '<pre class="cmd"><code>git config --global user.name "Your Name"\n' +
+        'git config --global user.email "you@qburst.com"</code></pre>' +
+        '<p class="muted">This is the name shown next to your app in the store. ' +
+        "There is <strong>no account to create and no password</strong> &mdash; " +
+        "your app is credited from this. You also do <strong>not</strong> need " +
+        "the store's signing key; that is handled for you when your app is " +
+        "approved.</p>" +
 
-      "<h3>Why a pull request and not an upload button?</h3>" +
-      "<p>What you are shipping is a binary your colleagues will run on their " +
-      "own Macs, and a person glancing at the diff is the real safeguard. The " +
-      "signature only proves the file did not change after signing &mdash; it " +
-      "says nothing about whether the app should be trusted.</p>" +
-      "<p>It also keeps the signing key in one place instead of on every " +
-      "contributor's laptop. Details in <code>docs/SUBMITTING.md</code>.</p>";
+        '<p class="done-note">That is the setup done. Now open ' +
+        '<button class="linklike" data-goto="ready">' +
+        "&ldquo;I am already set up&rdquo;</button> above and publish.</p>" +
+      "</div>" +
+
+      // -------------------------------------------------------- already set up
+      '<div class="tabpanel" id="panel-ready" role="tabpanel" ' +
+        'aria-labelledby="tab-ready" hidden>' +
+        "<p>From inside the <code>qstore</code> folder, point one command at " +
+        "your built <code>.app</code>:</p>" +
+
+        '<pre class="cmd cmd-hero"><code>./bin/qstore ship ~/Desktop/MyApp.app' +
+        "</code></pre>" +
+
+        '<p class="muted"><strong>Tip:</strong> type ' +
+        "<code>./bin/qstore ship&nbsp;</code> then drag your <code>.app</code> " +
+        "from Finder onto the Terminal window &mdash; it fills in the path for " +
+        "you, so you never have to type it.</p>" +
+
+        "<h3>What happens next</h3>" +
+        '<ol class="plain-steps">' +
+          "<li>The first time you publish a given app, it asks you " +
+            "<strong>two questions</strong>: one line on what the app does, and " +
+            "which category it belongs in.</li>" +
+          "<li>It packages and signs your app, and records your name as the " +
+            "publisher.</li>" +
+          "<li>It submits the app for approval.</li>" +
+          "<li>Once someone approves it, your app appears in this store and " +
+            "colleagues can install it.</li>" +
+        "</ol>" +
+
+        "<h3>Releasing a new version later</h3>" +
+        "<p>Exactly the same command. It recognises the app and skips the two " +
+        "questions.</p>" +
+
+        '<div class="callout">' +
+          "<strong>One rule worth remembering.</strong> Increase " +
+          "<code>CFBundleVersion</code> in your app's " +
+          "<code>Info.plist</code> for every release. That is the number used to " +
+          "detect updates &mdash; if it does not change, nobody is offered the " +
+          "new version, and you will not see an error telling you why." +
+        "</div>" +
+
+        '<p class="muted">Want updates to arrive inside the app instead of ' +
+        "people reinstalling by hand? That is Sparkle &mdash; roughly ten lines " +
+        "of Swift and no Apple account. See <code>docs/SPARKLE.md</code>.</p>" +
+      "</div>";
+
+    // Tab wiring, including the inline link from the end of the setup panel.
+    function selectTab(which) {
+      ["new", "ready"].forEach(function (name) {
+        var on = name === which;
+        document.getElementById("tab-" + name)
+          .setAttribute("aria-selected", String(on));
+        document.getElementById("panel-" + name).hidden = !on;
+      });
+      els.submit.scrollTop = 0;
+    }
+    document.getElementById("tab-new")
+      .addEventListener("click", function () { selectTab("new"); });
+    document.getElementById("tab-ready")
+      .addEventListener("click", function () { selectTab("ready"); });
+    var goto = document.querySelector("[data-goto]");
+    if (goto) {
+      goto.addEventListener("click", function () { selectTab("ready"); });
+    }
   }
 
   // ------------------------------------------------------------------ wire

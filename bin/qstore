@@ -1490,6 +1490,21 @@ def build_dist(cfg: dict) -> None:
         if src.exists():
             shutil.copy2(src, DIST / name)
 
+    # A syntax error in store.js renders the entire store blank - no cards, no
+    # dialogs, and nothing obviously wrong in the page itself. Cheap to catch
+    # here rather than after deploying.
+    script = DIST / "store.js"
+    node = shutil.which("node")
+    if script.exists() and node:
+        proc = subprocess.run(
+            [node, "--check", str(script)], capture_output=True, text=True)
+        if proc.returncode != 0:
+            raise Fail(
+                "store.js has a syntax error, which would render the store "
+                "completely blank:\n" + (proc.stderr or proc.stdout).strip()
+            )
+        ok("store.js syntax checked")
+
     # Stamp the stylesheet/script URLs with a hash of their own contents, so a
     # redeploy can never leave someone on a cached store.js. The hash only
     # changes when the file does, so unchanged assets stay cached.

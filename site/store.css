@@ -446,6 +446,67 @@ pre.cmd code {
   white-space: pre; color: var(--ink);
 }
 
+/* Two mutually exclusive paths, so nobody reads instructions meant for the
+   other one. */
+
+.tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 9px;
+  margin: 20px 0 24px;
+}
+.tab {
+  display: flex; flex-direction: column; gap: 2px;
+  text-align: left;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px 13px;
+  font: inherit; color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color .14s, background .14s, color .14s;
+}
+.tab strong { font-size: 13.5px; font-weight: 600; }
+.tab span { font-size: 11.5px; color: var(--ink-3); }
+.tab:hover { border-color: var(--ink-3); color: var(--ink); }
+.tab[aria-selected="true"] {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+  color: var(--ink);
+}
+.tab[aria-selected="true"] span { color: var(--accent); }
+
+.done-note {
+  margin-top: 22px; padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px; color: var(--ink-2);
+}
+.linklike {
+  border: 0; background: none; padding: 0;
+  font: inherit; color: var(--accent); font-weight: 550;
+  cursor: pointer; text-decoration: underline;
+}
+
+/* Numbered "what happens next" list - plain prose, not commands. */
+.plain-steps {
+  margin: 0 0 14px; padding-left: 20px;
+  color: var(--ink-2); font-size: 14px; line-height: 1.62;
+}
+.plain-steps li { margin-bottom: 7px; }
+.plain-steps li::marker { color: var(--accent); font-weight: 600; }
+
+.callout {
+  margin: 18px 0 14px;
+  padding: 13px 15px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  border-radius: 11px;
+  font-size: 13.5px; line-height: 1.6; color: var(--ink-2);
+}
+.callout strong { color: var(--ink); }
+
+@media (max-width: 520px) {
+  .tabs { grid-template-columns: 1fr; }
+}
+
 /* The one command that matters, given room to breathe. */
 pre.cmd-hero {
   background: var(--accent-soft);
