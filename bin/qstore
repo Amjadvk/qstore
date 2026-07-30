@@ -753,6 +753,86 @@ def ask(prompt: str, default: str = "") -> str:
     return answer or default
 
 
+DESCRIPTION_FILENAMES = ("STORE.md", "store.md", ".qstore.md")
+
+
+def find_description_file(bundle: Path) -> Path:
+    """Look for a store description shipped alongside the app.
+
+    Checked in the bundle first, then walking up from it. Keeping the copy in
+    the app's own repo means it is versioned with the app and nobody retypes it
+    on every release.
+    """
+    candidates = [bundle / "Contents" / "Resources" / name
+                  for name in DESCRIPTION_FILENAMES]
+    parent = bundle.parent
+    for _ in range(3):
+        candidates += [parent / name for name in DESCRIPTION_FILENAMES]
+        if parent.parent == parent:
+            break
+        parent = parent.parent
+    for path in candidates:
+        if path.is_file() and path.read_text().strip():
+            return path
+    return None
+
+
+def derive_tagline(description: str, limit: int = 96) -> str:
+    """First sentence of the description, as the card's one-liner.
+
+    Saves asking twice for what is usually the same information. Markdown
+    markers are stripped because the tagline renders as plain text.
+    """
+    # Drop leading Markdown headings line-by-line first. Joining before
+    # stripping would splice a title onto the first real sentence, e.g.
+    # "# Workie Talkie" + "Push-to-talk for the team."
+    raw_lines = [l.strip() for l in description.strip().splitlines()]
+    i = 0
+    while i < len(raw_lines):
+        line = raw_lines[i]
+        if not line or line.startswith("#"):
+            i += 1
+            continue
+        # Setext heading: a title whose next line is all '=' or '-'. Needs a
+        # lookahead, since the title itself looks like ordinary prose.
+        nxt = raw_lines[i + 1] if i + 1 < len(raw_lines) else ""
+        if len(nxt) >= 3 and set(nxt) <= set("=-"):
+            i += 2
+            continue
+        break
+    text = " ".join(raw_lines[i:])
+    text = re.sub(r"[*_`>#]", "", text)
+    text = re.sub(r"\s{2,}", " ", text).strip()
+    first = re.split(r"(?<=[.!?])\s+", text)[0].strip() if text else ""
+    if not first:
+        return ""
+    if len(first) <= limit:
+        return first
+    # Too long for a card: cut at the last word that fits.
+    clipped = first[:limit].rsplit(" ", 1)[0]
+    return clipped.rstrip(" ,;:") + "…"
+
+
+def prompt_description() -> str:
+    """Read a multi-line description. Blank lines allowed; '.' alone ends it."""
+    if not sys.stdin.isatty():
+        return ""
+    print()
+    say("Describe it for colleagues - what it does, when they'd want it.")
+    say("Blank lines are fine. Finish with a single '.' on its own line.")
+    print()
+    lines = []
+    while True:
+        try:
+            line = input("  ")
+        except EOFError:
+            break
+        if line.strip() == ".":
+            break
+        lines.append(line)
+    return "\n".join(lines).strip()
+
+
 def cmd_ship(args) -> None:
     """Everything a contributor needs, in one command.
 
@@ -792,11 +872,28 @@ def cmd_ship(args) -> None:
     reg_path = registry_path(app_id)
     first_time = not reg_path.exists()
 
+    desc_file = find_description_file(bundle)
+
     if first_time:
         step(f"First time shipping {display}")
-        say("Two questions, then everything else is automatic.")
-        print()
-        tagline = args.tagline or ask("One line on what it does", "")
+        # One description, not two. The card's one-liner is derived from its
+        # first sentence rather than asked for separately.
+        if args.description:
+            description = args.description
+        elif desc_file:
+            description = desc_file.read_text().strip()
+            ok(f"description from {desc_file.name}")
+        else:
+            say("One question, then everything else is automatic.")
+            description = prompt_description()
+
+        tagline = args.tagline or derive_tagline(description)
+        if description and not args.tagline and sys.stdin.isatty():
+            print()
+            say(f'Card will read: "{tagline}"')
+            replacement = ask("Press Enter to keep it, or type a different one", "")
+            if replacement:
+                tagline = replacement
         categories = cfg.get("categories", [])
         if args.category:
             category = args.category
@@ -817,7 +914,7 @@ def cmd_ship(args) -> None:
             "id": app_id,
             "name": display,
             "tagline": tagline,
-            "description": args.description or tagline,
+            "description": description or tagline,
             "category": category,
             "author": who["name"],
             "authorEmail": who["email"],
@@ -826,6 +923,30 @@ def cmd_ship(args) -> None:
             "releases": [],
         })
         ok(f"registered as '{app_id}'")
+
+    if not first_time:
+        app = read_json(reg_path)
+        changed = []
+        new_desc = args.description or (
+            desc_file.read_text().strip() if desc_file else "")
+        if new_desc and new_desc != app.get("description"):
+            app["description"] = new_desc
+            changed.append("description")
+            if not args.tagline:
+                derived = derive_tagline(new_desc)
+                if derived and derived != app.get("tagline"):
+                    app["tagline"] = derived
+                    changed.append("tagline")
+        if args.tagline and args.tagline != app.get("tagline"):
+            app["tagline"] = args.tagline
+            changed.append("tagline")
+        if args.category and args.category != app.get("category"):
+            app["category"] = args.category
+            changed.append("category")
+        if changed:
+            write_json(reg_path, app)
+            ok("updated " + ", ".join(sorted(set(changed)))
+               + (f" from {desc_file.name}" if desc_file and not args.description else ""))
 
     publish_args = argparse.Namespace(
         app=app_id, bundle=str(bundle), version=args.version, build=args.build,
@@ -921,6 +1042,57 @@ def go_live(cfg: dict, app_id: str) -> None:
         say(f"{cfg['baseUrl']}/#{app_id}")
     else:
         say("Waiting on CI to deploy. Check the Actions tab.")
+
+
+def cmd_describe(args) -> None:
+    """Update an app's store copy without cutting a release.
+
+    Description and tagline are app metadata, not release metadata, so fixing a
+    typo should not require a fake version bump.
+    """
+    cfg = load_config()
+    reg_path = registry_path(args.app)
+    if not reg_path.exists():
+        raise Fail(f"No registry entry for '{args.app}'.")
+    app = read_json(reg_path)
+
+    description = args.description or ""
+    if args.file:
+        path = Path(args.file).expanduser()
+        if not path.is_file():
+            raise Fail(f"No such file: {path}")
+        description = path.read_text().strip()
+    if not description and not args.tagline and not args.category:
+        description = prompt_description()
+    if not (description or args.tagline or args.category):
+        raise Fail("Nothing to change.")
+
+    changed = []
+    if description and description != app.get("description"):
+        app["description"] = description
+        changed.append("description")
+        if not args.tagline:
+            derived = derive_tagline(description)
+            if derived and derived != app.get("tagline"):
+                app["tagline"] = derived
+                changed.append("tagline")
+    if args.tagline:
+        app["tagline"] = args.tagline
+        changed.append("tagline")
+    if args.category:
+        app["category"] = args.category
+        changed.append("category")
+
+    if not changed:
+        step("Already up to date.")
+        return
+
+    write_json(reg_path, app)
+    step(f"Updated {', '.join(sorted(set(changed)))} for {app.get('name', args.app)}")
+    say(f'tagline: "{app.get("tagline", "")}"')
+    build_dist(cfg)
+    if not args.no_deploy:
+        go_live(cfg, args.app)
 
 
 def cmd_sign(args) -> None:
@@ -1867,6 +2039,15 @@ def main() -> int:
                    help="package and register locally only; do not publish")
     p.add_argument("--force", action="store_true", help="replace an existing release")
     p.set_defaults(func=cmd_ship)
+
+    p = sub.add_parser("describe", help="update store copy without a new release")
+    p.add_argument("--app", required=True, help="registry id")
+    p.add_argument("--file", help="read the description from a file (e.g. STORE.md)")
+    p.add_argument("--description", help="inline description")
+    p.add_argument("--tagline", help="override the derived one-liner")
+    p.add_argument("--category", help="change the category")
+    p.add_argument("--no-deploy", action="store_true", help="update locally only")
+    p.set_defaults(func=cmd_describe)
 
     p = sub.add_parser("sign", help="sign any releases still missing a signature")
     p.set_defaults(func=cmd_sign)

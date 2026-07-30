@@ -178,8 +178,12 @@
         "</details>" +
       "</div>" +
 
-      (app.description ? '<div class="detail-section"><h3>About</h3>' +
-        paragraphs(app.description) + "</div>" : "") +
+      // Skip About when it is just the tagline again - that is how the page
+      // looked before descriptions became a separate field.
+      (app.description && app.description.trim() !== (app.tagline || "").trim()
+        ? '<div class="detail-section"><h3>About</h3>' +
+          paragraphs(app.description) + "</div>"
+        : "") +
 
       '<div class="detail-section">' +
         "<h3>Details</h3>" +
