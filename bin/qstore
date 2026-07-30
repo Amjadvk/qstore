@@ -658,10 +658,20 @@ def cmd_publish(args) -> None:
 
     shutil.rmtree(workdir, ignore_errors=True)
 
+    # --notes takes either a file path or the notes themselves. Only try the
+    # filesystem when the value could plausibly be a path: Path.exists() raises
+    # OSError (not False) once the name exceeds the filesystem limit, so passing
+    # a paragraph of release notes used to crash here.
     notes = ""
     if args.notes:
-        notes_path = Path(args.notes).expanduser()
-        notes = notes_path.read_text().strip() if notes_path.exists() else args.notes
+        notes = args.notes
+        if "\n" not in args.notes and len(args.notes) < 512:
+            try:
+                candidate = Path(args.notes).expanduser()
+                if candidate.is_file():
+                    notes = candidate.read_text().strip()
+            except OSError:
+                pass
 
     release = {
         "version": version,
@@ -852,9 +862,12 @@ def go_live(cfg: dict, app_id: str) -> None:
     else:
         say("nothing new to commit")
 
-    # Rebase first: someone else may have published while this build was running.
+    # Rebase first: someone else may have published while this build was
+    # running. --autostash because a publisher very often has unrelated edits in
+    # the working tree, and plain `pull --rebase` refuses outright on those -
+    # which silently left the release committed but unpushed.
     pull = subprocess.run(
-        ["/usr/bin/git", "pull", "--rebase", "origin", branch],
+        ["/usr/bin/git", "pull", "--rebase", "--autostash", "origin", branch],
         capture_output=True, text=True, cwd=str(ROOT))
     if pull.returncode != 0:
         raise Fail(
