@@ -1,0 +1,416 @@
+/* QStore - internal app store
+   Vanilla CSS, no build step, no external requests. Works on any static host. */
+
+/* One fixed dark palette - the store does not follow system appearance.
+   Fallback values mirroring config.json; theme.css overrides them at build
+   time and these keep the page readable if it is served without it. */
+:root {
+  color-scheme: dark;
+
+  --bg: #191917;
+  --panel: #232320;
+  --panel-2: #2D2C28;
+  --ink: #F0EFEA;
+  --ink-2: #A8A59B;
+  --ink-3: #8E8B7D;
+  --line: #37362F;
+  --accent: #E08C6D;
+  --accent-fill: #BC5430;
+  --accent-ink: #FFFFFF;
+  --accent-bright: #D97757;
+  --accent-deep: #8A3E22;
+  --accent-tint: #D4A27F;
+  --accent-soft: #332B24;
+  --shadow-rgb: 0, 0, 0;
+
+  --shadow: 0 1px 2px rgba(var(--shadow-rgb), .45),
+            0 8px 24px rgba(var(--shadow-rgb), .35);
+  --shadow-lift: 0 2px 4px rgba(var(--shadow-rgb), .55),
+                 0 16px 40px rgba(var(--shadow-rgb), .5);
+
+  --radius: 14px;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+
+  /* One motion vocabulary, so everything shares a rhythm. Exit is shorter than
+     enter - a dialog that lingers on the way out feels unresponsive. */
+  --ease-out: cubic-bezier(.16, .84, .34, 1);
+  --dur-enter: .26s;
+  --dur-exit: .16s;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  /* A near-invisible warm wash off the top edge, so a mostly-empty grid does
+     not read as a blank page. */
+  background-image: radial-gradient(
+    120% 60% at 50% -10%,
+    rgba(217, 119, 87, .07), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: var(--mono); font-size: .92em; }
+
+/* Keyboard focus. Only :focus-visible, so a mouse click does not leave a ring
+   behind, but tabbing always shows where you are. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.card:focus-visible { outline-offset: 3px; }
+
+/* Numbers that sit in columns (versions, sizes) must not jitter between rows. */
+.card-meta, .fact dd, .history-item time { font-variant-numeric: tabular-nums; }
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+/* ------------------------------------------------------------- masthead */
+
+.masthead {
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: saturate(160%) blur(20px);
+  position: sticky; top: 0; z-index: 20;
+}
+
+.masthead-inner {
+  display: flex; align-items: center; gap: 24px;
+  min-height: 68px; flex-wrap: wrap;
+}
+
+.brand { display: flex; align-items: center; gap: 13px; margin-right: auto; }
+
+.brand-mark {
+  width: 38px; height: 38px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 11px;
+  /* Vivid stop first: the mark carries no text, so it keeps the bright orange
+     that the buttons had to give up for contrast. */
+  background: linear-gradient(150deg, var(--accent-bright), var(--accent-deep));
+  color: #fff;
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+.brand-mark svg { width: 21px; height: 21px; }
+
+.brand-text h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+.brand-text p { margin: 1px 0 0; font-size: 12.5px; color: var(--ink-3); }
+
+.search {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--panel-2);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 0 11px;
+  height: 34px; width: 240px;
+  transition: border-color .15s, background .15s;
+}
+.search:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+  background: var(--panel);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.search input:focus-visible { outline: none; }
+.search svg { width: 15px; height: 15px; color: var(--ink-3); flex: none; }
+.search input {
+  border: 0; background: none; outline: none;
+  color: var(--ink); font: inherit; font-size: 14px; width: 100%;
+}
+
+/* -------------------------------------------------------------- filters */
+
+.filters {
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  position: sticky; top: 68px; z-index: 15;
+}
+.filters .wrap {
+  display: flex; gap: 7px; padding-top: 11px; padding-bottom: 11px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.filters .wrap::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex: none;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink-2);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  transition: .13s;
+}
+.chip:hover { color: var(--ink); border-color: var(--ink-3); }
+.chip[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  font-weight: 600;
+}
+
+/* ----------------------------------------------------------------- grid */
+
+#main { padding-top: 30px; padding-bottom: 56px; min-height: 50vh; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: flex; gap: 14px; align-items: flex-start;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 17px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform .18s var(--ease-out), box-shadow .18s, border-color .18s;
+  font: inherit; color: inherit;
+  /* Staggered fade-in, delay set per card by store.js. */
+  animation: card-in .34s var(--ease-out) both;
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+/* Press feedback that does not move neighbouring content. */
+.card:active { transform: translateY(-1px) scale(.994); }
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.icon {
+  width: 54px; height: 54px; flex: none;
+  border-radius: 13px;
+  display: grid; place-items: center;
+  font-size: 22px; font-weight: 600; letter-spacing: -.02em;
+  color: #fff;
+  overflow: hidden;
+}
+.icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.card-body { min-width: 0; flex: 1; }
+.card-name {
+  margin: 1px 0 2px; font-size: 15px; font-weight: 600; letter-spacing: -.005em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.card-tagline {
+  margin: 0; font-size: 13px; color: var(--ink-2);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-meta {
+  margin: 9px 0 0; font-size: 11.5px; color: var(--ink-3);
+  display: flex; gap: 7px; align-items: center; flex-wrap: wrap;
+}
+.tag {
+  background: var(--panel-2); border-radius: 5px;
+  padding: 1.5px 6px; font-weight: 500;
+  /* Its own colour: --ink-3 on --panel-2 lands at 4.09:1, under AA. */
+  color: var(--ink-2);
+}
+
+.empty { color: var(--ink-3); text-align: center; padding: 60px 0; }
+
+/* --------------------------------------------------------------- footer */
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding-top: 26px; padding-bottom: 52px;
+  font-size: 13px; color: var(--ink-3);
+}
+.site-footer p { margin: 0; }
+
+/* --------------------------------------------------------------- dialog */
+
+.detail {
+  border: 1px solid var(--line);
+  padding: 0;
+  width: min(620px, calc(100vw - 32px));
+  max-height: min(86vh, 780px);
+  border-radius: 20px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-lift);
+  overflow: auto;
+  position: relative;
+  overscroll-behavior: contain;
+}
+
+/* Scale + fade from slightly below, which reads as "this came from the page"
+   rather than appearing out of nowhere. */
+.detail[open] { animation: dialog-in var(--dur-enter) var(--ease-out); }
+.detail[open]::backdrop { animation: backdrop-in var(--dur-enter) ease-out; }
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+
+.detail::backdrop {
+  background: rgba(8, 8, 7, .62);
+  backdrop-filter: blur(4px);
+}
+
+.detail-close {
+  position: absolute; top: 14px; right: 14px; z-index: 2;
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  border: 0; border-radius: 50%;
+  background: var(--panel-2); color: var(--ink-2);
+  cursor: pointer;
+}
+.detail-close:hover { background: var(--line); color: var(--ink); }
+.detail-close svg { width: 14px; height: 14px; }
+
+.detail-head { display: flex; gap: 17px; padding: 28px 28px 20px; align-items: flex-start; }
+.detail-head .icon { width: 68px; height: 68px; border-radius: 16px; font-size: 27px; }
+.detail-head h2 { margin: 3px 0 3px; font-size: 21px; letter-spacing: -.015em; }
+.detail-head .sub { margin: 0; color: var(--ink-2); font-size: 13.5px; }
+
+.detail-section { padding: 0 28px 22px; }
+.detail-section h3 {
+  margin: 0 0 9px; font-size: 11px; font-weight: 650;
+  letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3);
+}
+
+.prose { padding: 30px 28px 28px; }
+.prose h2 { margin: 0 0 14px; font-size: 19px; letter-spacing: -.015em; }
+.prose p { margin: 0 0 13px; color: var(--ink-2); font-size: 14px; line-height: 1.62; }
+.prose p.muted { color: var(--ink-3); font-size: 13px; }
+.prose code, .detail-section code {
+  background: var(--panel-2); border-radius: 4px; padding: 1.5px 5px;
+}
+
+.install {
+  display: flex; align-items: stretch; gap: 0;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.install code {
+  flex: 1; min-width: 0;
+  padding: 11px 13px;
+  font-size: 12.5px; background: none;
+  overflow-x: auto; white-space: nowrap;
+}
+.install button {
+  flex: none; border: 0; border-left: 1px solid var(--line);
+  background: transparent; color: var(--accent);
+  padding: 0 15px; font: inherit; font-size: 12.5px; font-weight: 600;
+  cursor: pointer;
+}
+.install button:hover { background: var(--line); }
+
+.hint { margin: 8px 0 0; font-size: 12px; color: var(--ink-3); line-height: 1.55; }
+
+.row { display: flex; gap: 9px; flex-wrap: wrap; }
+.btn {
+  border: 1px solid var(--line); background: var(--panel);
+  color: var(--ink); border-radius: 9px;
+  padding: 8px 15px; font: inherit; font-size: 13.5px; font-weight: 550;
+  cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: background .15s, border-color .15s, transform .12s var(--ease-out);
+}
+.btn svg { width: 14px; height: 14px; }
+.btn:hover { background: var(--panel-2); text-decoration: none; }
+.btn-primary {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--accent-fill) 82%, var(--accent-bright));
+  border-color: color-mix(in srgb, var(--accent-fill) 82%, var(--accent-bright));
+}
+.btn:active { transform: scale(.97); }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
+.fact dt { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
+.fact dd { margin: 3px 0 0; font-size: 13.5px; }
+
+.history { border-top: 1px solid var(--line); }
+.history-item { padding: 13px 0; border-bottom: 1px solid var(--line); }
+.history-item:last-child { border-bottom: 0; }
+.history-item h4 { margin: 0 0 3px; font-size: 13.5px; font-weight: 600; }
+.history-item time { font-size: 11.5px; color: var(--ink-3); }
+.history-item .notes { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); }
+.history-item .notes p:first-child { margin-top: 0; }
+
+/* Numbered walkthrough in the publish dialog. */
+
+.step-head {
+  display: flex; align-items: center; gap: 9px;
+  margin: 24px 0 10px; font-size: 14.5px; font-weight: 600;
+  letter-spacing: -.005em; color: var(--ink);
+}
+.step-num {
+  width: 21px; height: 21px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--accent-fill); color: var(--accent-ink);
+  font-size: 11.5px; font-weight: 700;
+}
+.prose h3 { margin: 26px 0 10px; font-size: 14.5px; font-weight: 600; }
+
+pre.cmd {
+  margin: 0 0 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 11px 13px;
+  overflow-x: auto;
+}
+pre.cmd code {
+  background: none; padding: 0;
+  font-size: 12.5px; line-height: 1.6;
+  white-space: pre; color: var(--ink);
+}
+
+/* The one command that matters, given room to breathe. */
+pre.cmd-hero {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent-bright) 42%, var(--line));
+  padding: 15px 17px;
+  margin-bottom: 16px;
+}
+pre.cmd-hero code { font-size: 13.5px; font-weight: 500; }
+
+/* Motion is a nicety; readability is not. When the OS asks for less motion,
+   drop every transition and animation but keep all styling intact. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .card:hover { transform: none; }
+  .card:active { transform: none; }
+}
+
+@media (max-width: 560px) {
+  .masthead-inner { padding-bottom: 12px; }
+  .search { width: 100%; order: 3; }
+  .filters { top: 0; position: static; }
+  .detail-head { padding: 26px 20px 18px; }
+  .detail-section, .prose { padding-left: 20px; padding-right: 20px; }
+}

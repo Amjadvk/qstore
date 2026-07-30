@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Fixed dark, regardless of the viewer's system appearance. -->
+<meta name="color-scheme" content="dark">
+<title>QStore</title>
+<link rel="stylesheet" href="store.css">
+<!-- Brand palette, generated from config.json. Loaded second so it wins. -->
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8.5 12 3l9 5.5v7L12 21l-9-5.5z"></path>
+          <path d="M3 8.5 12 14l9-5.5M12 14v7"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 id="store-name">QStore</h1>
+        <p id="store-tagline"></p>
+      </div>
+    </div>
+    <label class="search" for="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4.3-4.3"></path>
+      </svg>
+      <input id="search" type="search" placeholder="Search apps" autocomplete="off"
+             spellcheck="false">
+    </label>
+    <button class="btn btn-primary" id="submit-open">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+           stroke-linecap="round" aria-hidden="true">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+      Publish an app
+    </button>
+  </div>
+</header>
+
+<nav class="filters" aria-label="Categories">
+  <div class="wrap" id="category-bar"></div>
+</nav>
+
+<main class="wrap" id="main">
+  <div id="grid" class="grid" role="list"></div>
+
+  <p id="empty" class="empty" hidden>
+    Nothing here yet.
+  </p>
+</main>
+
+<footer class="wrap site-footer">
+  <p class="footnote">
+    Apps here are signed by <span id="org-name">us</span> &#129293;
+  </p>
+</footer>
+
+<!-- App detail -->
+<dialog id="detail" class="detail">
+  <button class="detail-close" id="detail-close" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+  </button>
+  <div id="detail-body"></div>
+</dialog>
+
+<!-- Publish-your-app walkthrough -->
+<dialog id="submit" class="detail">
+  <button class="detail-close" id="submit-close" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+  </button>
+  <div id="submit-body" class="prose"></div>
+</dialog>
+
+<!-- Gatekeeper explainer -->
+<dialog id="why" class="detail">
+  <button class="detail-close" id="why-close" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+  </button>
+  <div class="prose">
+    <h2>Why the install command, and not just a download button?</h2>
+    <p>
+      Both work. The difference is what macOS does afterwards.
+    </p>
+    <p>
+      When a <em>browser</em> downloads a file, macOS tags it with an attribute
+      called <code>com.apple.quarantine</code>. On first launch, Gatekeeper sees
+      that tag, notices the app was never notarized by Apple, and refuses to open
+      it &mdash; you have to visit
+      <strong>System&nbsp;Settings &rsaquo; Privacy&nbsp;&amp;&nbsp;Security</strong>
+      and click <em>Open&nbsp;Anyway</em>.
+    </p>
+    <p>
+      <code>curl</code> does not apply that tag. The install command downloads with
+      curl, checks the file&rsquo;s SHA-256 against the one recorded here, and
+      clears any stray attributes before copying the app into Applications. The app
+      then opens on the first double-click, exactly like anything else.
+    </p>
+    <p>
+      Every app is still cryptographically signed &mdash; with this store&rsquo;s own
+      EdDSA key rather than an Apple certificate. In-app updates verify that
+      signature before installing, so a tampered update is rejected.
+    </p>
+    <p class="muted">
+      If you prefer the download button: after unzipping, run
+      <code>xattr -dr com.apple.quarantine /Applications/TheApp.app</code> once and
+      the prompt goes away permanently.
+    </p>
+  </div>
+</dialog>
+
+<script src="store.js"></script>
+</body>
+</html>

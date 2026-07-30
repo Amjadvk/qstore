@@ -1,0 +1,98 @@
+name: QStore
+
+# Pull requests: check that every submitted artifact matches its recorded hash.
+# Runs with no secrets, so it cannot sign anything.
+#
+# Merges to main: sign, build and deploy. This is the only place the private key
+# is used, which is why contributors never need a copy of it.
+
+on:
+  push:
+    branches: [main]
+    paths: ['registry/**', 'artifacts/**', 'site/**', 'templates/**', 'config.json']
+  pull_request:
+    paths: ['registry/**', 'artifacts/**', 'site/**', 'templates/**', 'config.json']
+  workflow_dispatch:
+
+jobs:
+  verify:
+    # macOS runner because build shells out to ditto and sips.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install cryptography
+
+      - name: Restore the store public key
+        # Public half only - enough to verify, useless for signing.
+        env:
+          QSTORE_PUBLIC_KEY: ${{ vars.QSTORE_PUBLIC_KEY }}
+        run: |
+          if [ -z "$QSTORE_PUBLIC_KEY" ]; then
+            echo "::error::Set the QSTORE_PUBLIC_KEY repository variable to the"
+            echo "::error::public key printed by './bin/qstore info'."
+            exit 1
+          fi
+          mkdir -p keys
+          printf '%s\n' "$QSTORE_PUBLIC_KEY" > keys/sparkle_ed_public_key
+
+      - name: Verify artifact hashes
+        # Newly submitted releases are unsigned by design; verify reports those
+        # as pending rather than failing the check.
+        run: ./bin/qstore verify
+
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install cryptography
+
+      - name: Restore the signing key
+        env:
+          QSTORE_PRIVATE_KEY: ${{ secrets.QSTORE_PRIVATE_KEY }}
+        run: |
+          if [ -z "$QSTORE_PRIVATE_KEY" ]; then
+            echo "::error::Set the QSTORE_PRIVATE_KEY secret to the contents of"
+            echo "::error::keys/sparkle_ed_private_key."
+            exit 1
+          fi
+          mkdir -p keys
+          printf '%s\n' "$QSTORE_PRIVATE_KEY" > keys/sparkle_ed_private_key
+          chmod 600 keys/sparkle_ed_private_key
+
+      - name: Sign anything newly merged
+        # Ed25519 signatures are deterministic, so re-signing an already-signed
+        # release is a no-op and nothing needs committing back to the repo.
+        run: ./bin/qstore sign
+
+      - name: Build
+        env:
+          QSTORE_BASE_URL: ${{ vars.QSTORE_BASE_URL }}
+        run: ./bin/qstore build
+
+      - name: Deploy to Cloudflare Pages
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=qstore
+
+      - name: No deploy target configured
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN == '' }}
+        run: |
+          echo "Built dist/ but no Cloudflare credentials are set."
+          echo "Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to deploy."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qstore-dist
+          path: dist/
+          retention-days: 7

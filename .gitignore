@@ -1,0 +1,17 @@
+# The Ed25519 signing key. Never commit this - back it up in a password manager.
+keys/
+
+# Generated output. Rebuild with ./bin/qstore build
+dist/
+
+# Example app build output
+examples/*/build/
+
+.DS_Store
+__pycache__/
+
+# Local wrangler state
+.wrangler/
+
+# Local Claude Code preferences
+.claude/settings.local.json

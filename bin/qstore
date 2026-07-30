@@ -1,0 +1,1306 @@
+#!/usr/bin/env python3
+"""QStore - an internal Mac app store that costs nothing to run.
+
+Subcommands:
+  keygen      Create the Sparkle-compatible EdDSA signing keypair (once, ever).
+  new         Scaffold a registry entry for a new app.
+  publish     Sign, package, sign-again-with-EdDSA and register a built .app.
+  build       Regenerate dist/ (catalog, appcasts, install scripts, site).
+  serve       Build, then serve dist/ over HTTP for local testing.
+  verify      Re-check every published artifact against its recorded hash + signature.
+  info        Print resolved configuration and registry summary.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+import plistlib
+import shutil
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+from email.utils import format_datetime
+from pathlib import Path
+from xml.sax.saxutils import escape as xml_escape
+from xml.sax.saxutils import quoteattr
+
+try:
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+        Ed25519PrivateKey,
+        Ed25519PublicKey,
+    )
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+except ImportError:  # pragma: no cover
+    sys.exit(
+        "QStore needs the 'cryptography' package for EdDSA signing.\n"
+        "Install it with:  python3 -m pip install --user cryptography"
+    )
+
+ROOT = Path(__file__).resolve().parent.parent
+REGISTRY = ROOT / "registry"
+SITE = ROOT / "site"
+DIST = ROOT / "dist"
+KEYS = ROOT / "keys"
+PRIVATE_KEY = KEYS / "sparkle_ed_private_key"
+PUBLIC_KEY = KEYS / "sparkle_ed_public_key"
+
+# ---------------------------------------------------------------- utilities
+
+
+class Fail(Exception):
+    """A user-facing error; printed without a traceback."""
+
+
+def say(msg: str) -> None:
+    print(f"  {msg}")
+
+
+def step(msg: str) -> None:
+    print(f"\033[1m>\033[0m {msg}")
+
+
+def ok(msg: str) -> None:
+    print(f"  \033[32m*\033[0m {msg}")
+
+
+def warn(msg: str) -> None:
+    print(f"  \033[33m!\033[0m {msg}")
+
+
+def run(cmd, **kw):
+    """Run a command, raising Fail with captured output on failure."""
+    proc = subprocess.run(
+        cmd, capture_output=True, text=True, **kw
+    )
+    if proc.returncode != 0:
+        raise Fail(
+            "command failed: {}\n{}".format(
+                " ".join(str(c) for c in cmd), (proc.stderr or proc.stdout).strip()
+            )
+        )
+    return proc.stdout
+
+
+def load_config() -> dict:
+    cfg_path = ROOT / "config.json"
+    if not cfg_path.exists():
+        raise Fail("config.json is missing from the QStore root.")
+    cfg = json.loads(cfg_path.read_text())
+    # Environment wins over the file so CI can retarget without a commit.
+    cfg["baseUrl"] = os.environ.get("QSTORE_BASE_URL", cfg.get("baseUrl", "")).rstrip("/")
+    if not cfg["baseUrl"]:
+        raise Fail("No baseUrl set in config.json (or QSTORE_BASE_URL).")
+    cfg.setdefault("installRoot", "/Applications")
+    cfg.setdefault("categories", [])
+    cfg.setdefault("signedByLabel", cfg.get("organization", "us"))
+    cfg.setdefault("submission", {})
+    cfg.setdefault("theme", {})
+    return cfg
+
+
+def git(*cmdargs, **kw):
+    """Run a git command, returning stripped stdout or '' on any failure."""
+    proc = subprocess.run(
+        ["/usr/bin/git"] + list(cmdargs),
+        capture_output=True, text=True, cwd=str(ROOT), **kw
+    )
+    return proc.stdout.strip() if proc.returncode == 0 else ""
+
+
+def git_identity() -> dict:
+    """Who is publishing, taken from their git config.
+
+    Using git's identity rather than a typed-in name means attribution comes
+    from the same place the commit does, so the store page and the registry
+    history cannot disagree about who shipped a build.
+    """
+    return {
+        "name": git("config", "user.name") or os.environ.get("USER", ""),
+        "email": git("config", "user.email") or "",
+    }
+
+
+def read_json(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text())
+    except json.JSONDecodeError as exc:
+        raise Fail(f"{path.name} is not valid JSON: {exc}")
+
+
+def write_json(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, sort_keys=False) + "\n")
+
+
+def registry_path(app_id: str) -> Path:
+    return REGISTRY / f"{app_id}.json"
+
+
+def load_registry() -> list:
+    if not REGISTRY.exists():
+        return []
+    apps = []
+    for path in sorted(REGISTRY.glob("*.json")):
+        app = read_json(path)
+        app.setdefault("id", path.stem)
+        app.setdefault("releases", [])
+        apps.append(app)
+    return apps
+
+
+def version_key(release: dict):
+    """Sort key so the newest release comes first.
+
+    Prefers CFBundleVersion (a monotonic integer) and falls back to a
+    dotted-numeric comparison of the marketing version.
+    """
+    try:
+        build = int(str(release.get("build", "0")).strip() or 0)
+    except ValueError:
+        build = 0
+    parts = []
+    for chunk in str(release.get("version", "0")).split("."):
+        digits = "".join(c for c in chunk if c.isdigit())
+        parts.append(int(digits) if digits else 0)
+    parts += [0] * (4 - len(parts))
+    return (build, tuple(parts[:4]))
+
+
+def sorted_releases(app: dict) -> list:
+    return sorted(app.get("releases", []), key=version_key, reverse=True)
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        for block in iter(lambda: fh.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def human_size(num: int) -> str:
+    value = float(num)
+    for unit in ("B", "KB", "MB", "GB"):
+        if value < 1024 or unit == "GB":
+            return f"{value:.0f} {unit}" if unit == "B" else f"{value:.1f} {unit}"
+        value /= 1024
+    return f"{value:.1f} GB"
+
+
+# ------------------------------------------------------------------- crypto
+#
+# Sparkle stores its EdDSA private key as base64 of the 64-byte libsodium
+# secret key (32-byte seed followed by the 32-byte public key) and its public
+# key as base64 of the raw 32 bytes. We match that layout exactly, so a key
+# generated here is interchangeable with one from Sparkle's generate_keys, and
+# `sign_update` output is interchangeable with ours.
+
+
+def load_private_key() -> Ed25519PrivateKey:
+    if not PRIVATE_KEY.exists():
+        raise Fail(
+            "No signing key yet. Run:  ./bin/qstore keygen\n"
+            "(Do this once for the whole store, then keep keys/ out of git.)"
+        )
+    raw = base64.b64decode(PRIVATE_KEY.read_text().strip())
+    if len(raw) not in (32, 64):
+        raise Fail("keys/sparkle_ed_private_key is not a valid Ed25519 secret key.")
+    return Ed25519PrivateKey.from_private_bytes(raw[:32])
+
+
+def public_key_b64() -> str:
+    if PUBLIC_KEY.exists():
+        return PUBLIC_KEY.read_text().strip()
+    key = load_private_key().public_key()
+    return base64.b64encode(
+        key.public_bytes(Encoding.Raw, PublicFormat.Raw)
+    ).decode()
+
+
+def ed_sign(path: Path) -> str:
+    key = load_private_key()
+    return base64.b64encode(key.sign(path.read_bytes())).decode()
+
+
+def ed_verify(path: Path, signature: str) -> bool:
+    raw = base64.b64decode(public_key_b64())
+    key = Ed25519PublicKey.from_public_bytes(raw)
+    try:
+        key.verify(base64.b64decode(signature), path.read_bytes())
+        return True
+    except (InvalidSignature, ValueError):
+        return False
+
+
+# ------------------------------------------------------------ bundle helpers
+
+
+def read_bundle_info(app_bundle: Path) -> dict:
+    plist_path = app_bundle / "Contents" / "Info.plist"
+    if not plist_path.exists():
+        raise Fail(f"{app_bundle.name} has no Contents/Info.plist - not an app bundle.")
+    with plist_path.open("rb") as fh:
+        return plistlib.load(fh)
+
+
+def is_signed(app_bundle: Path) -> bool:
+    proc = subprocess.run(
+        ["/usr/bin/codesign", "--verify", "--no-strict", str(app_bundle)],
+        capture_output=True,
+        text=True,
+    )
+    return proc.returncode == 0
+
+
+def adhoc_sign(app_bundle: Path) -> None:
+    """Ad-hoc sign in place. Free, never expires, and required on arm64.
+
+    Nested code is signed inside-out; --deep is deliberately avoided because it
+    does not correctly re-sign nested bundles that carry their own entitlements.
+    """
+    nested = []
+    frameworks = app_bundle / "Contents" / "Frameworks"
+    if frameworks.exists():
+        nested += sorted(frameworks.glob("*.framework"))
+        nested += sorted(frameworks.glob("*.dylib"))
+    helpers = app_bundle / "Contents" / "Library"
+    if helpers.exists():
+        nested += sorted(helpers.rglob("*.app"))
+        nested += sorted(helpers.rglob("*.xpc"))
+
+    for item in nested:
+        run([
+            "/usr/bin/codesign", "--force", "--sign", "-",
+            "--timestamp=none", str(item),
+        ])
+    run([
+        "/usr/bin/codesign", "--force", "--sign", "-",
+        "--options", "runtime", "--timestamp=none", str(app_bundle),
+    ])
+
+
+def strip_quarantine(path: Path) -> None:
+    subprocess.run(["/usr/bin/xattr", "-cr", str(path)], capture_output=True)
+
+
+def make_zip(app_bundle: Path, dest: Path) -> None:
+    """Archive with ditto, which is the only tool that reliably preserves
+    symlinks, resource forks and the signature inside a .app."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.exists():
+        dest.unlink()
+    run([
+        "/usr/bin/ditto", "-c", "-k", "--sequesterRsrc", "--keepParent",
+        str(app_bundle), str(dest),
+    ])
+
+
+def extract_icon(app_bundle: Path, dest_png: Path) -> bool:
+    """Best-effort: pull the .icns out of the bundle and render a 256px PNG."""
+    resources = app_bundle / "Contents" / "Resources"
+    if not resources.exists():
+        return False
+    info = read_bundle_info(app_bundle)
+    candidates = []
+    named = info.get("CFBundleIconFile") or info.get("CFBundleIconName")
+    if named:
+        stem = str(named)
+        candidates.append(resources / (stem if stem.endswith(".icns") else stem + ".icns"))
+    candidates += sorted(resources.glob("*.icns"))
+
+    for icns in candidates:
+        if not icns.exists():
+            continue
+        dest_png.parent.mkdir(parents=True, exist_ok=True)
+        proc = subprocess.run(
+            ["/usr/bin/sips", "-s", "format", "png",
+             "-Z", "256", str(icns), "--out", str(dest_png)],
+            capture_output=True, text=True,
+        )
+        if proc.returncode == 0 and dest_png.exists():
+            return True
+    return False
+
+
+# ----------------------------------------------------------------- commands
+
+
+def cmd_keygen(args) -> None:
+    KEYS.mkdir(exist_ok=True)
+    if PRIVATE_KEY.exists() and not args.force:
+        raise Fail(
+            "A signing key already exists at keys/sparkle_ed_private_key.\n"
+            "Replacing it invalidates updates for every already-shipped app.\n"
+            "Pass --force only if you understand that."
+        )
+    if PRIVATE_KEY.exists():
+        backup = PRIVATE_KEY.with_suffix(".superseded")
+        shutil.copy2(PRIVATE_KEY, backup)
+        warn(f"previous key backed up to keys/{backup.name}")
+
+    private = Ed25519PrivateKey.generate()
+    seed = private.private_bytes_raw()
+    pub = private.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+
+    PRIVATE_KEY.write_text(base64.b64encode(seed + pub).decode() + "\n")
+    os.chmod(PRIVATE_KEY, 0o600)
+    PUBLIC_KEY.write_text(base64.b64encode(pub).decode() + "\n")
+
+    step("Signing key created")
+    ok("private key -> keys/sparkle_ed_private_key  (mode 600, never commit)")
+    ok("public key  -> keys/sparkle_ed_public_key")
+    print()
+    print("Add this to every app's Info.plist so Sparkle trusts your updates:")
+    print()
+    print("    <key>SUPublicEDKey</key>")
+    print(f"    <string>{base64.b64encode(pub).decode()}</string>")
+    print()
+    warn("Back the private key up somewhere durable (a shared password manager).")
+    warn("Lose it and every app needs a manual reinstall to start updating again.")
+
+
+def cmd_new(args) -> None:
+    cfg = load_config()
+    app_id = args.id.strip().lower().replace(" ", "-")
+    path = registry_path(app_id)
+    if path.exists():
+        raise Fail(f"registry/{app_id}.json already exists.")
+
+    who = git_identity()
+    entry = {
+        "id": app_id,
+        "name": args.name or args.id,
+        "tagline": args.tagline or "",
+        "description": "",
+        "category": args.category or (cfg["categories"][0] if cfg["categories"] else "Utilities"),
+        "author": args.author or who["name"],
+        "authorEmail": args.email or who["email"],
+        "repository": args.repository or "",
+        "bundleId": "",
+        "releases": [],
+    }
+    write_json(path, entry)
+    step(f"Created registry/{app_id}.json")
+    say("Fill in the description and tagline, then publish a build with:")
+    say(f"./bin/qstore publish --app {app_id} --bundle /path/to/YourApp.app")
+
+
+def cmd_publish(args) -> None:
+    cfg = load_config()
+    bundle = Path(args.bundle).expanduser().resolve()
+    if not bundle.exists():
+        raise Fail(f"No such bundle: {bundle}")
+    if bundle.suffix != ".app":
+        raise Fail(f"Expected a .app bundle, got {bundle.name}")
+
+    app_id = args.app
+    reg_path = registry_path(app_id)
+    if not reg_path.exists():
+        raise Fail(
+            f"No registry entry for '{app_id}'.\n"
+            f"Create one with:  ./bin/qstore new {app_id} --name \"Your App\""
+        )
+    app = read_json(reg_path)
+    app.setdefault("releases", [])
+
+    info = read_bundle_info(bundle)
+    version = args.version or info.get("CFBundleShortVersionString")
+    build = args.build or info.get("CFBundleVersion")
+    if not version:
+        raise Fail("No version found. Set CFBundleShortVersionString or pass --version.")
+    if not build:
+        build = version
+    version, build = str(version), str(build)
+
+    if any(r.get("version") == version and str(r.get("build")) == build
+           for r in app["releases"]) and not args.force:
+        raise Fail(
+            f"{app['name']} {version} (build {build}) is already published.\n"
+            "Bump CFBundleVersion, or pass --force to replace it."
+        )
+
+    who = git_identity()
+    if not who["name"]:
+        raise Fail(
+            "Cannot tell who is publishing. Set your git identity:\n"
+            "  git config --global user.name \"Your Name\"\n"
+            "  git config --global user.email \"you@qburst.com\""
+        )
+
+    step(f"Publishing {app.get('name', app_id)} {version} (build {build})")
+    if who["email"]:
+        ok(f"publisher: {who['name']} <{who['email']}>")
+    else:
+        # Attribution is the whole point of the Built-by list, so a missing
+        # email is worth flagging loudly rather than silently shipping a
+        # half-populated credit.
+        ok(f"publisher: {who['name']}")
+        warn("No git email set, so colleagues cannot contact you from the store.")
+        warn('Fix with:  git config --global user.email "you@qburst.com"')
+
+    # An app with no recorded author adopts its first publisher.
+    if not app.get("author"):
+        app["author"] = who["name"]
+    if not app.get("authorEmail"):
+        app["authorEmail"] = who["email"]
+
+    # 1. Signature. Ad-hoc is free and satisfies the arm64 requirement that all
+    #    executable code carry *some* signature.
+    workdir = Path(tempfile.mkdtemp(prefix="qstore-"))
+    staged = workdir / bundle.name
+    shutil.copytree(bundle, staged, symlinks=True)
+    strip_quarantine(staged)
+
+    if is_signed(staged) and not args.resign:
+        ok("bundle already carries a valid signature - left untouched")
+    else:
+        adhoc_sign(staged)
+        ok("ad-hoc signed (codesign --sign -)")
+
+    # 2. Archive.
+    filename = f"{app_id}-{version}.zip"
+    artifact_dir = ROOT / "artifacts"
+    artifact = artifact_dir / filename
+    make_zip(staged, artifact)
+    length = artifact.stat().st_size
+    ok(f"archived -> artifacts/{filename} ({human_size(length)})")
+
+    # 3. Integrity. The EdDSA signature is what lets Sparkle trust an update
+    #    from an app Apple has never notarized. Contributors usually do not hold
+    #    the key, so it is signed later by whoever does - see `qstore sign`.
+    digest = sha256_file(artifact)
+    ok(f"sha256 {digest[:16]}...")
+    if PRIVATE_KEY.exists():
+        signature = ed_sign(artifact)
+        ok("EdDSA-signed for Sparkle")
+    else:
+        signature = ""
+        ok("no signing key here - a maintainer signs this on merge")
+
+    # 4. Icon, best effort.
+    icon_rel = app.get("icon") or ""
+    icon_dest = ROOT / "assets" / "icons" / f"{app_id}.png"
+    if extract_icon(staged, icon_dest):
+        icon_rel = f"icons/{app_id}.png"
+        ok("icon extracted from bundle")
+
+    shutil.rmtree(workdir, ignore_errors=True)
+
+    notes = ""
+    if args.notes:
+        notes_path = Path(args.notes).expanduser()
+        notes = notes_path.read_text().strip() if notes_path.exists() else args.notes
+
+    release = {
+        "version": version,
+        "build": build,
+        "date": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+        "file": filename,
+        "length": length,
+        "sha256": digest,
+        "edSignature": signature,
+        "minimumSystemVersion": args.min_os or str(info.get("LSMinimumSystemVersion", "")),
+        "notes": notes,
+        "publishedBy": who["name"],
+        "publishedByEmail": who["email"],
+    }
+
+    app["releases"] = [
+        r for r in app["releases"]
+        if not (r.get("version") == version and str(r.get("build")) == build)
+    ]
+    app["releases"].append(release)
+    if info.get("CFBundleIdentifier"):
+        app["bundleId"] = info["CFBundleIdentifier"]
+    if icon_rel:
+        app["icon"] = icon_rel
+    write_json(reg_path, app)
+    ok(f"registered in registry/{app_id}.json")
+
+    build_dist(cfg)
+    print()
+    step("Published")
+    say(f"store page   {cfg['baseUrl']}/#{app_id}")
+    say(f"appcast      {cfg['baseUrl']}/apps/{app_id}/appcast.xml")
+    say(f"install cmd  curl -fsSL {cfg['baseUrl']}/i/{app_id} | sh")
+
+
+def slugify(value: str) -> str:
+    out = []
+    for ch in value.strip().lower():
+        if ch.isalnum():
+            out.append(ch)
+        elif ch in " _-." and out and out[-1] != "-":
+            out.append("-")
+    return "".join(out).strip("-") or "app"
+
+
+def ask(prompt: str, default: str = "") -> str:
+    """Prompt only when someone is actually there to answer.
+
+    In CI (or piped input) this returns the default rather than blocking
+    forever on stdin.
+    """
+    if not sys.stdin.isatty():
+        return default
+    suffix = f" [{default}]" if default else ""
+    try:
+        answer = input(f"  {prompt}{suffix}: ").strip()
+    except EOFError:
+        return default
+    return answer or default
+
+
+def cmd_ship(args) -> None:
+    """Everything a contributor needs, in one command.
+
+    Replaces new + edit-json + publish + submit. Metadata is read out of the
+    bundle where possible and asked for once where it is not; the registry
+    entry is created on first ship and reused after that.
+    """
+    cfg = load_config()
+    bundle = Path(args.bundle).expanduser().resolve()
+    if not bundle.exists() or bundle.suffix != ".app":
+        raise Fail(f"Expected a built .app bundle, got: {bundle}")
+
+    who = git_identity()
+    if not who["name"]:
+        raise Fail(
+            "Set your git identity first - it is how the store credits you:\n"
+            '  git config --global user.name "Your Name"\n'
+            '  git config --global user.email "you@qburst.com"'
+        )
+
+    info = read_bundle_info(bundle)
+    display = (info.get("CFBundleDisplayName") or info.get("CFBundleName")
+               or bundle.stem)
+
+    # Match an existing entry by bundle id first, then by slug, so re-shipping
+    # never silently creates a second listing for the same app.
+    app_id = args.app or ""
+    if not app_id:
+        bundle_id = info.get("CFBundleIdentifier", "")
+        for existing in load_registry():
+            if bundle_id and existing.get("bundleId") == bundle_id:
+                app_id = existing["id"]
+                break
+        else:
+            app_id = slugify(display)
+
+    reg_path = registry_path(app_id)
+    first_time = not reg_path.exists()
+
+    if first_time:
+        step(f"First time shipping {display}")
+        say("Two questions, then everything else is automatic.")
+        print()
+        tagline = args.tagline or ask("One line on what it does", "")
+        categories = cfg.get("categories", [])
+        if args.category:
+            category = args.category
+        elif categories:
+            print()
+            for i, name in enumerate(categories, 1):
+                print(f"    {i}. {name}")
+            print()
+            picked = ask(f"Category 1-{len(categories)}", "1")
+            try:
+                category = categories[int(picked) - 1]
+            except (ValueError, IndexError):
+                category = categories[0]
+        else:
+            category = "Utilities"
+        print()
+        write_json(reg_path, {
+            "id": app_id,
+            "name": display,
+            "tagline": tagline,
+            "description": args.description or tagline,
+            "category": category,
+            "author": who["name"],
+            "authorEmail": who["email"],
+            "repository": args.repository or "",
+            "bundleId": info.get("CFBundleIdentifier", ""),
+            "releases": [],
+        })
+        ok(f"registered as '{app_id}'")
+
+    publish_args = argparse.Namespace(
+        app=app_id, bundle=str(bundle), version=args.version, build=args.build,
+        notes=args.notes, min_os=args.min_os, resign=False, force=args.force,
+    )
+    cmd_publish(publish_args)
+
+    if args.no_submit:
+        print()
+        say("Skipping submission (--no-submit).")
+        return
+
+    # Only try to open a PR if this checkout actually has somewhere to send it.
+    if not git("remote", "get-url", "origin"):
+        print()
+        warn("No git remote, so nothing was submitted - the release is local only.")
+        warn("A maintainer sets this up once with 'gh repo create'.")
+        return
+
+    print()
+    cmd_submit(argparse.Namespace(app=app_id))
+
+
+def cmd_sign(args) -> None:
+    """Sign any releases that do not have a signature yet.
+
+    Contributors do not need the private key: `ship` records the release
+    unsigned, and this runs where the key lives - a maintainer's Mac or CI with
+    the key as an encrypted secret. That keeps one copy of the key instead of
+    one per contributor.
+    """
+    load_config()
+    load_private_key()  # fail early with a useful message if absent
+
+    signed = 0
+    for app in load_registry():
+        changed = False
+        for release in app["releases"]:
+            if release.get("edSignature"):
+                continue
+            artifact = ROOT / "artifacts" / release.get("file", "")
+            if not artifact.exists():
+                warn(f"{app['id']} {release.get('version')}: artifact missing, skipped")
+                continue
+            if sha256_file(artifact) != release.get("sha256"):
+                raise Fail(
+                    f"{app['id']} {release.get('version')}: sha256 does not match the "
+                    "recorded value. Refusing to sign a modified artifact."
+                )
+            release["edSignature"] = ed_sign(artifact)
+            changed = True
+            signed += 1
+            ok(f"signed {app['id']} {release['version']}")
+        if changed:
+            write_json(registry_path(app["id"]), app)
+
+    print()
+    if signed:
+        step(f"Signed {signed} release(s).")
+    else:
+        step("Nothing to sign - every release already has a signature.")
+
+
+def cmd_submit(args) -> None:
+    """Open a pull request adding the caller's latest release.
+
+    Deliberately a PR rather than a direct push. The artifact is a binary that
+    colleagues will run on their own Macs, so a human approving the diff is the
+    real security control here - not the signature, which only proves the file
+    did not change after we signed it.
+    """
+    cfg = load_config()
+    app_id = args.app
+    reg_path = registry_path(app_id)
+    if not reg_path.exists():
+        raise Fail(f"No registry entry for '{app_id}'.")
+
+    if not (ROOT / ".git").exists() and not git("rev-parse", "--git-dir"):
+        raise Fail(
+            "QStore is not a git repository yet, so there is nothing to submit to.\n"
+            "The maintainer needs to set it up once:\n"
+            "  git init && git add -A && git commit -m 'QStore'\n"
+            "  gh repo create qburst/qstore --private --source=. --push"
+        )
+
+    remote = git("remote", "get-url", "origin")
+    if not remote:
+        raise Fail("No 'origin' remote. Ask the maintainer for the QStore repo URL.")
+
+    who = git_identity()
+    if not who["name"]:
+        raise Fail('Set your git identity first: git config --global user.name "Your Name"')
+
+    app = read_json(reg_path)
+    releases = sorted_releases(app)
+    if not releases:
+        raise Fail(f"'{app_id}' has no published release yet. Run 'qstore publish' first.")
+    latest = releases[0]
+
+    branch = f"publish/{app_id}-{latest['version']}"
+    base_branch = cfg.get("submission", {}).get("defaultBranch") or "main"
+
+    step(f"Submitting {app.get('name', app_id)} {latest['version']}")
+    say(f"as {who['name']} <{who['email']}>")
+
+    artifact = ROOT / "artifacts" / latest["file"]
+    if not artifact.exists():
+        raise Fail(f"Artifact missing: artifacts/{latest['file']}")
+
+    current = git("rev-parse", "--abbrev-ref", "HEAD")
+    if current != branch:
+        # Reuse the branch if a previous attempt already made it.
+        if git("rev-parse", "--verify", branch):
+            run(["/usr/bin/git", "checkout", branch], cwd=str(ROOT))
+        else:
+            run(["/usr/bin/git", "checkout", "-b", branch], cwd=str(ROOT))
+    ok(f"branch {branch}")
+
+    run(["/usr/bin/git", "add", str(reg_path), str(artifact)], cwd=str(ROOT))
+    if not git("diff", "--cached", "--name-only"):
+        raise Fail("Nothing staged - this release looks already committed.")
+
+    subject = f"{app.get('name', app_id)} {latest['version']}"
+    body = (
+        f"Published by {who['name']} <{who['email']}>\n\n"
+        f"App:      {app.get('name', app_id)} ({app_id})\n"
+        f"Version:  {latest['version']} (build {latest['build']})\n"
+        f"Size:     {human_size(latest['length'])}\n"
+        f"SHA-256:  {latest['sha256']}\n"
+    )
+    run(["/usr/bin/git", "commit", "-m", subject, "-m", body], cwd=str(ROOT))
+    ok("committed")
+
+    run(["/usr/bin/git", "push", "-u", "origin", branch], cwd=str(ROOT))
+    ok("pushed")
+
+    gh = shutil.which("gh")
+    if not gh:
+        print()
+        step("Pushed. Open the pull request here:")
+        say(f"{remote.replace('.git', '')}/compare/{base_branch}...{branch}?expand=1")
+        warn("Install the GitHub CLI (brew install gh) to have this opened for you.")
+        return
+
+    notes = latest.get("notes") or ""
+    pr_body = body + ("\n## Release notes\n\n" + notes if notes else "")
+    out = subprocess.run(
+        [gh, "pr", "create", "--base", base_branch, "--head", branch,
+         "--title", subject, "--body", pr_body],
+        capture_output=True, text=True, cwd=str(ROOT),
+    )
+    if out.returncode != 0:
+        combined = (out.stderr or "") + (out.stdout or "")
+        if "already exists" in combined:
+            ok("pull request already open - the new commit was added to it")
+            return
+        raise Fail("gh pr create failed:\n" + combined.strip())
+
+    print()
+    step("Pull request opened")
+    for line in out.stdout.strip().splitlines():
+        say(line)
+    say("Once it is merged, CI rebuilds and deploys the store.")
+
+
+def cmd_deploy(args) -> None:
+    """Push dist/ to Cloudflare Pages."""
+    cfg = load_config()
+    build_dist(cfg)
+
+    project = args.project
+    npx = shutil.which("npx")
+    if not npx:
+        raise Fail(
+            "npx not found. Install Node (brew install node), then:\n"
+            "  npx wrangler login        # opens a browser, one time\n"
+            f"  npx wrangler pages deploy dist --project-name={project}"
+        )
+
+    print()
+    step(f"Deploying to Cloudflare Pages project '{project}'")
+    say("If this is your first deploy, run 'npx wrangler login' first.")
+    print()
+
+    proc = subprocess.run(
+        [npx, "wrangler", "pages", "deploy", "dist", f"--project-name={project}"],
+        cwd=str(ROOT), text=True, capture_output=True,
+    )
+    output = (proc.stdout or "") + (proc.stderr or "")
+    print(output.rstrip())
+
+    if proc.returncode != 0:
+        raise Fail(
+            "Deploy failed. If the error mentions authentication, run:\n"
+            "  npx wrangler login"
+        )
+
+    # Pages appends a suffix when the project name is taken, so the live URL is
+    # not always predictable. Read it back rather than assuming.
+    urls = sorted({w.strip().rstrip(".,") for w in output.split()
+                   if w.startswith("https://") and "pages.dev" in w})
+    print()
+    step("Deployed")
+    for url in urls:
+        say(url)
+
+    configured = cfg["baseUrl"].rstrip("/")
+    if urls and not any(configured in u or u in configured for u in urls):
+        print()
+        warn("None of those match baseUrl in config.json:")
+        warn(f"  {configured}")
+        warn("Install commands and appcast URLs are built from baseUrl, so until")
+        warn("it matches the production alias above they will point elsewhere.")
+        warn("Fix config.json, then run ./bin/qstore deploy again.")
+
+
+def cmd_build(args) -> None:
+    cfg = load_config()
+    if args.base_url:
+        cfg["baseUrl"] = args.base_url.rstrip("/")
+    build_dist(cfg)
+
+
+def cmd_verify(args) -> None:
+    load_config()
+    apps = load_registry()
+    problems = 0
+    pending = 0
+    checked = 0
+    for app in apps:
+        for release in sorted_releases(app):
+            checked += 1
+            label = f"{app['id']} {release.get('version')}"
+            artifact = ROOT / "artifacts" / release.get("file", "")
+            if not artifact.exists():
+                warn(f"{label}: artifact missing ({release.get('file')})")
+                problems += 1
+                continue
+            if sha256_file(artifact) != release.get("sha256"):
+                warn(f"{label}: sha256 MISMATCH - artifact was modified")
+                problems += 1
+                continue
+            # A freshly submitted release has no signature yet: contributors do
+            # not hold the key. That is expected on a pull request, not a fault.
+            if not release.get("edSignature"):
+                say(f"{label}: hash good, awaiting signature on merge")
+                pending += 1
+                continue
+            if not ed_verify(artifact, release.get("edSignature", "")):
+                warn(f"{label}: EdDSA signature does not verify")
+                problems += 1
+                continue
+            ok(f"{label}: hash + signature good")
+    print()
+    if problems:
+        raise Fail(f"{problems} of {checked} releases failed verification.")
+    summary = f"All {checked} release(s) verified."
+    if pending:
+        summary += f" {pending} awaiting signature."
+    step(summary)
+
+
+def cmd_info(args) -> None:
+    cfg = load_config()
+    apps = load_registry()
+    step("Configuration")
+    say(f"store      {cfg['storeName']} ({cfg['organization']})")
+    say(f"base URL   {cfg['baseUrl']}")
+    say(f"install to {cfg['installRoot']}")
+    say(f"signing    {'key present' if PRIVATE_KEY.exists() else 'NO KEY - run ./bin/qstore keygen'}")
+    if PRIVATE_KEY.exists():
+        say(f"public key {public_key_b64()}")
+    print()
+    step(f"Registry ({len(apps)} app(s))")
+    if not apps:
+        say("empty - add one with ./bin/qstore new <id>")
+    for app in apps:
+        releases = sorted_releases(app)
+        latest = releases[0]["version"] if releases else "unreleased"
+        say(f"{app['id']:<20} {latest:<10} {len(releases)} release(s)  {app.get('name','')}")
+
+
+def lan_address() -> str:
+    """This machine's address on the office network.
+
+    Used by `serve --lan` so the generated install commands and appcast URLs
+    point at something colleagues can actually reach, instead of localhost.
+    """
+    import socket
+
+    for iface in ("en0", "en1"):
+        out = subprocess.run(
+            ["/usr/sbin/ipconfig", "getifaddr", iface],
+            capture_output=True, text=True,
+        ).stdout.strip()
+        if out:
+            return out
+    # Fall back to whichever interface the kernel would use to reach outward.
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        sock.connect(("192.0.2.1", 80))  # reserved, never actually sends
+        return sock.getsockname()[0]
+    except OSError:
+        raise Fail("Could not determine this Mac's LAN address; pass --base-url.")
+    finally:
+        sock.close()
+
+
+def cmd_serve(args) -> None:
+    cfg = load_config()
+    if args.lan:
+        base = f"http://{lan_address()}:{args.port}"
+    else:
+        base = args.base_url or f"http://localhost:{args.port}"
+    cfg["baseUrl"] = base.rstrip("/")
+    build_dist(cfg)
+    print()
+    step(f"Serving {cfg['storeName']} at {cfg['baseUrl']}")
+    say("Ctrl-C to stop.")
+    print()
+    os.chdir(DIST)
+    try:
+        subprocess.run([sys.executable, "-m", "http.server", str(args.port)])
+    except KeyboardInterrupt:
+        pass
+
+
+# -------------------------------------------------------------- dist output
+
+
+def build_dist(cfg: dict) -> None:
+    step("Building dist/")
+    apps = load_registry()
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    DIST.mkdir(parents=True)
+
+    base = cfg["baseUrl"]
+    catalog_apps = []
+
+    for app in apps:
+        releases = sorted_releases(app)
+        if not releases:
+            warn(f"{app['id']}: no releases yet, skipped")
+            continue
+
+        published = []
+        for release in releases:
+            src = ROOT / "artifacts" / release["file"]
+            if not src.exists():
+                warn(f"{app['id']} {release['version']}: artifact missing, skipped")
+                continue
+            # One invariant worth keeping: nothing reaches the store unsigned.
+            # Sparkle would reject it anyway, and a listing that cannot update
+            # is worse than no listing.
+            if not release.get("edSignature"):
+                warn(f"{app['id']} {release['version']}: unsigned, left out of the "
+                     "store - run ./bin/qstore sign")
+                continue
+            dest = DIST / "downloads" / release["file"]
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dest)
+            entry = dict(release)
+            entry["url"] = f"{base}/downloads/{release['file']}"
+            entry["sizeHuman"] = human_size(release["length"])
+            published.append(entry)
+
+        if not published:
+            continue
+
+        write_appcast(app, published, cfg)
+        write_install_script(app, published[0], cfg)
+
+        latest = published[0]
+        catalog_apps.append({
+            "id": app["id"],
+            "name": app.get("name", app["id"]),
+            "tagline": app.get("tagline", ""),
+            "description": app.get("description", ""),
+            "category": app.get("category", "Utilities"),
+            "author": app.get("author", ""),
+            "authorEmail": app.get("authorEmail", ""),
+            "repository": app.get("repository", ""),
+            "bundleId": app.get("bundleId", ""),
+            "icon": app.get("icon", ""),
+            "appcast": f"{base}/apps/{app['id']}/appcast.xml",
+            "installCommand": f"curl -fsSL {base}/i/{app['id']} | sh",
+            "latest": latest,
+            "releases": published,
+        })
+        ok(f"{app['id']}: {len(published)} release(s), latest {latest['version']}")
+
+    # Icons referenced by the catalog.
+    icons_src = ROOT / "assets" / "icons"
+    if icons_src.exists():
+        shutil.copytree(icons_src, DIST / "icons", dirs_exist_ok=True)
+
+    write_theme(cfg)
+    ok("theme.css")
+
+    catalog = {
+        "store": {
+            "name": cfg["storeName"],
+            "organization": cfg["organization"],
+            "signedByLabel": cfg["signedByLabel"],
+            "tagline": cfg.get("tagline", ""),
+            "baseUrl": base,
+            "installRoot": cfg["installRoot"],
+            "repository": cfg.get("submission", {}).get("repository", ""),
+            "publicKey": public_key_b64() if PRIVATE_KEY.exists() else "",
+        },
+        "contributors": collect_contributors(catalog_apps),
+        "generated": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+        "categories": cfg.get("categories", []),
+        "apps": catalog_apps,
+    }
+    write_json(DIST / "catalog.json", catalog)
+    ok("catalog.json")
+
+    for name in ("index.html", "store.css", "store.js"):
+        src = SITE / name
+        if src.exists():
+            shutil.copy2(src, DIST / name)
+    ok("site assets")
+    ok(f"dist/ ready ({len(catalog_apps)} app(s))")
+
+
+CSS_VARS = [
+    ("bg", "--bg"),
+    ("panel", "--panel"),
+    ("panel2", "--panel-2"),
+    ("ink", "--ink"),
+    ("ink2", "--ink-2"),
+    ("ink3", "--ink-3"),
+    ("line", "--line"),
+    ("accent", "--accent"),
+    ("accentFill", "--accent-fill"),
+    ("accentInk", "--accent-ink"),
+    ("accentBright", "--accent-bright"),
+    ("accentDeep", "--accent-deep"),
+    ("accentTint", "--accent-tint"),
+    ("accentSoft", "--accent-soft"),
+    ("shadowRgb", "--shadow-rgb"),
+]
+
+
+def write_theme(cfg: dict) -> None:
+    """Emit the palette as its own stylesheet.
+
+    Kept out of store.css so the whole look lives in config.json and a rebrand
+    is an edit to one file rather than a hunt through selectors. store.css
+    carries the same names as fallbacks, so it still renders if this is missing.
+
+    One fixed dark palette, deliberately - the store does not follow the
+    viewer's system appearance.
+    """
+    theme = cfg.get("theme", {})
+    lines = [f"  {var}: {theme[key]};" for key, var in CSS_VARS if theme.get(key)]
+    (DIST / "theme.css").write_text(
+        "/* Generated from config.json by qstore build - do not edit. */\n"
+        ":root {\n"
+        # Tells the browser to render native chrome - scrollbars, the search
+        # field's clear button, form controls - dark to match.
+        "  color-scheme: dark;\n"
+        + "\n".join(lines)
+        + "\n}\n"
+    )
+
+
+def collect_contributors(catalog_apps: list) -> list:
+    """Everyone who has shipped a release, with what they shipped.
+
+    Built from release history rather than a separate list, so it cannot drift
+    out of date and nobody has to remember to add themselves.
+    """
+    people = {}
+    for app in catalog_apps:
+        for release in app["releases"]:
+            name = (release.get("publishedBy") or "").strip()
+            if not name:
+                continue
+            person = people.setdefault(name, {
+                "name": name,
+                "email": release.get("publishedByEmail", ""),
+                "apps": [],
+                "releases": 0,
+            })
+            person["releases"] += 1
+            if app["name"] not in person["apps"]:
+                person["apps"].append(app["name"])
+            if not person["email"] and release.get("publishedByEmail"):
+                person["email"] = release["publishedByEmail"]
+    return sorted(people.values(), key=lambda p: (-p["releases"], p["name"]))
+
+
+def write_appcast(app: dict, releases: list, cfg: dict) -> None:
+    """Emit a Sparkle 2 appcast.
+
+    The sparkle:edSignature attribute is the load-bearing part: it is what
+    permits an un-notarized app to accept an update safely, because Sparkle
+    checks it against SUPublicEDKey baked into the running bundle.
+    """
+    out = [
+        '<?xml version="1.0" encoding="utf-8" standalone="yes"?>',
+        '<rss version="2.0"'
+        ' xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"'
+        ' xmlns:dc="http://purl.org/dc/elements/1.1/">',
+        "  <channel>",
+        f"    <title>{xml_escape(app.get('name', app['id']))}</title>",
+        f"    <link>{xml_escape(cfg['baseUrl'])}/apps/{app['id']}/appcast.xml</link>",
+        f"    <description>Updates for {xml_escape(app.get('name', app['id']))}</description>",
+        "    <language>en</language>",
+    ]
+
+    for release in releases:
+        try:
+            pub_date = format_datetime(datetime.fromisoformat(release["date"]))
+        except (ValueError, KeyError):
+            pub_date = format_datetime(datetime.now(timezone.utc))
+
+        out += [
+            "    <item>",
+            f"      <title>{xml_escape(release['version'])}</title>",
+            f"      <pubDate>{pub_date}</pubDate>",
+            f"      <sparkle:version>{xml_escape(str(release['build']))}</sparkle:version>",
+            f"      <sparkle:shortVersionString>{xml_escape(release['version'])}"
+            "</sparkle:shortVersionString>",
+        ]
+        if release.get("minimumSystemVersion"):
+            out.append(
+                "      <sparkle:minimumSystemVersion>"
+                f"{xml_escape(str(release['minimumSystemVersion']))}"
+                "</sparkle:minimumSystemVersion>"
+            )
+        notes = release.get("notes") or f"Version {release['version']}."
+        out += [
+            f"      <description><![CDATA[{notes}]]></description>",
+            "      <enclosure"
+            f" url={quoteattr(release['url'])}"
+            f" length={quoteattr(str(release['length']))}"
+            ' type="application/octet-stream"'
+            f" sparkle:edSignature={quoteattr(release['edSignature'])}"
+            " />",
+            "    </item>",
+        ]
+
+    out += ["  </channel>", "</rss>", ""]
+
+    dest = DIST / "apps" / app["id"] / "appcast.xml"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text("\n".join(out))
+
+
+def write_install_script(app: dict, release: dict, cfg: dict) -> None:
+    """Emit the curl-able installer.
+
+    This is the whole reason we can skip Apple's $99 notarization: curl does
+    not attach com.apple.quarantine, and the script clears any stray xattrs
+    anyway, so the installed app launches with no Gatekeeper prompt at all.
+    """
+    template = (ROOT / "templates" / "install.sh").read_text()
+    script = (
+        template
+        .replace("@@APP_NAME@@", app.get("name", app["id"]))
+        .replace("@@APP_ID@@", app["id"])
+        .replace("@@VERSION@@", release["version"])
+        .replace("@@URL@@", release["url"])
+        .replace("@@SHA256@@", release["sha256"])
+        .replace("@@INSTALL_ROOT@@", cfg["installRoot"])
+        .replace("@@STORE_NAME@@", cfg["storeName"])
+        .replace("@@STORE_URL@@", cfg["baseUrl"])
+    )
+    for path in (
+        DIST / "i" / app["id"],
+        DIST / "apps" / app["id"] / "install.sh",
+    ):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(script)
+        os.chmod(path, 0o755)
+
+
+# --------------------------------------------------------------------- main
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        prog="qstore", description="Internal Mac app store, no Apple fees required."
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser("keygen", help="create the EdDSA signing keypair (once)")
+    p.add_argument("--force", action="store_true", help="replace an existing key")
+    p.set_defaults(func=cmd_keygen)
+
+    p = sub.add_parser("new", help="scaffold a registry entry")
+    p.add_argument("id")
+    p.add_argument("--name")
+    p.add_argument("--tagline")
+    p.add_argument("--category")
+    p.add_argument("--author")
+    p.add_argument("--email")
+    p.add_argument("--repository")
+    p.set_defaults(func=cmd_new)
+
+    p = sub.add_parser("publish", help="package and register a built .app")
+    p.add_argument("--app", required=True, help="registry id")
+    p.add_argument("--bundle", required=True, help="path to the built .app")
+    p.add_argument("--version", help="override CFBundleShortVersionString")
+    p.add_argument("--build", help="override CFBundleVersion")
+    p.add_argument("--notes", help="release notes: inline HTML or a file path")
+    p.add_argument("--min-os", help="minimum macOS version, e.g. 13.0")
+    p.add_argument("--resign", action="store_true",
+                   help="ad-hoc re-sign even if already signed")
+    p.add_argument("--force", action="store_true", help="replace an existing release")
+    p.set_defaults(func=cmd_publish)
+
+    p = sub.add_parser(
+        "ship", help="one-step publish: package, register and open a pull request")
+    p.add_argument("bundle", help="path to the built .app")
+    p.add_argument("--app", help="registry id (inferred from the bundle if omitted)")
+    p.add_argument("--tagline", help="one line on what it does (first ship only)")
+    p.add_argument("--description", help="longer blurb (first ship only)")
+    p.add_argument("--category", help="store category (first ship only)")
+    p.add_argument("--repository", help="source repo URL (first ship only)")
+    p.add_argument("--notes", help="release notes: inline text or a file path")
+    p.add_argument("--version", help="override CFBundleShortVersionString")
+    p.add_argument("--build", help="override CFBundleVersion")
+    p.add_argument("--min-os", help="minimum macOS version, e.g. 13.0")
+    p.add_argument("--no-submit", action="store_true",
+                   help="package and register, but do not open a pull request")
+    p.add_argument("--force", action="store_true", help="replace an existing release")
+    p.set_defaults(func=cmd_ship)
+
+    p = sub.add_parser("sign", help="sign any releases still missing a signature")
+    p.set_defaults(func=cmd_sign)
+
+    p = sub.add_parser("submit", help="open a pull request for your latest release")
+    p.add_argument("--app", required=True, help="registry id")
+    p.set_defaults(func=cmd_submit)
+
+    p = sub.add_parser("deploy", help="build and deploy dist/ to Cloudflare Pages")
+    p.add_argument("--project", default="qstore", help="Cloudflare Pages project name")
+    p.set_defaults(func=cmd_deploy)
+
+    p = sub.add_parser("build", help="regenerate dist/")
+    p.add_argument("--base-url", help="override the configured base URL")
+    p.set_defaults(func=cmd_build)
+
+    p = sub.add_parser("serve", help="build and serve dist/ locally")
+    p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--base-url")
+    p.add_argument("--lan", action="store_true",
+                   help="bind URLs to this Mac's LAN address so colleagues can reach it")
+    p.set_defaults(func=cmd_serve)
+
+    p = sub.add_parser("verify", help="re-check artifact hashes and signatures")
+    p.set_defaults(func=cmd_verify)
+
+    p = sub.add_parser("info", help="show config and registry summary")
+    p.set_defaults(func=cmd_info)
+
+    args = parser.parse_args()
+    try:
+        args.func(args)
+    except Fail as exc:
+        print(f"\n\033[31merror\033[0m {exc}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        return 130
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

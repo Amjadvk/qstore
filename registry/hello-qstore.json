@@ -1,0 +1,39 @@
+{
+  "id": "hello-qstore",
+  "name": "Hello QStore",
+  "tagline": "Proof that the store pipeline works end to end.",
+  "description": "A minimal AppKit app that exists to exercise the QStore pipeline end to end: ad-hoc signing, ditto archiving, SHA-256 pinning, Ed25519 signing, appcast generation and the curl installer.\n\nInstall it, then check that it opens on the first double-click with no trip through System Settings. If it does, the store is working correctly and you can delete this app from the registry.",
+  "category": "Experiments",
+  "author": "Amjad K",
+  "authorEmail": "amjadk@qburst.com",
+  "repository": "",
+  "bundleId": "com.qburst.helloqstore",
+  "releases": [
+    {
+      "version": "1.0.0",
+      "build": "1",
+      "date": "2026-07-29T19:48:44+00:00",
+      "file": "hello-qstore-1.0.0.zip",
+      "length": 11261,
+      "sha256": "0b9e0e52dd7767f46279b55a8bea785dc80625485679a31b77f8a4ae27114cce",
+      "edSignature": "1FPDnWZFxZ1ptnMmahHdnmy6jChE1C6J2F0MovwxBe2sRuwA8/RTX9BvdJNWbViDW7gyZPxOviZTfE4GJve4Bg==",
+      "minimumSystemVersion": "12.0",
+      "notes": "First release.",
+      "publishedBy": "Amjad K",
+      "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.1.0",
+      "build": "2",
+      "date": "2026-07-29T19:49:15+00:00",
+      "file": "hello-qstore-1.1.0.zip",
+      "length": 11263,
+      "sha256": "09d6de1ee4c256c7fd6c0723b76d040d40c4f80e6b944d2ca898a8cf43ecf7b6",
+      "edSignature": "cVl8dwy3Jn6ua0rapi7PD2pERmzOkCNmJL94TLsH17rB5FaXqH0lk56oHSj1yxZDXFJRzzgMUipyr293qklpAA==",
+      "minimumSystemVersion": "12.0",
+      "notes": "Second release, published to prove the update path.\n\nThe appcast now carries two items; Sparkle picks the highest CFBundleVersion.",
+      "publishedBy": "Amjad K",
+      "publishedByEmail": "amjadk@qburst.com"
+    }
+  ]
+}

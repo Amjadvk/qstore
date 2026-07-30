@@ -1,0 +1,41 @@
+{
+  "storeName": "QStore",
+  "organization": "QBurst",
+  "signedByLabel": "QBurst's own bright minds",
+  "tagline": "Internal Mac apps, built by us, for us.",
+
+  "baseUrl": "https://qstore.pages.dev",
+
+  "theme": {
+    "bg": "#191917",
+    "panel": "#232320",
+    "panel2": "#2D2C28",
+    "ink": "#F0EFEA",
+    "ink2": "#A8A59B",
+    "ink3": "#8E8B7D",
+    "line": "#37362F",
+    "accent": "#E08C6D",
+    "accentFill": "#BC5430",
+    "accentInk": "#FFFFFF",
+    "accentBright": "#D97757",
+    "accentDeep": "#8A3E22",
+    "accentTint": "#D4A27F",
+    "accentSoft": "#332B24",
+    "shadowRgb": "0, 0, 0"
+  },
+
+  "submission": {
+    "repository": "",
+    "defaultBranch": "main"
+  },
+
+  "installRoot": "/Applications",
+  "categories": [
+    "Productivity",
+    "Developer Tools",
+    "Utilities",
+    "Design",
+    "Internal Tools",
+    "Experiments"
+  ]
+}
