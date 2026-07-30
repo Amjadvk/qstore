@@ -61,6 +61,12 @@
 
 body {
   margin: 0;
+  /* Column flex so the footer can be pushed to the bottom of the viewport
+     instead of floating mid-page whenever the grid is short. */
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background: var(--bg);
   color: var(--ink);
   font: 400 15px/1.55 var(--sans);
@@ -95,7 +101,10 @@ code { font-family: var(--mono); font-size: .92em; }
 /* Numbers that sit in columns (versions, sizes) must not jitter between rows. */
 .card-meta, .fact dd, .history-item time { font-variant-numeric: tabular-nums; }
 
-.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+/* width:100% is load-bearing now that body is a flex column: an auto margin on
+   the cross axis makes a flex item shrink-wrap to its content instead of
+   filling the row, which collapsed the whole content column. */
+.wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
 /* ------------------------------------------------------------- masthead */
 
@@ -179,7 +188,9 @@ code { font-family: var(--mono); font-size: .92em; }
 
 /* ----------------------------------------------------------------- grid */
 
-#main { padding-top: 30px; padding-bottom: 56px; min-height: 50vh; }
+/* Grows to absorb the leftover height, which is what holds the footer down.
+   Replaces an arbitrary min-height that left the footer stranded mid-page. */
+#main { padding-top: 30px; padding-bottom: 56px; flex: 1 0 auto; }
 
 .grid {
   display: grid;
