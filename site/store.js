@@ -156,13 +156,26 @@
 
       '<div class="detail-section">' +
         "<h3>Install</h3>" +
-        '<div class="install">' +
-          "<code id="+'"cmd"'+">" + escapeHtml(app.installCommand) + "</code>" +
-          '<button id="copy-cmd">Copy</button>' +
-        "</div>" +
-        '<p class="hint">Paste into Terminal. Installs cleanly with no ' +
-          "Privacy &amp; Security detour, and verifies the download against its " +
-          'checksum first. <a href="#" class="why-link">Why?</a></p>' +
+        '<a class="btn btn-primary btn-install" href="qstore://install/' +
+          encodeURIComponent(app.id) + '">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+            'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M12 3v12M7 11l5 5 5-5M5 21h14"></path></svg>' +
+          "Install" +
+        "</a>" +
+        '<p class="hint">One click, using the QStore app. Do not have it yet? ' +
+          '<a href="#" class="get-client">Get QStore for Mac</a>.</p>' +
+
+        '<details class="alt">' +
+          "<summary>Or install from Terminal</summary>" +
+          '<div class="install">' +
+            '<code>' + escapeHtml(app.installCommand) + "</code>" +
+            '<button id="copy-cmd">Copy</button>' +
+          "</div>" +
+          '<p class="hint">Verifies the download against its checksum and ' +
+            "installs with no Privacy &amp; Security detour. " +
+            '<a href="#" class="why-link">Why?</a></p>' +
+        "</details>" +
       "</div>" +
 
       (app.description ? '<div class="detail-section"><h3>About</h3>' +
@@ -193,6 +206,19 @@
         "<h3>Version history</h3>" +
         '<div class="history">' + history + "</div>" +
       "</div>";
+
+    var getClient = els.detailBody.querySelector(".get-client");
+    if (getClient) {
+      getClient.addEventListener("click", function (e) {
+        e.preventDefault();
+        // The client is itself an app in the catalog, so just open its page.
+        if (state.apps.some(function (a) { return a.id === "qstore"; })) {
+          openDetail("qstore");
+        } else {
+          window.location.href = "#qstore";
+        }
+      });
+    }
 
     var copy = document.getElementById("copy-cmd");
     copy.addEventListener("click", function () {
@@ -253,7 +279,8 @@
         '<pre class="cmd"><code>git clone ' + escapeHtml(cloneUrl) + "\n" +
         "cd qstore</code></pre>" +
         '<p class="muted">This folder is where you publish from. Keep it &mdash; ' +
-        "you will come back to it for every release.</p>" +
+        "you will come back to it for every release. You need push access to " +
+        "this repo, since publishing goes live immediately.</p>" +
 
         '<h3 class="step-head"><span class="step-num">3</span>' +
           "Say who you are</h3>" +
@@ -295,9 +322,9 @@
             "which category it belongs in.</li>" +
           "<li>It packages and signs your app, and records your name as the " +
             "publisher.</li>" +
-          "<li>It submits the app for approval.</li>" +
-          "<li>Once someone approves it, your app appears in this store and " +
-            "colleagues can install it.</li>" +
+          "<li>It pushes the release and deploys the store.</li>" +
+          "<li>Your app is live straight away &mdash; no approval step, no " +
+            "waiting. Colleagues can install it within about a minute.</li>" +
         "</ol>" +
 
         "<h3>Releasing a new version later</h3>" +

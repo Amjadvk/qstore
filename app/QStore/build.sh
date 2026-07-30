@@ -1,0 +1,69 @@
+#!/bin/sh
+# Build QStore.app - the native client.
+#
+# Its whole job is to install without the browser: URLSession does not attach
+# com.apple.quarantine, so an app installed through here opens on the first
+# double-click with no System Settings detour.
+set -eu
+cd "$(dirname "$0")"
+
+VERSION="${1:-1.0.0}"
+BUILD="${2:-1}"
+STORE_URL="${QSTORE_BASE_URL:-https://qstore.pages.dev}"
+PUBKEY="${QSTORE_PUBLIC_KEY:-$(cat ../../keys/sparkle_ed_public_key 2>/dev/null || echo '')}"
+
+APP="build/QStore.app"
+rm -rf build && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+
+echo "Compiling…"
+swiftc -O -parse-as-library \
+    -target arm64-apple-macos13.0 \
+    -o "$APP/Contents/MacOS/QStore" \
+    Model.swift Installer.swift main.swift
+
+# The store's own logo, reused as the app icon.
+if [ -f ../../Logo/Dark.png ]; then
+    mkdir -p /tmp/qstore.iconset
+    for s in 16 32 64 128 256 512; do
+        sips -z $s $s ../../Logo/Dark.png --out "/tmp/qstore.iconset/icon_${s}x${s}.png" >/dev/null 2>&1
+    done
+    cp /tmp/qstore.iconset/icon_512x512.png /tmp/qstore.iconset/icon_512x512@2x.png 2>/dev/null || true
+    iconutil -c icns /tmp/qstore.iconset -o "$APP/Contents/Resources/QStore.icns" 2>/dev/null || true
+    rm -rf /tmp/qstore.iconset
+fi
+
+cat > "$APP/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>              <string>QStore</string>
+    <key>CFBundleDisplayName</key>       <string>QStore</string>
+    <key>CFBundleExecutable</key>        <string>QStore</string>
+    <key>CFBundleIdentifier</key>        <string>com.qburst.qstore</string>
+    <key>CFBundlePackageType</key>       <string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+    <key>CFBundleVersion</key>           <string>${BUILD}</string>
+    <key>CFBundleIconFile</key>          <string>QStore</string>
+    <key>LSMinimumSystemVersion</key>    <string>13.0</string>
+    <key>NSHighResolutionCapable</key>   <true/>
+
+    <!-- Which store this client talks to. -->
+    <key>QStoreBaseURL</key>             <string>${STORE_URL}</string>
+
+    <!-- Lets the website hand off to this app: qstore://install/<app-id> -->
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>    <string>QStore</string>
+            <key>CFBundleURLSchemes</key> <array><string>qstore</string></array>
+        </dict>
+    </array>
+
+    <key>SUFeedURL</key>                 <string>${STORE_URL}/apps/qstore/appcast.xml</string>
+    <key>SUPublicEDKey</key>             <string>${PUBKEY}</string>
+</dict>
+</plist>
+PLIST
+
+echo "built $APP  ($VERSION build $BUILD, store: $STORE_URL)"

@@ -1,0 +1,323 @@
+import SwiftUI
+import AppKit
+
+// The store URL is baked in at build time by build.sh.
+let storeBaseURL = Bundle.main.object(forInfoDictionaryKey: "QStoreBaseURL")
+    as? String ?? "https://qstore.pages.dev"
+
+@MainActor
+final class StoreModel: ObservableObject {
+    @Published var catalog: Catalog?
+    @Published var query = ""
+    @Published var category = "All"
+    @Published var loadError: String?
+    @Published var states: [String: InstallState] = [:]
+    @Published var progress: [String: Double] = [:]
+
+    var installRoot: String { catalog?.store.installRoot ?? "/Applications" }
+
+    var categories: [String] {
+        ["All"] + Set(catalog?.apps.map(\.category) ?? []).sorted()
+    }
+
+    var visible: [StoreApp] {
+        (catalog?.apps ?? []).filter { app in
+            let matchesCategory = category == "All" || app.category == category
+            guard matchesCategory else { return false }
+            guard !query.isEmpty else { return true }
+            let q = query.lowercased()
+            return [app.name, app.tagline, app.description, app.category, app.author]
+                .contains { $0.lowercased().contains(q) }
+        }
+    }
+
+    func load() async {
+        // Cache-busted: a stale catalog means a colleague publishes and nobody
+        // sees it, which is the most confusing possible failure here.
+        let stamp = Int(Date().timeIntervalSince1970)
+        guard let url = URL(string: "\(storeBaseURL)/catalog.json?t=\(stamp)") else { return }
+        do {
+            var request = URLRequest(url: url)
+            request.cachePolicy = .reloadIgnoringLocalCacheData
+            let (data, _) = try await URLSession.shared.data(for: request)
+            let decoded = try JSONDecoder().decode(Catalog.self, from: data)
+            catalog = decoded
+            loadError = nil
+            refreshStates()
+        } catch {
+            loadError = error.localizedDescription
+        }
+    }
+
+    func refreshStates() {
+        guard let apps = catalog?.apps else { return }
+        for app in apps {
+            if case .working = states[app.id] { continue }
+            states[app.id] = state(for: app)
+        }
+    }
+
+    private func state(for app: StoreApp) -> InstallState {
+        guard let current = installedVersion(bundleName: app.name,
+                                            installRoot: installRoot) else {
+            return .notInstalled
+        }
+        return versionIsNewer(app.latest.version, than: current)
+            ? .updateAvailable(from: current)
+            : .upToDate(current)
+    }
+
+    func install(_ app: StoreApp) {
+        states[app.id] = .working("Starting…")
+        progress[app.id] = 0
+        let installer = Installer(installRoot: installRoot)
+        Task {
+            do {
+                let path = try await installer.install(
+                    release: app.latest,
+                    progress: { [weak self] value in
+                        Task { @MainActor in self?.progress[app.id] = value }
+                    },
+                    status: { [weak self] text in
+                        Task { @MainActor in self?.states[app.id] = .working(text) }
+                    })
+                states[app.id] = .upToDate(app.latest.version)
+                progress[app.id] = nil
+                NSWorkspace.shared.open(URL(fileURLWithPath: path))
+            } catch {
+                states[app.id] = .failed(error.localizedDescription)
+                progress[app.id] = nil
+            }
+        }
+    }
+
+    func reveal(_ app: StoreApp) {
+        let path = (installRoot as NSString).appendingPathComponent("\(app.name).app")
+        NSWorkspace.shared.open(URL(fileURLWithPath: path))
+    }
+
+    /// Handles qstore://install/<app-id> so a button on the website can hand off.
+    func handle(url: URL) {
+        guard url.scheme == "qstore" else { return }
+        let parts = url.pathComponents.filter { $0 != "/" }
+        let wantsInstall = url.host == "install" || parts.first == "install"
+        let appId = url.host == "install" ? parts.first : parts.dropFirst().first
+        Task {
+            if catalog == nil { await load() }
+            guard wantsInstall, let appId,
+                  let app = catalog?.apps.first(where: { $0.id == appId }) else { return }
+            install(app)
+        }
+    }
+}
+
+// MARK: - Views
+
+struct AppIcon: View {
+    let app: StoreApp
+    var size: CGFloat = 52
+
+    private var initials: String {
+        app.name.split(separator: " ").prefix(2)
+            .compactMap { $0.first }.map(String.init).joined().uppercased()
+    }
+    private var hue: Double {
+        var h = 0
+        for ch in app.id.unicodeScalars { h = (h * 31 + Int(ch.value)) % 360 }
+        return Double(350 + (h % 20)) / 360.0
+    }
+
+    var body: some View {
+        Group {
+            if let icon = app.icon, let url = URL(string: "\(storeBaseURL)/\(icon)") {
+                AsyncImage(url: url) { phase in
+                    if let image = phase.image {
+                        image.resizable().scaledToFill()
+                    } else {
+                        placeholder
+                    }
+                }
+            } else {
+                placeholder
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.26, style: .continuous))
+    }
+
+    private var placeholder: some View {
+        LinearGradient(
+            colors: [Color(hue: hue, saturation: 0.66, brightness: 0.86),
+                     Color(hue: hue, saturation: 0.72, brightness: 0.62)],
+            startPoint: .topLeading, endPoint: .bottomTrailing)
+            .overlay(Text(initials).font(.system(size: size * 0.36, weight: .semibold))
+                        .foregroundStyle(.white))
+    }
+}
+
+struct AppRow: View {
+    let app: StoreApp
+    @ObservedObject var model: StoreModel
+
+    private var state: InstallState { model.states[app.id] ?? .notInstalled }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 13) {
+            AppIcon(app: app)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(app.name).font(.system(size: 14, weight: .semibold))
+                Text(app.tagline).font(.system(size: 12.5))
+                    .foregroundStyle(.secondary).lineLimit(2)
+                HStack(spacing: 7) {
+                    Text(app.category).font(.system(size: 10.5, weight: .medium))
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(Color.primary.opacity(0.08),
+                                    in: RoundedRectangle(cornerRadius: 4))
+                    Text("v\(app.latest.version)").font(.system(size: 11))
+                    Text(app.latest.sizeHuman).font(.system(size: 11))
+                }
+                .foregroundStyle(.tertiary)
+                .padding(.top, 2)
+
+                if case .failed(let message) = state {
+                    Text(message).font(.system(size: 11)).foregroundStyle(.red)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 3)
+                }
+            }
+            Spacer(minLength: 8)
+            action
+        }
+        .padding(14)
+        .background(Color.primary.opacity(0.045),
+                    in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+    }
+
+    @ViewBuilder private var action: some View {
+        switch state {
+        case .working(let label):
+            VStack(spacing: 4) {
+                ProgressView(value: model.progress[app.id] ?? 0)
+                    .progressViewStyle(.linear).frame(width: 84)
+                Text(label).font(.system(size: 10)).foregroundStyle(.secondary)
+            }
+        case .notInstalled:
+            Button("Install") { model.install(app) }.buttonStyle(.borderedProminent)
+        case .updateAvailable(let from):
+            VStack(spacing: 3) {
+                Button("Update") { model.install(app) }.buttonStyle(.borderedProminent)
+                Text("have \(from)").font(.system(size: 10)).foregroundStyle(.tertiary)
+            }
+        case .upToDate:
+            Button("Open") { model.reveal(app) }.buttonStyle(.bordered)
+        case .failed:
+            Button("Retry") { model.install(app) }.buttonStyle(.bordered)
+        }
+    }
+}
+
+struct RootView: View {
+    @StateObject var model = StoreModel()
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Text(model.catalog?.store.name ?? "QStore")
+                    .font(.system(size: 16, weight: .semibold))
+                Spacer()
+                TextField("Search", text: $model.query)
+                    .textFieldStyle(.roundedBorder).frame(width: 190)
+                Button {
+                    Task { await model.load() }
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                }
+                .help("Refresh the catalog")
+            }
+            .padding(.horizontal, 16).padding(.vertical, 11)
+
+            if model.categories.count > 2 {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(model.categories, id: \.self) { name in
+                            Button(name) { model.category = name }
+                                .buttonStyle(.borderless)
+                                .padding(.horizontal, 10).padding(.vertical, 4)
+                                .background(model.category == name
+                                            ? Color.accentColor.opacity(0.22)
+                                            : Color.primary.opacity(0.06),
+                                            in: Capsule())
+                                .font(.system(size: 12, weight: .medium))
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+                .padding(.bottom, 10)
+            }
+
+            Divider()
+
+            ScrollView {
+                if let error = model.loadError {
+                    VStack(spacing: 8) {
+                        Text("Could not reach the store").font(.headline)
+                        Text(error).font(.system(size: 12))
+                            .foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        Button("Try again") { Task { await model.load() } }
+                    }
+                    .padding(40)
+                } else if model.catalog == nil {
+                    ProgressView().padding(40)
+                } else if model.visible.isEmpty {
+                    Text(model.query.isEmpty ? "No apps yet."
+                                             : "Nothing matches “\(model.query)”.")
+                        .foregroundStyle(.secondary).padding(40)
+                } else {
+                    LazyVStack(spacing: 10) {
+                        ForEach(model.visible) { app in
+                            AppRow(app: app, model: model)
+                        }
+                    }
+                    .padding(16)
+                }
+            }
+
+            Divider()
+            Text(model.catalog?.store.signedByLabel.map { "Apps here are signed by \($0)" }
+                 ?? "")
+                .font(.system(size: 11)).foregroundStyle(.tertiary)
+                .padding(.vertical, 8)
+        }
+        .frame(minWidth: 520, minHeight: 460)
+        .task { await model.load() }
+        .onReceive(NotificationCenter.default.publisher(for: .qstoreOpenURL)) { note in
+            if let url = note.object as? URL { model.handle(url: url) }
+        }
+    }
+}
+
+extension Notification.Name {
+    static let qstoreOpenURL = Notification.Name("qstoreOpenURL")
+}
+
+// MARK: - StoreApp entry
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls {
+            NotificationCenter.default.post(name: .qstoreOpenURL, object: url)
+        }
+    }
+    func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { true }
+}
+
+@main
+struct QStoreApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
+
+    var body: some Scene {
+        WindowGroup("QStore") {
+            RootView()
+        }
+        .windowResizability(.contentMinSize)
+    }
+}

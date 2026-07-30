@@ -1,0 +1,182 @@
+import Foundation
+
+/// Downloads, verifies and installs an app.
+///
+/// This is the whole reason QStore.app exists. A browser download would carry
+/// com.apple.quarantine, and Gatekeeper then refuses to open an app Apple has
+/// never notarized. URLSession does not set that attribute, and the app strips
+/// any stray attributes anyway - so an install through here opens on the first
+/// double-click with no System Settings detour.
+enum InstallerError: LocalizedError {
+    case badURL(String)
+    case download(String)
+    case checksum(expected: String, actual: String)
+    case unpack(String)
+    case noBundle
+    case install(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .badURL(let u):        return "That download URL is not valid: \(u)"
+        case .download(let m):      return "Download failed. \(m)"
+        case .checksum(let e, let a):
+            return "Checksum mismatch — refusing to install.\nExpected \(e.prefix(16))…, got \(a.prefix(16))…"
+        case .unpack(let m):        return "Could not unpack the archive. \(m)"
+        case .noBundle:             return "No .app was found inside the archive."
+        case .install(let m):       return "Could not install. \(m)"
+        }
+    }
+}
+
+struct Installer {
+    var installRoot: String
+
+    func install(release: Release,
+                 progress: @escaping (Double) -> Void,
+                 status: @escaping (String) -> Void) async throws -> String {
+        guard let url = URL(string: release.url) else {
+            throw InstallerError.badURL(release.url)
+        }
+
+        status("Downloading…")
+        let data = try await download(url: url, progress: progress)
+
+        status("Verifying…")
+        let actual = sha256Hex(data)
+        guard actual == release.sha256 else {
+            throw InstallerError.checksum(expected: release.sha256, actual: actual)
+        }
+
+        let work = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("qstore-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: work) }
+
+        let zip = work.appendingPathComponent("app.zip")
+        try data.write(to: zip)
+
+        status("Unpacking…")
+        let unpacked = work.appendingPathComponent("out")
+        try FileManager.default.createDirectory(at: unpacked, withIntermediateDirectories: true)
+        // ditto, not unzip: it is the only extractor that reliably preserves
+        // symlinks and the code signature inside a .app bundle.
+        try shell("/usr/bin/ditto", ["-x", "-k", zip.path, unpacked.path],
+                  wrap: InstallerError.unpack)
+
+        guard let bundle = findBundle(in: unpacked) else { throw InstallerError.noBundle }
+
+        // Strip quarantine before the bundle ever reaches /Applications.
+        _ = try? shell("/usr/bin/xattr", ["-cr", bundle.path], wrap: InstallerError.install)
+
+        let target = URL(fileURLWithPath: installRoot)
+            .appendingPathComponent(bundle.lastPathComponent)
+
+        status("Installing…")
+        if FileManager.default.fileExists(atPath: target.path) {
+            // Quit a running copy first, or the replace fails mid-write.
+            if let bundleId = bundleIdentifier(of: target) {
+                quit(bundleId: bundleId)
+            }
+            guard FileManager.default.isWritableFile(atPath: target.path) else {
+                throw InstallerError.install(
+                    "\(target.path) is not writable by your account.")
+            }
+            try FileManager.default.removeItem(at: target)
+        }
+        guard FileManager.default.isWritableFile(atPath: installRoot) else {
+            throw InstallerError.install("\(installRoot) is not writable by your account.")
+        }
+        try shell("/usr/bin/ditto", [bundle.path, target.path],
+                  wrap: InstallerError.install)
+        _ = try? shell("/usr/bin/xattr", ["-cr", target.path], wrap: InstallerError.install)
+
+        // Register so Spotlight and "Open With" see it straight away.
+        _ = try? shell(
+            "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister",
+            ["-f", target.path], wrap: InstallerError.install)
+
+        return target.path
+    }
+
+    // MARK: - pieces
+
+    private func download(url: URL,
+                          progress: @escaping (Double) -> Void) async throws -> Data {
+        let (bytes, response) = try await URLSession.shared.bytes(from: url)
+        if let http = response as? HTTPURLResponse, http.statusCode != 200 {
+            throw InstallerError.download("The store returned HTTP \(http.statusCode).")
+        }
+        let expected = response.expectedContentLength
+        var data = Data()
+        if expected > 0 { data.reserveCapacity(Int(expected)) }
+        var lastReported = 0.0
+        for try await byte in bytes {
+            data.append(byte)
+            if expected > 0 {
+                let fraction = Double(data.count) / Double(expected)
+                if fraction - lastReported > 0.01 {
+                    lastReported = fraction
+                    progress(fraction)
+                }
+            }
+        }
+        progress(1)
+        return data
+    }
+
+    private func findBundle(in root: URL) -> URL? {
+        let fm = FileManager.default
+        guard let entries = try? fm.contentsOfDirectory(
+            at: root, includingPropertiesForKeys: nil) else { return nil }
+        if let direct = entries.first(where: { $0.pathExtension == "app" }) { return direct }
+        for entry in entries {
+            if let nested = try? fm.contentsOfDirectory(at: entry, includingPropertiesForKeys: nil),
+               let found = nested.first(where: { $0.pathExtension == "app" }) {
+                return found
+            }
+        }
+        return nil
+    }
+
+    private func bundleIdentifier(of app: URL) -> String? {
+        let plist = app.appendingPathComponent("Contents/Info.plist").path
+        return (NSDictionary(contentsOfFile: plist)?["CFBundleIdentifier"]) as? String
+    }
+
+    private func quit(bundleId: String) {
+        let script = "quit app id \"\(bundleId)\""
+        _ = try? shell("/usr/bin/osascript", ["-e", script], wrap: InstallerError.install)
+        Thread.sleep(forTimeInterval: 1.5)
+    }
+
+    @discardableResult
+    private func shell(_ launchPath: String, _ args: [String],
+                       wrap: (String) -> InstallerError) throws -> String {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: launchPath)
+        process.arguments = args
+        let pipe = Pipe()
+        process.standardError = pipe
+        process.standardOutput = pipe
+        try process.run()
+        let out = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        let text = String(data: out, encoding: .utf8) ?? ""
+        if process.terminationStatus != 0 {
+            throw wrap(text.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
+        return text
+    }
+}
+
+// MARK: - SHA-256 without importing CryptoKit, so this builds on older SDKs too.
+
+import CommonCrypto
+
+func sha256Hex(_ data: Data) -> String {
+    var digest = [UInt8](repeating: 0, count: Int(CC_SHA256_DIGEST_LENGTH))
+    data.withUnsafeBytes { buffer in
+        _ = CC_SHA256(buffer.baseAddress, CC_LONG(data.count), &digest)
+    }
+    return digest.map { String(format: "%02x", $0) }.joined()
+}

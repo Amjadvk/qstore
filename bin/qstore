@@ -805,18 +805,89 @@ def cmd_ship(args) -> None:
 
     if args.no_submit:
         print()
-        say("Skipping submission (--no-submit).")
+        say("Stopped before publishing (--no-submit). The release is local only.")
         return
 
-    # Only try to open a PR if this checkout actually has somewhere to send it.
     if not git("remote", "get-url", "origin"):
         print()
-        warn("No git remote, so nothing was submitted - the release is local only.")
-        warn("A maintainer sets this up once with 'gh repo create'.")
+        warn("No git remote, so this release is local only.")
+        warn("A maintainer sets that up once with 'gh repo create'.")
         return
 
     print()
-    cmd_submit(argparse.Namespace(app=app_id))
+    if args.pr:
+        cmd_submit(argparse.Namespace(app=app_id))
+        return
+    go_live(cfg, app_id)
+
+
+def go_live(cfg: dict, app_id: str) -> None:
+    """Commit straight to the default branch and deploy immediately.
+
+    No review step: a push is a release. That is a deliberate trade - it means
+    whatever someone publishes reaches colleagues' Macs with nothing in between,
+    so the trust boundary is push access to this repo.
+    """
+    branch = cfg.get("submission", {}).get("defaultBranch") or "main"
+    current = git("rev-parse", "--abbrev-ref", "HEAD")
+    if current != branch:
+        raise Fail(
+            f"You are on branch '{current}', not '{branch}'.\n"
+            f"Publishing goes straight to '{branch}':\n"
+            f"  git checkout {branch}\n"
+            "Then run ship again."
+        )
+
+    app = read_json(registry_path(app_id))
+    latest = sorted_releases(app)[0]
+    artifact = ROOT / "artifacts" / latest["file"]
+
+    step("Publishing to the store")
+    run(["/usr/bin/git", "add", str(registry_path(app_id)), str(artifact)],
+        cwd=str(ROOT))
+    if git("diff", "--cached", "--name-only"):
+        run(["/usr/bin/git", "commit", "-m",
+             f"{app.get('name', app_id)} {latest['version']}"], cwd=str(ROOT))
+        ok("committed")
+    else:
+        say("nothing new to commit")
+
+    # Rebase first: someone else may have published while this build was running.
+    pull = subprocess.run(
+        ["/usr/bin/git", "pull", "--rebase", "origin", branch],
+        capture_output=True, text=True, cwd=str(ROOT))
+    if pull.returncode != 0:
+        raise Fail(
+            "Could not rebase onto origin/" + branch + ":\n"
+            + (pull.stderr or pull.stdout).strip()
+            + "\n\nResolve that, then run:  ./bin/qstore ship <bundle>"
+        )
+    run(["/usr/bin/git", "push", "origin", branch], cwd=str(ROOT))
+    ok(f"pushed to {branch}")
+
+    # Deploy from here if this machine can; otherwise CI picks it up on push.
+    npx = shutil.which("npx")
+    deployed = False
+    if npx:
+        step("Deploying")
+        build_dist(cfg)
+        proc = subprocess.run(
+            [npx, "wrangler", "pages", "deploy", "dist",
+             "--project-name=qstore", "--branch=main", "--commit-dirty=true"],
+            cwd=str(ROOT), capture_output=True, text=True)
+        if proc.returncode == 0:
+            deployed = True
+            ok("deployed")
+        else:
+            warn("Local deploy did not run (not logged in to Cloudflare?).")
+            warn("CI will deploy from the push if its secrets are configured.")
+
+    print()
+    step(f"{app.get('name', app_id)} {latest['version']} is live")
+    if deployed:
+        say(f"{cfg['baseUrl']}/#{app_id}")
+    else:
+        say("Waiting on CI to deploy. Check the Actions tab.")
 
 
 def cmd_sign(args) -> None:
@@ -1757,8 +1828,10 @@ def main() -> int:
     p.add_argument("--version", help="override CFBundleShortVersionString")
     p.add_argument("--build", help="override CFBundleVersion")
     p.add_argument("--min-os", help="minimum macOS version, e.g. 13.0")
+    p.add_argument("--pr", action="store_true",
+                   help="open a pull request for review instead of publishing now")
     p.add_argument("--no-submit", action="store_true",
-                   help="package and register, but do not open a pull request")
+                   help="package and register locally only; do not publish")
     p.add_argument("--force", action="store_true", help="replace an existing release")
     p.set_defaults(func=cmd_ship)
 

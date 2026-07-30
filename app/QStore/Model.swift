@@ -1,0 +1,73 @@
+import Foundation
+
+// MARK: - Catalog, mirroring the JSON qstore build emits.
+
+struct Catalog: Decodable {
+    struct Store: Decodable {
+        var name: String
+        var organization: String
+        var signedByLabel: String?
+        var tagline: String?
+        var baseUrl: String
+        var installRoot: String
+    }
+    var store: Store
+    var apps: [StoreApp]
+}
+
+struct StoreApp: Decodable, Identifiable {
+    var id: String
+    var name: String
+    var tagline: String
+    var description: String
+    var category: String
+    var author: String
+    var icon: String?
+    var latest: Release
+    var releases: [Release]
+}
+
+struct Release: Decodable {
+    var version: String
+    var build: String
+    var date: String
+    var url: String
+    var sha256: String
+    var length: Int
+    var sizeHuman: String
+    var notes: String?
+    var publishedBy: String?
+    var minimumSystemVersion: String?
+}
+
+// MARK: - What the UI needs to know about one row.
+
+enum InstallState: Equatable {
+    case notInstalled
+    case upToDate(String)
+    case updateAvailable(from: String)
+    case working(String)
+    case failed(String)
+}
+
+/// Reads the version of an already-installed copy, so the button can say
+/// Install / Update / Open rather than always saying Install.
+func installedVersion(bundleName: String, installRoot: String) -> String? {
+    let path = (installRoot as NSString)
+        .appendingPathComponent("\(bundleName).app")
+    let plist = (path as NSString).appendingPathComponent("Contents/Info.plist")
+    guard let dict = NSDictionary(contentsOfFile: plist) else { return nil }
+    return dict["CFBundleShortVersionString"] as? String
+}
+
+/// Compares dotted-numeric versions without pulling in a dependency.
+func versionIsNewer(_ candidate: String, than current: String) -> Bool {
+    let a = candidate.split(separator: ".").map { Int($0.filter(\.isNumber)) ?? 0 }
+    let b = current.split(separator: ".").map { Int($0.filter(\.isNumber)) ?? 0 }
+    for i in 0..<max(a.count, b.count) {
+        let x = i < a.count ? a[i] : 0
+        let y = i < b.count ? b[i] : 0
+        if x != y { return x > y }
+    }
+    return false
+}
