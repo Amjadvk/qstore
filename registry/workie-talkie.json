@@ -1,0 +1,27 @@
+{
+  "id": "workie-talkie",
+  "name": "Workie Talkie",
+  "tagline": "Workie Talkie lets you instantly talk to your teammates right from your Mac menu bar. No calls, no ringing, and no meetings\u2014just quick push-to-talk voice communication for faster collaboration. Need someone\u2019s attention? Simply Knock to notify them, then start talking instantly. Stay connected, reduce interruptions, and keep work moving.",
+  "description": "Workie Talkie lets you instantly talk to your teammates right from your Mac menu bar. No calls, no ringing, and no meetings\u2014just quick push-to-talk voice communication for faster collaboration. Need someone\u2019s attention? Simply Knock to notify them, then start talking instantly. Stay connected, reduce interruptions, and keep work moving.",
+  "category": "Productivity",
+  "author": "Amjad K",
+  "authorEmail": "amjadk@qburst.com",
+  "repository": "",
+  "bundleId": "com.qburst.workietalkie",
+  "releases": [
+    {
+      "version": "0.1.0",
+      "build": "1",
+      "date": "2026-07-30T10:45:02+00:00",
+      "file": "workie-talkie-0.1.0.zip",
+      "length": 584668,
+      "sha256": "92471a44dc1284577fbc361f0a6a81165fb955299a9e77d010955ca57837bc12",
+      "edSignature": "iTS+U8WbnPEwOS+qV6jN4T00+EZ2/JiKa+/85TFR7y4/OtozYwuaDaV2A2Zx0eLGdOxq0HnVouPvt0cKFbOhAA==",
+      "minimumSystemVersion": "13.0",
+      "notes": "",
+      "publishedBy": "Amjad K",
+      "publishedByEmail": "amjadk@qburst.com"
+    }
+  ],
+  "icon": "icons/workie-talkie.png"
+}
