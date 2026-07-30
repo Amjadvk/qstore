@@ -34,6 +34,19 @@
       "notes": "Adds automatic in-app updates.\n\nFrom this version on, Clonix checks QStore for new releases on its own and offers to install them. You can also check any time from the Clonix menu: Check for Updates.\n\nUpdates are verified against the store's signing key before anything is installed.",
       "publishedBy": "Amjad K",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.2",
+      "build": "3",
+      "date": "2026-07-30T23:28:45+00:00",
+      "file": "clonix-1.2.zip",
+      "length": 2431747,
+      "sha256": "6bff2348c908c4819bb7a90305518f411428fd4675cdfae9b556ca59ebff4c25",
+      "edSignature": "ZmR6VM2WhWKXXE5wZwLM/NKaOmN/ULRV2c9VH3PVHYxN/eMAYB9GeGb1hjpPH6doeVk0aZn3DhKIwzv07+QhDg==",
+      "minimumSystemVersion": "14.0",
+      "notes": "Fixes 1.1 failing to launch.\n\n1.1 was signed with hardened runtime while its embedded Sparkle framework was ad-hoc signed. macOS library validation requires both to share a team identity, so it refused to load the framework and the app quit immediately on open.\n\nIf you updated to 1.1 and Clonix stopped opening, this release fixes it. Nothing else has changed.",
+      "publishedBy": "Amjad K",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ],
   "icon": "icons/clonix.png"
