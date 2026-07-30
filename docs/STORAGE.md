@@ -61,97 +61,101 @@ That third point is what disqualifies most consumer file-sharing services.
 
 ## Options, ranked for this store
 
-### 1. Backblaze B2 — recommended
+### 0. Do nothing — Cloudflare Pages, free, no card
 
-10 GB always free, and **unlimited free egress through Cloudflare**, because B2
-is in the Bandwidth Alliance. Since the store already sits on Cloudflare, that
-makes downloads unmetered — the only real limit is the 10 GB of storage, about
-100 releases of a 100 MB app.
+Where the store is today. Free, no payment method, works from anywhere over
+HTTPS. The only constraint is 25 MiB per file, which nothing here is close to.
 
-**You have to do these two steps** — creating accounts and handling API keys are
-not things this tooling does for you:
+**Stay here until an app actually exceeds 25 MiB.** Everything below is for that
+day, not before it.
 
-1. Sign up at [backblaze.com](https://www.backblaze.com/sign-up/cloud-storage)
-   and create a **public** bucket, e.g. `qstore-artifacts`.
-   Public matters: Sparkle and the `curl` installer fetch anonymously.
-2. **App Keys → Add a New Application Key**, restricted to that bucket, with
-   *Read and Write* access. Note the `keyID` and `applicationKey` — the secret
-   is shown only once.
+### 1. GitHub Releases on a public repo — the card-free option
 
-B2 then displays an **Endpoint** like `s3.us-west-004.backblazeb2.com`. The
-`us-west-004` part is the region. Put both in `config.json`:
+The only option that is genuinely free with **no payment method at all** and
+still meets all three requirements above.
+
+Release assets on a **public** repo are served from a permanent CDN URL with no
+auth and no expiry — exactly what Sparkle needs. Up to 2 GB per file, and they
+do not count against repo size.
 
 ```json
 {
-  "artifactBaseUrl": "https://f004.backblazeb2.com/file/qstore-artifacts",
   "artifactStore": {
-    "backend": "s3",
-    "bucket": "qstore-artifacts",
-    "endpoint": "https://s3.us-west-004.backblazeb2.com",
-    "region": "us-west-004"
+    "backend": "gh-release",
+    "repo": "Amjadvk/qstore-artifacts",
+    "tag": "artifacts"
   }
 }
 ```
 
-The friendly download URL for a public B2 bucket is
-`https://f<NNN>.backblazeb2.com/file/<bucket>` — B2 shows it on any uploaded
-file's detail page. Use whatever it shows you rather than assembling it by hand.
+`artifactBaseUrl` is derived automatically from `repo` + `tag`, so there is
+nothing else to fill in. All archives live as assets on one rolling release,
+which keeps URLs in the `<base>/<filename>` shape the rest of the pipeline
+expects.
 
-Credentials go in the **environment, never in `config.json`** — that file is
-committed, and a bucket key in git is a bucket key in everyone's clone:
+```bash
+./bin/qstore storage        # confirms the repo is public and reads work
+./bin/qstore upload
+./bin/qstore deploy
+```
+
+**The trade-off, stated plainly: the compiled binaries become publicly
+downloadable by anyone who knows the URL.** Your source repo stays private —
+this is a second, separate repo holding only the archives. Whether that is
+acceptable depends on the apps. It is fine for internal productivity tools; it
+is not fine for anything with embedded secrets, credentials, or customer data.
+Nothing should have those baked in anyway, but this makes it consequential.
+
+`qstore upload` and `qstore storage` both **refuse to run if the repo is not
+public**, because assets on a private repo are served through expiring signed
+URLs — installs and Sparkle updates would break in a way that looks fine from
+the publisher's side.
+
+### 2. Backblaze B2 — free tier, but needs a card
+
+10 GB always free with unlimited free egress through Cloudflare. The blocker for
+a strictly-no-payment setup: **making a bucket public requires a payment method
+on file**, even though free-tier usage is not billed.
+
+If a card is ever acceptable, this is the best option — no publicness trade-off
+and a bigger ceiling. Config:
+
+```json
+{
+  "artifactBaseUrl": "https://f005.backblazeb2.com/file/qstore-artifacts",
+  "artifactStore": {
+    "backend": "s3",
+    "bucket": "qstore-artifacts",
+    "endpoint": "https://s3.us-east-005.backblazeb2.com",
+    "region": "us-east-005"
+  }
+}
+```
+
+Credentials go in the environment, **never** in `config.json`, which is
+committed:
 
 ```bash
 export QSTORE_S3_KEY_ID=...
 export QSTORE_S3_APP_KEY=...
 ```
 
-Then check the whole setup before trusting it with a release:
+Restrict the application key to that one bucket with Read and Write only. Never
+use the Master Application Key — it can delete every bucket in the account.
 
-```bash
-./bin/qstore storage
-```
+### 3. Cloudflare R2 — also needs a card
 
-That prints the resolved config, confirms the credentials reach the bucket, and
-separately confirms **anonymous** reads work — which is a different question,
-and the one that breaks installs and Sparkle updates if you get it wrong.
+Same 10 GB free and zero egress, same CLI as deploys. R2 must be enabled once in
+the dashboard, which runs through a checkout flow that wants a card on file.
 
-Finally:
-
-```bash
-./bin/qstore upload && ./bin/qstore deploy
-```
-
-`upload` skips objects already in the bucket, so re-running it after one new
-release does not re-send the back catalogue.
-
-### 2. Cloudflare R2
-
-Same 10 GB free and zero egress, same CLI you already use for deploys. The
-catch for a strictly-no-cost setup: R2 has to be enabled once in the dashboard,
-and that runs through a checkout flow which generally wants a card on file —
-even though usage inside the free tier is not billed.
-
-Two ways to use it:
-
-- **`backend: "r2-wrangler"`** — uploads through your existing `wrangler` OAuth
-  session, so there are no keys to manage at all.
-- **`backend: "s3"`** — R2 also speaks the S3 API. Endpoint is
-  `https://<account-id>.r2.cloudflarestorage.com` and region is `auto`.
-
-### 3. GitHub Releases — free, but read the caveat
-
-Release assets allow up to 2 GB per file and do not count against repo size.
-The catch is decisive: **private-repo release assets are served through
-short-lived signed URLs**, which cannot be baked into a static appcast. So
-either the repo is public — anyone with the URL can download your internal
-apps — or in-app updates break. For internal tools that is usually the
-dealbreaker.
+- `backend: "r2-wrangler"` uses your existing wrangler OAuth session, no keys.
+- `backend: "s3"` also works: endpoint
+  `https://<account-id>.r2.cloudflarestorage.com`, region `auto`.
 
 ### 4. A Mac or NAS on the office network
 
-Free and effectively unlimited. But it only works on the office Wi-Fi, which is
-the constraint that moved the store to Cloudflare in the first place. Reasonable
-as a large-file overflow if most people are in the office.
+Free, no card, effectively unlimited. But office Wi-Fi only, which is the
+constraint that moved the store to Cloudflare in the first place.
 
 ### Not viable
 

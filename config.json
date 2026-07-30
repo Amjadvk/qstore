@@ -7,6 +7,8 @@
   "artifactBaseUrl": "",
   "artifactStore": {
     "backend": "",
+    "repo": "",
+    "tag": "artifacts",
     "bucket": "",
     "endpoint": "",
     "region": ""

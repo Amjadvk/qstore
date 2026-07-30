@@ -261,6 +261,21 @@ def ed_verify(path: Path, signature: str) -> bool:
 # requires.
 
 
+def gh_release_base(store: dict) -> str:
+    """The public, non-expiring download prefix for a GitHub release.
+
+    Assets of a release on a *public* repo are served from a permanent CDN URL
+    with no auth and no expiry, which is exactly what Sparkle and the installer
+    need. Everything hangs off one rolling tag so the URL keeps the
+    <base>/<filename> shape the rest of the pipeline assumes.
+    """
+    repo = store.get("repo", "").strip("/")
+    tag = store.get("tag", "artifacts")
+    if not repo:
+        return ""
+    return f"https://github.com/{repo}/releases/download/{tag}"
+
+
 def storage_config(cfg: dict) -> dict:
     """Resolve the artifact store, with credentials from the environment only.
 
@@ -272,9 +287,26 @@ def storage_config(cfg: dict) -> dict:
     store.setdefault("bucket", "")
     store.setdefault("endpoint", "")
     store.setdefault("region", "")
+    store.setdefault("repo", "")
+    store.setdefault("tag", "artifacts")
     store["keyId"] = os.environ.get("QSTORE_S3_KEY_ID", "")
     store["appKey"] = os.environ.get("QSTORE_S3_APP_KEY", "")
     return store
+
+
+def resolve_artifact_base(cfg: dict) -> str:
+    """artifactBaseUrl, derived from the backend when it can be.
+
+    For gh-release the URL is fully determined by repo + tag, so making someone
+    type it again is just an opportunity to get it wrong.
+    """
+    explicit = cfg.get("artifactBaseUrl", "")
+    if explicit:
+        return explicit
+    store = storage_config(cfg)
+    if store["backend"] == "gh-release":
+        return gh_release_base(store)
+    return ""
 
 
 def _sigv4(store: dict, method: str, key: str, payload_sha: str,
@@ -597,7 +629,7 @@ def cmd_publish(args) -> None:
 
     # Caught here rather than at deploy time, where it surfaces as an opaque
     # upload failure with no hint about what to do.
-    if length > SITE_HOST_FILE_LIMIT and not cfg.get("artifactBaseUrl"):
+    if length > SITE_HOST_FILE_LIMIT and not resolve_artifact_base(cfg):
         warn(f"This is over the {human_size(SITE_HOST_FILE_LIMIT)} per-file limit "
              "on Cloudflare Pages.")
         warn("The store will build, but `qstore deploy` will reject this file.")
@@ -939,6 +971,36 @@ def registry_artifacts() -> list:
     return wanted
 
 
+def check_public_reads(cfg: dict) -> None:
+    """Confirm an artifact is fetchable with no credentials at all.
+
+    Separate from the credential check on purpose: a store can accept uploads
+    and still refuse anonymous reads, and that combination breaks every install
+    and every Sparkle update while looking fine from the publisher's side.
+    """
+    base = resolve_artifact_base(cfg)
+    artifacts = registry_artifacts()
+    if not (base and artifacts):
+        return
+    print()
+    step("Checking public read access")
+    probe = f"{base}/{artifacts[0].name}"
+    try:
+        req = urllib.request.Request(probe, method="HEAD")
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            ok(f"HTTP {resp.status}  {probe}")
+            ok("anonymous download works - installs and updates will too")
+    except urllib.error.HTTPError as exc:
+        warn(f"HTTP {exc.code} for {probe}")
+        if exc.code in (401, 403):
+            warn("Uploads may work, but anonymous reads do not. Installs and")
+            warn("Sparkle updates will fail until reads are public.")
+        else:
+            warn("If nothing is uploaded yet, run ./bin/qstore upload first.")
+    except urllib.error.URLError as exc:
+        warn(f"Could not reach {probe}: {exc.reason}")
+
+
 def cmd_storage(args) -> None:
     """Check the artifact store end to end before trusting it with a release."""
     cfg = load_config()
@@ -950,7 +1012,8 @@ def cmd_storage(args) -> None:
         ("bucket", store["bucket"] or "-"),
         ("endpoint", store["endpoint"] or "-"),
         ("region", store["region"] or "-"),
-        ("artifactBaseUrl", cfg.get("artifactBaseUrl") or "-"),
+        ("repo", store["repo"] or "-"),
+        ("artifactBaseUrl", resolve_artifact_base(cfg) or "-"),
         ("credentials",
          ("set" if (store["keyId"] and store["appKey"]) else "MISSING")
          + "  (QSTORE_S3_KEY_ID / QSTORE_S3_APP_KEY)"),
@@ -961,9 +1024,36 @@ def cmd_storage(args) -> None:
     creds = "set" if (store["keyId"] and store["appKey"]) else "MISSING"
     print()
 
+    if store["backend"] == "gh-release":
+        gh = shutil.which("gh")
+        if not gh:
+            raise Fail("GitHub CLI not found. Install it: brew install gh")
+        if not store["repo"]:
+            raise Fail('artifactStore.repo is not set, e.g. "Amjadvk/qstore-artifacts".')
+
+        step("Checking the artifacts repo")
+        visibility = subprocess.run(
+            [gh, "repo", "view", store["repo"], "--json", "visibility",
+             "-q", ".visibility"],
+            capture_output=True, text=True,
+        ).stdout.strip().upper()
+        if not visibility:
+            raise Fail(f"Cannot see '{store['repo']}'. Create it, or check gh auth.")
+        if visibility == "PUBLIC":
+            ok(f"{store['repo']} is public - asset URLs are permanent")
+        else:
+            raise Fail(
+                f"'{store['repo']}' is {visibility}. Assets on a non-public repo "
+                "use expiring signed URLs, which break installs and updates.\n"
+                "Make it public, or choose another store."
+            )
+        check_public_reads(cfg)
+        return
+
     if store["backend"] != "s3":
-        warn("Nothing to check: artifactStore.backend is not 's3'.")
-        say("See docs/STORAGE.md to configure Backblaze B2 or R2.")
+        warn("Nothing to check: artifactStore.backend is not set to a "
+             "supported value.")
+        say("Options: 'gh-release', 's3', 'r2-wrangler'. See docs/STORAGE.md.")
         return
     if creds == "MISSING":
         raise Fail(
@@ -992,27 +1082,7 @@ def cmd_storage(args) -> None:
         raise Fail(f"Unexpected HTTP {status}:\n"
                    + body.decode("utf-8", "replace")[:300])
 
-    # Public reachability is a separate question from credentials: the bucket
-    # can accept uploads and still not serve them anonymously, which would
-    # break every install and every Sparkle update.
-    base = cfg.get("artifactBaseUrl")
-    artifacts = registry_artifacts()
-    if base and artifacts:
-        print()
-        step("Checking public read access")
-        probe = f"{base}/{artifacts[0].name}"
-        try:
-            req = urllib.request.Request(probe, method="HEAD")
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                ok(f"{resp.status}  {probe}")
-                ok("anonymous download works - installs and updates will too")
-        except urllib.error.HTTPError as exc:
-            warn(f"HTTP {exc.code} for {probe}")
-            warn("Uploads work but anonymous reads do not. Enable public access")
-            warn("on the bucket, or installs and Sparkle updates will fail.")
-        except urllib.error.URLError as exc:
-            warn(f"Could not reach {probe}: {exc.reason}")
-            warn("If nothing is uploaded yet, run ./bin/qstore upload first.")
+    check_public_reads(cfg)
 
 
 def cmd_upload(args) -> None:
@@ -1023,8 +1093,8 @@ def cmd_upload(args) -> None:
     """
     cfg = load_config()
     store = storage_config(cfg)
-    if not cfg.get("artifactBaseUrl"):
-        warn("artifactBaseUrl is not set, so the store still expects archives")
+    if not resolve_artifact_base(cfg):
+        warn("No artifact base URL resolves, so the store still expects archives")
         warn("on the site host. Uploading anyway.")
 
     wanted = registry_artifacts()
@@ -1050,6 +1120,62 @@ def cmd_upload(args) -> None:
                 skipped += 1
                 continue
             s3_put_file(store, src, src.name)
+            ok(f"sent  {src.name} ({human_size(src.stat().st_size)})")
+            sent += 1
+
+    elif backend == "gh-release":
+        gh = shutil.which("gh")
+        if not gh:
+            raise Fail("GitHub CLI not found. Install it: brew install gh")
+        repo = store["repo"]
+        tag = store["tag"]
+        if not repo:
+            raise Fail('artifactStore.repo is not set, e.g. "Amjadvk/qstore-artifacts".')
+
+        # A private repo serves release assets through expiring signed URLs,
+        # which cannot be baked into a static appcast. Fail loudly rather than
+        # publish a store whose downloads quietly 404 for everyone else.
+        visibility = subprocess.run(
+            [gh, "repo", "view", repo, "--json", "visibility", "-q", ".visibility"],
+            capture_output=True, text=True,
+        ).stdout.strip().upper()
+        if not visibility:
+            raise Fail(f"Cannot see repo '{repo}'. Create it first, or check gh auth.")
+        if visibility != "PUBLIC":
+            raise Fail(
+                f"Repo '{repo}' is {visibility}. Release assets on a non-public "
+                "repo are served via expiring signed URLs, so installs and "
+                "Sparkle updates would break.\n"
+                "Make it public, or pick a different artifact store."
+            )
+        ok(f"{repo} is public - asset URLs will be permanent")
+
+        # One rolling release holds every archive, keeping URLs at
+        # <base>/<filename>.
+        seen = subprocess.run(
+            [gh, "release", "view", tag, "--repo", repo, "--json", "assets",
+             "-q", ".assets[].name"],
+            capture_output=True, text=True,
+        )
+        if seen.returncode != 0:
+            run([gh, "release", "create", tag, "--repo", repo,
+                 "--title", "QStore artifacts",
+                 "--notes", "Application archives served to the QStore front end. "
+                            "Managed by `qstore upload`; do not edit by hand."])
+            ok(f"created release '{tag}'")
+            existing_assets = ""
+        else:
+            existing_assets = seen.stdout
+
+        step(f"Uploading {len(wanted)} archive(s) to {repo}@{tag}")
+        sent = skipped = 0
+        for src in wanted:
+            if src.name in existing_assets and not args.force:
+                say(f"skip  {src.name} (already there)")
+                skipped += 1
+                continue
+            run([gh, "release", "upload", tag, str(src),
+                 "--repo", repo, "--clobber"])
             ok(f"sent  {src.name} ({human_size(src.stat().st_size)})")
             sent += 1
 
@@ -1084,8 +1210,8 @@ def cmd_upload(args) -> None:
 
     print()
     step(f"{sent} uploaded, {skipped} already present")
-    if not cfg.get("artifactBaseUrl"):
-        say("Now set artifactBaseUrl to the bucket's public URL and rebuild.")
+    if not resolve_artifact_base(cfg):
+        say("Now set artifactBaseUrl to the public URL and rebuild.")
 
 
 def cmd_deploy(args) -> None:
@@ -1261,7 +1387,7 @@ def build_dist(cfg: dict) -> None:
     DIST.mkdir(parents=True)
 
     base = cfg["baseUrl"]
-    artifact_base = cfg.get("artifactBaseUrl", "")
+    artifact_base = resolve_artifact_base(cfg)
     if artifact_base:
         ok(f"artifacts served from {artifact_base}")
     catalog_apps = []
@@ -1599,7 +1725,7 @@ def main() -> int:
     p.set_defaults(func=cmd_submit)
 
     p = sub.add_parser("upload", help="push archives to the bucket serving them")
-    p.add_argument("--backend", choices=["s3", "r2-wrangler"],
+    p.add_argument("--backend", choices=["gh-release", "s3", "r2-wrangler"],
                    help="override artifactStore.backend")
     p.add_argument("--bucket", default="qstore-artifacts",
                    help="bucket name (r2-wrangler only; s3 uses config)")
