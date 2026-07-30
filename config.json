@@ -3,9 +3,7 @@
   "organization": "QBurst",
   "signedByLabel": "QBurst's own bright minds",
   "tagline": "Internal Mac apps, built by us, for us.",
-
   "baseUrl": "https://qstore.pages.dev",
-
   "theme": {
     "bg": "#191917",
     "panel": "#232320",
@@ -23,12 +21,10 @@
     "accentSoft": "#332B24",
     "shadowRgb": "0, 0, 0"
   },
-
   "submission": {
-    "repository": "",
+    "repository": "https://github.com/Amjadvk/qstore",
     "defaultBranch": "main"
   },
-
   "installRoot": "/Applications",
   "categories": [
     "Productivity",
