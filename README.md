@@ -131,10 +131,9 @@ Then, per release:
 ./bin/qstore ship ~/build/Their\ App.app
 ```
 
-`publish` reads that git identity, so names are captured without anyone typing
-them into a form. Every release records its publisher; the store shows the author
-on each app, the publisher on each version, and a **Built by** list in the footer
-aggregated from release history.
+`ship` reads that git identity, so names are captured without anyone typing them
+into a form. Every release records its publisher, and the store shows the author
+on each app plus the publisher against each version in its history.
 
 Submission is a pull request rather than an upload button, and that is a
 deliberate security choice — the reasoning, including why the signing key must
@@ -179,21 +178,38 @@ The palette lives in `config.json` under `theme` and is compiled to
 fallbacks, so the page still renders if `theme.css` is missing.
 
 **The store is dark only.** It deliberately does not follow the viewer's system
-appearance — there is one fixed palette, and `color-scheme: dark` is set so
-native chrome (scrollbars, the search field's clear button) matches.
+appearance, and `color-scheme: dark` is set so native chrome matches.
 
-Two notes on why particular values were picked, so a future edit does not undo
-them:
+Colours are derived from `Logo/Dark.png` — the brand red sampled out of the
+artwork is `#F81D21`, with `#CC0D14` as its darker gradient stop.
 
-- **`accent` and `accentFill` are different on purpose.** `accentFill`
-  (`#D97757`) is the orange used for button and badge backgrounds. `accent`
-  (`#E08C6D`) is the lighter tone used for link text, because `#D97757` does not
-  hold enough contrast against the dark panel.
-- **Button labels use `accentInk`, a near-black**, not white. White on
-  `#D97757` is 3.1:1; the dark ink is 5.4:1.
+Three notes on why particular values were picked, so a future edit does not
+quietly break accessibility:
 
-To rebrand, edit the map in `config.json` and rebuild. Keep the text-versus-fill
-split, or re-check contrast if you collapse it.
+- **`accentFill` (`#E8171B`) is slightly darker than the brand red.** White on
+  the true `#F81D21` is 4.05:1 and fails WCAG AA; at `#E8171B` it reaches
+  4.60:1. The logo mark itself still uses the exact brand red, since it carries
+  no text.
+- **`accent` (`#FA3F3F`) is lighter than the brand red.** It is used for link
+  and label *text*, where the brand red only manages 4.42:1 against a panel.
+- **`accentBright` (`#F81D21`) is decorative only** — gradients and glows,
+  never behind text.
+
+Every foreground/background pair in the UI has been checked; all 12 pass AA.
+
+### Type
+
+Inter and JetBrains Mono, both variable, both **self-hosted** in
+`site/assets/fonts` (~86 KB total) so the store still makes zero third-party
+requests at runtime. Inter is tracked in at display sizes (`-.022em`) and out on
+uppercase labels (`.105em`) — untracked Inter is what reads as a default.
+
+### Assets and caching
+
+`site/assets` is copied to `dist` on build. `store.css`, `theme.css` and
+`store.js` are referenced with a content-hash query (`?v=…`), so a redeploy can
+never leave a colleague on a stale cached script, while unchanged files stay
+cached.
 
 ## Requirements
 

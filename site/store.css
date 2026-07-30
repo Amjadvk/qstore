@@ -1,5 +1,23 @@
 /* QStore - internal app store
-   Vanilla CSS, no build step, no external requests. Works on any static host. */
+   Vanilla CSS, no build step, no external requests. Works on any static host.
+   Fonts are self-hosted in assets/fonts, so nothing is fetched at runtime. */
+
+/* Variable weight axis in a single file each: one request per family instead of
+   one per weight, and every weight between 100-900 is available. */
+@font-face {
+  font-family: "Inter var";
+  src: url("assets/fonts/Inter-var.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono var";
+  src: url("assets/fonts/JetBrainsMono-var.woff2") format("woff2-variations");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
 
 /* One fixed dark palette - the store does not follow system appearance.
    Fallback values mirroring config.json; theme.css overrides them at build
@@ -7,20 +25,20 @@
 :root {
   color-scheme: dark;
 
-  --bg: #191917;
-  --panel: #232320;
-  --panel-2: #2D2C28;
-  --ink: #F0EFEA;
-  --ink-2: #A8A59B;
-  --ink-3: #8E8B7D;
-  --line: #37362F;
-  --accent: #E08C6D;
-  --accent-fill: #BC5430;
+  --bg: #0F0F11;
+  --panel: #17171A;
+  --panel-2: #1F1F23;
+  --ink: #F3F3F5;
+  --ink-2: #9C9CA4;
+  --ink-3: #86868C;
+  --line: #2B2B31;
+  --accent: #FA3F3F;
+  --accent-fill: #E8171B;
   --accent-ink: #FFFFFF;
-  --accent-bright: #D97757;
-  --accent-deep: #8A3E22;
-  --accent-tint: #D4A27F;
-  --accent-soft: #332B24;
+  --accent-bright: #F81D21;
+  --accent-deep: #CC0D14;
+  --accent-tint: #FF8A8A;
+  --accent-soft: #241113;
   --shadow-rgb: 0, 0, 0;
 
   --shadow: 0 1px 2px rgba(var(--shadow-rgb), .45),
@@ -28,8 +46,9 @@
   --shadow-lift: 0 2px 4px rgba(var(--shadow-rgb), .55),
                  0 16px 40px rgba(var(--shadow-rgb), .5);
 
-  --radius: 14px;
-  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  --radius: 16px;
+  --sans: "Inter var", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --mono: "JetBrains Mono var", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* One motion vocabulary, so everything shares a rhythm. Exit is shorter than
      enter - a dialog that lingers on the way out feels unresponsive. */
@@ -44,15 +63,21 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font: 400 15px/1.55 var(--sans);
   -webkit-font-smoothing: antialiased;
-  /* A near-invisible warm wash off the top edge, so a mostly-empty grid does
-     not read as a blank page. */
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv11", "ss01";
+  letter-spacing: -.006em;
+  /* Faint red bloom off the top edge so a near-empty grid does not read as a
+     blank page. Fixed, so it does not travel with scroll. */
   background-image: radial-gradient(
-    120% 60% at 50% -10%,
-    rgba(217, 119, 87, .07), transparent 70%);
+    110% 55% at 50% -12%,
+    rgba(248, 29, 33, .10), transparent 68%);
   background-repeat: no-repeat;
+  background-attachment: fixed;
 }
+
+h1, h2, h3, h4 { letter-spacing: -.022em; }
 
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -89,18 +114,14 @@ code { font-family: var(--mono); font-size: .92em; }
 .brand { display: flex; align-items: center; gap: 13px; margin-right: auto; }
 
 .brand-mark {
-  width: 38px; height: 38px; flex: none;
-  display: grid; place-items: center;
-  border-radius: 11px;
-  /* Vivid stop first: the mark carries no text, so it keeps the bright orange
-     that the buttons had to give up for contrast. */
-  background: linear-gradient(150deg, var(--accent-bright), var(--accent-deep));
-  color: #fff;
-  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .16);
+  width: 34px; height: 34px; flex: none;
+  display: block;
+  /* The mark is transparent PNG, so the bag interior shows the page through it
+     exactly as the original artwork intended. */
+  filter: drop-shadow(0 2px 10px rgba(248, 29, 33, .28));
 }
-.brand-mark svg { width: 21px; height: 21px; }
 
-.brand-text h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+.brand-text h1 { margin: 0; font-size: 17.5px; font-weight: 650; }
 .brand-text p { margin: 1px 0 0; font-size: 12.5px; color: var(--ink-3); }
 
 .search {
@@ -108,8 +129,8 @@ code { font-family: var(--mono); font-size: .92em; }
   background: var(--panel-2);
   border: 1px solid transparent;
   border-radius: 10px;
-  padding: 0 11px;
-  height: 34px; width: 240px;
+  padding: 0 12px;
+  height: 36px; width: 250px;
   transition: border-color .15s, background .15s;
 }
 .search:focus-within {
@@ -167,6 +188,7 @@ code { font-family: var(--mono); font-size: .92em; }
 }
 
 .card {
+  position: relative;
   display: flex; gap: 14px; align-items: flex-start;
   text-align: left;
   background: var(--panel);
@@ -180,10 +202,19 @@ code { font-family: var(--mono); font-size: .92em; }
   /* Staggered fade-in, delay set per card by store.js. */
   animation: card-in .34s var(--ease-out) both;
 }
+.card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  padding: 1px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .07), transparent 45%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
 .card:hover {
   transform: translateY(-3px);
-  box-shadow: var(--shadow-lift);
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  box-shadow: var(--shadow-lift),
+              0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent),
+              0 12px 40px -8px rgba(248, 29, 33, .22);
 }
 /* Press feedback that does not move neighbouring content. */
 .card:active { transform: translateY(-1px) scale(.994); }
@@ -195,11 +226,14 @@ code { font-family: var(--mono); font-size: .92em; }
 
 .icon {
   width: 54px; height: 54px; flex: none;
-  border-radius: 13px;
+  border-radius: 14px;
   display: grid; place-items: center;
-  font-size: 22px; font-weight: 600; letter-spacing: -.02em;
+  font-size: 21px; font-weight: 650; letter-spacing: -.03em;
   color: #fff;
   overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18),
+              inset 0 0 0 1px rgba(0, 0, 0, .28),
+              0 2px 8px rgba(0, 0, 0, .3);
 }
 .icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
@@ -230,10 +264,11 @@ code { font-family: var(--mono); font-size: .92em; }
 
 .site-footer {
   border-top: 1px solid var(--line);
-  padding-top: 26px; padding-bottom: 52px;
+  padding-top: 30px; padding-bottom: 56px;
   font-size: 13px; color: var(--ink-3);
+  text-align: center;
 }
-.site-footer p { margin: 0; }
+.site-footer p { margin: 0; letter-spacing: -.002em; }
 
 /* --------------------------------------------------------------- dialog */
 
@@ -253,6 +288,11 @@ code { font-family: var(--mono); font-size: .92em; }
 
 /* Scale + fade from slightly below, which reads as "this came from the page"
    rather than appearing out of nowhere. */
+.detail::after {
+  content: ""; position: absolute; inset: 0 0 auto; height: 1px;
+  background: linear-gradient(90deg, transparent,
+    color-mix(in srgb, var(--accent) 55%, transparent), transparent);
+}
 .detail[open] { animation: dialog-in var(--dur-enter) var(--ease-out); }
 .detail[open]::backdrop { animation: backdrop-in var(--dur-enter) ease-out; }
 
@@ -280,17 +320,17 @@ code { font-family: var(--mono); font-size: .92em; }
 
 .detail-head { display: flex; gap: 17px; padding: 28px 28px 20px; align-items: flex-start; }
 .detail-head .icon { width: 68px; height: 68px; border-radius: 16px; font-size: 27px; }
-.detail-head h2 { margin: 3px 0 3px; font-size: 21px; letter-spacing: -.015em; }
+.detail-head h2 { margin: 2px 0 4px; font-size: 22px; font-weight: 650; }
 .detail-head .sub { margin: 0; color: var(--ink-2); font-size: 13.5px; }
 
 .detail-section { padding: 0 28px 22px; }
 .detail-section h3 {
-  margin: 0 0 9px; font-size: 11px; font-weight: 650;
-  letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3);
+  margin: 0 0 10px; font-size: 10.5px; font-weight: 600;
+  letter-spacing: .105em; text-transform: uppercase; color: var(--ink-3);
 }
 
 .prose { padding: 30px 28px 28px; }
-.prose h2 { margin: 0 0 14px; font-size: 19px; letter-spacing: -.015em; }
+.prose h2 { margin: 0 0 14px; font-size: 20px; font-weight: 650; }
 .prose p { margin: 0 0 13px; color: var(--ink-2); font-size: 14px; line-height: 1.62; }
 .prose p.muted { color: var(--ink-3); font-size: 13px; }
 .prose code, .detail-section code {
@@ -299,22 +339,25 @@ code { font-family: var(--mono); font-size: .92em; }
 
 .install {
   display: flex; align-items: stretch; gap: 0;
-  background: var(--panel-2);
+  background: linear-gradient(180deg, var(--panel-2),
+    color-mix(in srgb, var(--panel-2) 80%, var(--bg)));
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 11px;
   overflow: hidden;
 }
 .install code {
   flex: 1; min-width: 0;
-  padding: 11px 13px;
+  padding: 12px 14px;
   font-size: 12.5px; background: none;
   overflow-x: auto; white-space: nowrap;
+  letter-spacing: -.01em;
 }
 .install button {
   flex: none; border: 0; border-left: 1px solid var(--line);
   background: transparent; color: var(--accent);
-  padding: 0 15px; font: inherit; font-size: 12.5px; font-weight: 600;
-  cursor: pointer;
+  padding: 0 16px; font: inherit; font-size: 12px; font-weight: 600;
+  letter-spacing: .01em;
+  cursor: pointer; transition: background .14s, color .14s;
 }
 .install button:hover { background: var(--line); }
 
@@ -332,10 +375,14 @@ code { font-family: var(--mono); font-size: .92em; }
 .btn svg { width: 14px; height: 14px; }
 .btn:hover { background: var(--panel-2); text-decoration: none; }
 .btn-primary {
-  background: var(--accent-fill);
-  border-color: var(--accent-fill);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent-fill) 88%, #fff),
+    var(--accent-fill));
+  border-color: color-mix(in srgb, var(--accent-deep) 60%, var(--accent-fill));
   color: var(--accent-ink);
   font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22),
+              0 2px 10px -2px rgba(232, 23, 27, .45);
 }
 .btn-primary:hover {
   background: color-mix(in srgb, var(--accent-fill) 82%, var(--accent-bright));
@@ -344,7 +391,10 @@ code { font-family: var(--mono); font-size: .92em; }
 .btn:active { transform: scale(.97); }
 
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
-.fact dt { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
+.fact dt {
+  font-size: 10px; color: var(--ink-3);
+  text-transform: uppercase; letter-spacing: .105em; font-weight: 600;
+}
 .fact dd { margin: 3px 0 0; font-size: 13.5px; }
 
 .history { border-top: 1px solid var(--line); }

@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Fixed dark, regardless of the viewer's system appearance. -->
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0F0F11">
 <title>QStore</title>
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<!-- Fonts are same-origin, so preloading them removes the swap flash. -->
+<link rel="preload" href="assets/fonts/Inter-var.woff2" as="font"
+      type="font/woff2" crossorigin>
 <link rel="stylesheet" href="store.css">
 <!-- Brand palette, generated from config.json. Loaded second so it wins. -->
 <link rel="stylesheet" href="theme.css">
@@ -15,13 +21,7 @@
 <header class="masthead">
   <div class="wrap masthead-inner">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-             stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 8.5 12 3l9 5.5v7L12 21l-9-5.5z"></path>
-          <path d="M3 8.5 12 14l9-5.5M12 14v7"></path>
-        </svg>
-      </div>
+      <img class="brand-mark" src="assets/mark.png" alt="" width="34" height="34">
       <div class="brand-text">
         <h1 id="store-name">QStore</h1>
         <p id="store-tagline"></p>

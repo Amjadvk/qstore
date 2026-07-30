@@ -1053,6 +1053,24 @@ def build_dist(cfg: dict) -> None:
         src = SITE / name
         if src.exists():
             shutil.copy2(src, DIST / name)
+
+    # Stamp the stylesheet/script URLs with a hash of their own contents, so a
+    # redeploy can never leave someone on a cached store.js. The hash only
+    # changes when the file does, so unchanged assets stay cached.
+    index = DIST / "index.html"
+    if index.exists():
+        html = index.read_text()
+        for asset in ("store.css", "theme.css", "store.js"):
+            target = DIST / asset
+            if not target.exists():
+                continue
+            stamp = hashlib.sha256(target.read_bytes()).hexdigest()[:10]
+            html = html.replace(f'"{asset}"', f'"{asset}?v={stamp}"')
+        index.write_text(html)
+    # Fonts, logo mark and favicon. Self-hosted so the store makes no
+    # third-party requests at runtime.
+    if (SITE / "assets").exists():
+        shutil.copytree(SITE / "assets", DIST / "assets", dirs_exist_ok=True)
     ok("site assets")
     ok(f"dist/ ready ({len(catalog_apps)} app(s))")
 

@@ -59,12 +59,13 @@
       return '<div class="icon"><img src="' + escapeHtml(app.icon) +
         '" alt="" width="' + size + '" height="' + size + '" loading="lazy"></div>';
     }
-    // Placeholders stay inside a warm amber-to-terracotta band so a grid of
-    // icon-less apps still looks like one store. Real .app icons override this.
-    var h = 18 + (hueFor(app.id) % 34);
-    var l = 44 + (hueFor(app.id + "l") % 12);
-    var bg = "linear-gradient(150deg, hsl(" + h + " 58% " + l + "%), hsl(" +
-      (h - 14) + " 52% " + (l - 12) + "%))";
+    // Placeholders stay inside a narrow crimson-to-scarlet band so a grid of
+    // icon-less apps reads as one store alongside the red mark. Real .app icons
+    // override this entirely.
+    var h = (350 + (hueFor(app.id) % 20)) % 360;
+    var l = 42 + (hueFor(app.id + "l") % 10);
+    var bg = "linear-gradient(150deg, hsl(" + h + " 68% " + l + "%), hsl(" +
+      ((h + 348) % 360) + " 62% " + (l - 11) + "%))";
     return '<div class="icon" style="background:' + bg + '">' + escapeHtml(initials) + "</div>";
   }
 
