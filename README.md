@@ -107,6 +107,7 @@ one place, not on every laptop.**
 | `qstore new <id>` | Scaffold a registry entry by hand. |
 | `qstore publish` | Package and register without submitting. |
 | `qstore submit` | Open a pull request for an already-published release. |
+| `qstore upload` | Push archives to the R2 bucket serving them. |
 | `qstore deploy` | Build and deploy to Cloudflare Pages. |
 | `qstore build` | Regenerate `dist/`. |
 | `qstore serve --lan` | Serve locally on this Mac's Wi-Fi address, for testing. |
@@ -166,9 +167,11 @@ so the hosting choice stays reversible.
    Roughly ten lines, no Apple account.
 2. **[docs/HOSTING.md](docs/HOSTING.md)** — Cloudflare Pages, R2, and the
    trade-offs of each alternative.
-3. **[docs/SUBMITTING.md](docs/SUBMITTING.md)** — how contribution and identity
+3. **[docs/STORAGE.md](docs/STORAGE.md)** — the 25 MiB per-file limit that real
+   apps hit, and how to serve archives from object storage instead.
+4. **[docs/SUBMITTING.md](docs/SUBMITTING.md)** — how contribution and identity
    work, and why there is no upload button.
-4. **[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)** — hand this to colleagues
+5. **[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)** — hand this to colleagues
    who want to publish.
 
 ## Theming

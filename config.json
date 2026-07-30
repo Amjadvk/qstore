@@ -4,6 +4,7 @@
   "signedByLabel": "QBurst's own bright minds",
   "tagline": "Internal Mac apps, built by us, for us.",
   "baseUrl": "https://qstore.pages.dev",
+  "artifactBaseUrl": "",
   "theme": {
     "bg": "#0F0F11",
     "panel": "#17171A",

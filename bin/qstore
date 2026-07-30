@@ -50,6 +50,10 @@ KEYS = ROOT / "keys"
 PRIVATE_KEY = KEYS / "sparkle_ed_private_key"
 PUBLIC_KEY = KEYS / "sparkle_ed_public_key"
 
+# Cloudflare Pages rejects any single asset over this. Most real .app archives
+# exceed it, which is why artifacts can be served from somewhere else entirely.
+SITE_HOST_FILE_LIMIT = 25 * 1024 * 1024
+
 # ---------------------------------------------------------------- utilities
 
 
@@ -96,6 +100,13 @@ def load_config() -> dict:
     cfg["baseUrl"] = os.environ.get("QSTORE_BASE_URL", cfg.get("baseUrl", "")).rstrip("/")
     if not cfg["baseUrl"]:
         raise Fail("No baseUrl set in config.json (or QSTORE_BASE_URL).")
+
+    # Where the .zip archives are served from. Empty means "same host as the
+    # site", which is simplest but inherits that host's per-file size cap.
+    # Pointing this at object storage is what lifts the cap.
+    cfg["artifactBaseUrl"] = os.environ.get(
+        "QSTORE_ARTIFACT_BASE_URL", cfg.get("artifactBaseUrl", "")
+    ).rstrip("/")
     cfg.setdefault("installRoot", "/Applications")
     cfg.setdefault("categories", [])
     cfg.setdefault("signedByLabel", cfg.get("organization", "us"))
@@ -471,6 +482,15 @@ def cmd_publish(args) -> None:
     length = artifact.stat().st_size
     ok(f"archived -> artifacts/{filename} ({human_size(length)})")
 
+    # Caught here rather than at deploy time, where it surfaces as an opaque
+    # upload failure with no hint about what to do.
+    if length > SITE_HOST_FILE_LIMIT and not cfg.get("artifactBaseUrl"):
+        warn(f"This is over the {human_size(SITE_HOST_FILE_LIMIT)} per-file limit "
+             "on Cloudflare Pages.")
+        warn("The store will build, but `qstore deploy` will reject this file.")
+        warn("Set artifactBaseUrl in config.json to serve archives from object")
+        warn("storage instead - see docs/STORAGE.md. Nothing else changes.")
+
     # 3. Integrity. The EdDSA signature is what lets Sparkle trust an update
     #    from an app Apple has never notarized. Contributors usually do not hold
     #    the key, so it is signed later by whoever does - see `qstore sign`.
@@ -795,6 +815,56 @@ def cmd_submit(args) -> None:
     say("Once it is merged, CI rebuilds and deploys the store.")
 
 
+def cmd_upload(args) -> None:
+    """Push archives to the R2 bucket that serves them.
+
+    Only artifacts referenced by the registry are uploaded, and each is skipped
+    if an object of the same size is already there - so re-running after adding
+    one release does not re-send every previous one.
+    """
+    cfg = load_config()
+    bucket = args.bucket
+    if not cfg.get("artifactBaseUrl"):
+        warn("artifactBaseUrl is not set in config.json, so the store still")
+        warn("expects archives on the site host. Uploading anyway.")
+
+    npx = shutil.which("npx")
+    if not npx:
+        raise Fail("npx not found. Install Node: brew install node")
+
+    wanted = []
+    for app in load_registry():
+        for release in sorted_releases(app):
+            src = ROOT / "artifacts" / release.get("file", "")
+            if src.exists():
+                wanted.append(src)
+    if not wanted:
+        raise Fail("No artifacts to upload.")
+
+    step(f"Uploading {len(wanted)} archive(s) to r2://{bucket}")
+    existing = subprocess.run(
+        [npx, "wrangler", "r2", "object", "list", bucket],
+        capture_output=True, text=True, cwd=str(ROOT),
+    ).stdout
+
+    sent = skipped = 0
+    for src in wanted:
+        if src.name in existing and not args.force:
+            say(f"skip  {src.name} (already uploaded)")
+            skipped += 1
+            continue
+        run([npx, "wrangler", "r2", "object", "put",
+             f"{bucket}/{src.name}", "--file", str(src),
+             "--content-type", "application/zip"], cwd=str(ROOT))
+        ok(f"sent  {src.name} ({human_size(src.stat().st_size)})")
+        sent += 1
+
+    print()
+    step(f"{sent} uploaded, {skipped} already present")
+    if not cfg.get("artifactBaseUrl"):
+        say("Now set artifactBaseUrl to the bucket's public URL and rebuild.")
+
+
 def cmd_deploy(args) -> None:
     """Push dist/ to Cloudflare Pages."""
     cfg = load_config()
@@ -968,6 +1038,9 @@ def build_dist(cfg: dict) -> None:
     DIST.mkdir(parents=True)
 
     base = cfg["baseUrl"]
+    artifact_base = cfg.get("artifactBaseUrl", "")
+    if artifact_base:
+        ok(f"artifacts served from {artifact_base}")
     catalog_apps = []
 
     for app in apps:
@@ -989,11 +1062,24 @@ def build_dist(cfg: dict) -> None:
                 warn(f"{app['id']} {release['version']}: unsigned, left out of the "
                      "store - run ./bin/qstore sign")
                 continue
-            dest = DIST / "downloads" / release["file"]
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dest)
+            if artifact_base:
+                # Served from object storage: deliberately not copied into
+                # dist/, so the site host never sees a file it would reject.
+                url = f"{artifact_base}/{release['file']}"
+            else:
+                dest = DIST / "downloads" / release["file"]
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, dest)
+                url = f"{base}/downloads/{release['file']}"
+                if release["length"] > SITE_HOST_FILE_LIMIT:
+                    warn(f"{app['id']} {release['version']}: "
+                         f"{human_size(release['length'])} exceeds the "
+                         f"{human_size(SITE_HOST_FILE_LIMIT)} per-file limit on "
+                         "Cloudflare Pages - deploy will reject it.")
+                    warn("  Fix: set artifactBaseUrl in config.json "
+                         "(see docs/STORAGE.md)")
             entry = dict(release)
-            entry["url"] = f"{base}/downloads/{release['file']}"
+            entry["url"] = url
             entry["sizeHuman"] = human_size(release["length"])
             published.append(entry)
 
@@ -1038,6 +1124,7 @@ def build_dist(cfg: dict) -> None:
             "tagline": cfg.get("tagline", ""),
             "baseUrl": base,
             "installRoot": cfg["installRoot"],
+            "artifactBaseUrl": artifact_base,
             "repository": cfg.get("submission", {}).get("repository", ""),
             "publicKey": public_key_b64() if PRIVATE_KEY.exists() else "",
         },
@@ -1287,6 +1374,11 @@ def main() -> int:
     p = sub.add_parser("submit", help="open a pull request for your latest release")
     p.add_argument("--app", required=True, help="registry id")
     p.set_defaults(func=cmd_submit)
+
+    p = sub.add_parser("upload", help="push archives to the R2 bucket serving them")
+    p.add_argument("--bucket", default="qstore-artifacts", help="R2 bucket name")
+    p.add_argument("--force", action="store_true", help="re-upload existing objects")
+    p.set_defaults(func=cmd_upload)
 
     p = sub.add_parser("deploy", help="build and deploy dist/ to Cloudflare Pages")
     p.add_argument("--project", default="qstore", help="Cloudflare Pages project name")
