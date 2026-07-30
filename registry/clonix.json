@@ -21,6 +21,19 @@
       "notes": "",
       "publishedBy": "Amjad K",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.1",
+      "build": "2",
+      "date": "2026-07-30T03:12:09+00:00",
+      "file": "clonix-1.1.zip",
+      "length": 2348573,
+      "sha256": "5b636b5fca26e95a1dc4ed985f4f19b02c966bba79be65b5033ad391e665f22d",
+      "edSignature": "+ryE1E6DbHKSb3LMk5jl68H6f7Z++lT8Nq9e+eFrm3rjdKjwG7S1ubOcPzVpfIcP9TbG0atGsA8JGyKNvtz6AA==",
+      "minimumSystemVersion": "14.0",
+      "notes": "Adds automatic in-app updates.\n\nFrom this version on, Clonix checks QStore for new releases on its own and offers to install them. You can also check any time from the Clonix menu: Check for Updates.\n\nUpdates are verified against the store's signing key before anything is installed.",
+      "publishedBy": "Amjad K",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ],
   "icon": "icons/clonix.png"
