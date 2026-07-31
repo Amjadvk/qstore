@@ -1,6 +1,7 @@
 {
   "storeName": "QStore",
   "organization": "QBurst",
+  "clientAppId": "qstore",
   "signedByLabel": "QBurst's own bright minds",
   "tagline": "Internal Mac apps, built by us, for us.",
   "baseUrl": "https://qstore.pages.dev",

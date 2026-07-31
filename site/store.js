@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var state = { apps: [], category: "All", query: "" };
+  var state = { apps: [], category: "All", query: "", clientAppId: "" };
 
   var els = {
     grid: document.getElementById("grid"),
@@ -88,7 +88,9 @@
           '<h3 class="card-name">' + escapeHtml(app.name) + "</h3>" +
           '<p class="card-tagline">' + escapeHtml(app.tagline || app.description || "") + "</p>" +
           '<p class="card-meta">' +
-            '<span class="tag">' + escapeHtml(app.category) + "</span>" +
+            (app.id === state.clientAppId
+              ? '<span class="tag tag-start">Start here</span>'
+              : '<span class="tag">' + escapeHtml(app.category) + "</span>") +
             "<span>v" + escapeHtml(app.latest.version) + "</span>" +
             "<span>" + escapeHtml(app.latest.sizeHuman || "") + "</span>" +
           "</p>" +
@@ -124,6 +126,7 @@
     var app = state.apps.filter(function (a) { return a.id === id; })[0];
     if (!app) return;
     var latest = app.latest;
+    var isClient = app.id === state.clientAppId;
 
     var facts = [
       ["Version", escapeHtml(latest.version) + " (" + escapeHtml(String(latest.build)) + ")"],
@@ -156,26 +159,38 @@
 
       '<div class="detail-section">' +
         "<h3>Install</h3>" +
-        '<a class="btn btn-primary btn-install" href="qstore://install/' +
-          encodeURIComponent(app.id) + '">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-            'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-            '<path d="M12 3v12M7 11l5 5 5-5M5 21h14"></path></svg>' +
-          "Install" +
-        "</a>" +
-        '<p class="hint">One click, using the QStore app. Do not have it yet? ' +
-          '<a href="#" class="get-client">Get QStore for Mac</a>.</p>' +
+        // The client cannot be installed by the client. Offering the one-click
+        // button on its own page is a dead end for exactly the person who needs
+        // it most, so this page leads with the command instead.
+        (isClient
+          ? '<div class="install">' +
+              '<code>' + escapeHtml(app.installCommand) + "</code>" +
+              '<button id="copy-cmd">Copy</button>' +
+            "</div>" +
+            '<p class="hint">Paste into Terminal. This is the one app you ' +
+              "install this way &mdash; once it is on your Mac, everything else " +
+              "in the store is a single click. " +
+              '<a href="#" class="why-link">Why a command?</a></p>'
+          : '<a class="btn btn-primary btn-install" href="qstore://install/' +
+              encodeURIComponent(app.id) + '">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+                'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+                '<path d="M12 3v12M7 11l5 5 5-5M5 21h14"></path></svg>' +
+              "Install" +
+            "</a>" +
+            '<p class="hint">One click, using the QStore app. Do not have it ' +
+              'yet? <a href="#" class="get-client">Get QStore for Mac</a>.</p>' +
 
-        '<details class="alt">' +
-          "<summary>Or install from Terminal</summary>" +
-          '<div class="install">' +
-            '<code>' + escapeHtml(app.installCommand) + "</code>" +
-            '<button id="copy-cmd">Copy</button>' +
-          "</div>" +
-          '<p class="hint">Verifies the download against its checksum and ' +
-            "installs with no Privacy &amp; Security detour. " +
-            '<a href="#" class="why-link">Why?</a></p>' +
-        "</details>" +
+            '<details class="alt">' +
+              "<summary>Or install from Terminal</summary>" +
+              '<div class="install">' +
+                '<code>' + escapeHtml(app.installCommand) + "</code>" +
+                '<button id="copy-cmd">Copy</button>' +
+              "</div>" +
+              '<p class="hint">Verifies the download against its checksum and ' +
+                "installs with no Privacy &amp; Security detour. " +
+                '<a href="#" class="why-link">Why?</a></p>' +
+            "</details>") +
       "</div>" +
 
       // Skip About when it is just the tagline again - that is how the page
@@ -445,6 +460,7 @@
     })
     .then(function (catalog) {
       state.apps = catalog.apps || [];
+      state.clientAppId = catalog.store.clientAppId || "";
 
       document.title = catalog.store.name;
       document.getElementById("store-name").textContent = catalog.store.name;

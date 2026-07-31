@@ -1848,6 +1848,7 @@ def build_dist(cfg: dict) -> None:
             "name": cfg["storeName"],
             "organization": cfg["organization"],
             "signedByLabel": cfg["signedByLabel"],
+            "clientAppId": cfg.get("clientAppId", ""),
             "tagline": cfg.get("tagline", ""),
             "baseUrl": base,
             "installRoot": cfg["installRoot"],

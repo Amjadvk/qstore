@@ -561,3 +561,10 @@ details.alt summary::before {
 details.alt[open] summary::before { content: "▾ "; }
 details.alt summary:hover { color: var(--ink); }
 details.alt > .install { margin-top: 8px; }
+
+/* The client is the one app you install by hand, so its card says so. */
+.tag-start {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
