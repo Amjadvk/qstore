@@ -338,40 +338,12 @@
       '<div class="tabpanel" id="panel-ready" role="tabpanel" ' +
         'aria-labelledby="tab-ready" hidden>' +
 
-        // Updating is the common case by a wide margin, so it goes first.
-        "<h3>Releasing a new version of an app already here</h3>" +
-        "<p>One command. It builds your app and publishes it.</p>" +
-
-        '<pre class="cmd cmd-hero"><code>./bin/qstore release ' +
-          escapeHtml(releasable[0] || "my-app") + "</code></pre>" +
-
-        '<p class="muted">It picks the next version number for you' +
-        (releasable.length
-          ? " (so " + escapeHtml(releasable[0]) + " would go to " +
-            escapeHtml(nextVersionExample) + ")"
-          : "") +
-        ". To choose your own, add it:</p>" +
-
-        '<pre class="cmd"><code>./bin/qstore release ' +
-          escapeHtml(releasable[0] || "my-app") + " 2.0</code></pre>" +
-
-        (releasable.length > 1
-          ? '<p class="muted">Apps you can release this way: ' +
-            releasable.map(function (id) {
-              return "<code>" + escapeHtml(id) + "</code>";
-            }).join(", ") + ".</p>"
-          : "") +
-
-        '<div class="callout">' +
-          "<strong>That is the whole update process.</strong> No version numbers " +
-          "to look up, nothing to edit by hand, no approval step. Your release " +
-          "is live in about a minute." +
-        "</div>" +
-
+        // First-time publishing goes first: that is what someone opening
+        // "Publish an app" is usually here to do.
         "<h3>Adding an app for the first time</h3>" +
-        "<p>Point it at your built <code>.app</code> instead:</p>" +
+        "<p>Point it at your built <code>.app</code>:</p>" +
 
-        '<pre class="cmd"><code>./bin/qstore ship ~/Desktop/MyApp.app' +
+        '<pre class="cmd cmd-hero"><code>./bin/qstore ship ~/Desktop/MyApp.app' +
         "</code></pre>" +
 
         '<div class="callout callout-tip">' +
@@ -383,9 +355,35 @@
           "without it you get an error.</span>" +
         "</div>" +
 
-        "<p>It asks two things the first time &mdash; what the app does, and a " +
-        "category &mdash; then packages, signs and publishes it. After that, use " +
-        "<code>release</code> above for every new version.</p>" +
+        "<p>It asks two things &mdash; what the app does, and a category &mdash; " +
+        "then packages, signs, credits you and publishes it. Your app is live " +
+        "straight away, usually within a minute.</p>" +
+
+        "<h3>Releasing a new version later</h3>" +
+        "<p>Once an app is in the store, updating it is one command:</p>" +
+
+        '<pre class="cmd"><code>./bin/qstore release ' +
+          escapeHtml(releasable[0] || "my-app") + "</code></pre>" +
+
+        '<p class="muted">It builds your app and publishes it, picking the next ' +
+        "version number for you" +
+        (releasable.length && nextVersionExample
+          ? " (so " + escapeHtml(releasable[0]) + " would go to " +
+            escapeHtml(nextVersionExample) + ")"
+          : "") +
+        ". To choose your own, add it: " +
+        "<code>release " + escapeHtml(releasable[0] || "my-app") + " 2.0</code>." +
+        (releasable.length > 1
+          ? " Apps set up for this: " +
+            releasable.map(function (id) {
+              return "<code>" + escapeHtml(id) + "</code>";
+            }).join(", ") + "."
+          : "") + "</p>" +
+
+        '<div class="callout">' +
+          "<strong>No version numbers to look up, nothing to edit by hand, no " +
+          "approval step.</strong> That is the whole update process." +
+        "</div>" +
 
         '<p class="muted">Release notes come from a <code>CHANGELOG.md</code> next ' +
         "to your app if you keep one; otherwise it asks. Store copy comes from a " +

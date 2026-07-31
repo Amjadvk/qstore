@@ -25,6 +25,21 @@ git config --global user.email "you@qburst.com"
 `ship` refuses to run without a name, and warns without an email (colleagues
 would have no way to contact you from the store page).
 
+## Adding an app for the first time
+
+Point `ship` at a `.app` you have already built:
+
+```bash
+./bin/qstore ship ~/path/to/My\ App.app
+```
+
+It asks two things — what the app does, and a category — then packages, signs,
+credits you and publishes. Add a `source` block afterwards and every later
+release is the one-liner above.
+
+Other flags: `--notes` for release notes, `--no-submit` to stop before
+publishing, `--pr` to open a pull request instead of going live.
+
 ## Releasing a new version
 
 One command:
@@ -52,21 +67,6 @@ where it lives and how to build it:
   "bundle": "Clonix.app"
 }
 ```
-
-## Adding an app for the first time
-
-Point `ship` at a `.app` you have already built:
-
-```bash
-./bin/qstore ship ~/path/to/My\ App.app
-```
-
-It asks two things — what the app does, and a category — then packages, signs,
-credits you and publishes. Add a `source` block afterwards and every later
-release is the one-liner above.
-
-Other flags: `--notes` for release notes, `--no-submit` to stop before
-publishing, `--pr` to open a pull request instead of going live.
 
 ## Two files worth keeping next to your app
 
