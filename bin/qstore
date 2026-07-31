@@ -813,6 +813,83 @@ def derive_tagline(description: str, limit: int = 96) -> str:
     return clipped.rstrip(" ,;:") + "…"
 
 
+CHANGELOG_FILENAMES = ("CHANGELOG.md", "CHANGELOG", "changelog.md", "RELEASES.md")
+
+
+def find_changelog_file(bundle: Path) -> Path:
+    """A changelog shipped with the app, searched the same way as STORE.md."""
+    parent = bundle.parent
+    candidates = []
+    for _ in range(3):
+        candidates += [parent / name for name in CHANGELOG_FILENAMES]
+        if parent.parent == parent:
+            break
+        parent = parent.parent
+    for path in candidates:
+        if path.is_file() and path.read_text().strip():
+            return path
+    return None
+
+
+def extract_changelog_section(text: str, version: str) -> str:
+    """Pull just this version's entry out of a changelog.
+
+    Matches a heading containing the version, then everything up to the next
+    heading at the same or a higher level. Falls back to an Unreleased section,
+    which is where notes usually sit right before a release goes out.
+    """
+    lines = text.splitlines()
+    heads = []  # (index, level, title)
+    for i, line in enumerate(lines):
+        match = re.match(r"^(#{1,6})\s+(.*)$", line.strip())
+        if match:
+            heads.append((i, len(match.group(1)), match.group(2).strip()))
+
+    def body(index: int) -> str:
+        start, level = heads[index][0], heads[index][1]
+        end = len(lines)
+        for j, lvl, _ in heads[index + 1:]:
+            if lvl <= level:
+                end = j
+                break
+        return "\n".join(lines[start + 1:end]).strip()
+
+    # Word-boundary match so 1.2 does not match 1.2.1.
+    pattern = re.compile(r"(?<![\d.])" + re.escape(version) + r"(?![\d.])")
+    for idx, (_, _, title) in enumerate(heads):
+        if pattern.search(title):
+            return body(idx)
+    for idx, (_, _, title) in enumerate(heads):
+        if re.search(r"\b(unreleased|next|upcoming)\b", title, re.I):
+            return body(idx)
+    return ""
+
+
+def prompt_notes(version: str, first_time: bool) -> str:
+    """Ask what changed. Empty notes make Sparkle show a bare version number,
+    which tells the person deciding whether to update nothing at all."""
+    if not sys.stdin.isatty():
+        return ""
+    print()
+    if first_time:
+        say(f"Anything to say about this first release ({version})?")
+    else:
+        say(f"What changed in {version}? This is what people see in the update")
+        say("prompt, so it is worth a line.")
+    say("Finish with a single '.' on its own line, or just '.' to skip.")
+    print()
+    lines = []
+    while True:
+        try:
+            line = input("  ")
+        except EOFError:
+            break
+        if line.strip() == ".":
+            break
+        lines.append(line)
+    return "\n".join(lines).strip()
+
+
 def prompt_description() -> str:
     """Read a multi-line description. Blank lines allowed; '.' alone ends it."""
     if not sys.stdin.isatty():
@@ -948,9 +1025,33 @@ def cmd_ship(args) -> None:
             ok("updated " + ", ".join(sorted(set(changed)))
                + (f" from {desc_file.name}" if desc_file and not args.description else ""))
 
+    # Release notes, in order of preference: the flag, this version's section of
+    # a CHANGELOG shipped with the app, then asking.
+    # cmd_publish resolves the version itself, so mirror that here to look the
+    # right section up in the changelog.
+    ship_version = str(args.version
+                       or info.get("CFBundleShortVersionString")
+                       or info.get("CFBundleVersion") or "")
+    notes = args.notes or ""
+    if not notes:
+        changelog = find_changelog_file(bundle)
+        if changelog:
+            section = extract_changelog_section(
+                changelog.read_text(), ship_version)
+            if section:
+                notes = section
+                ok(f"release notes from {changelog.name}")
+            else:
+                say(f"{changelog.name} has no section for {ship_version}")
+    if not notes:
+        notes = prompt_notes(ship_version, first_time)
+    if not notes:
+        warn("No release notes. The update prompt will show only the version")
+        warn("number, which tells people nothing about whether to update.")
+
     publish_args = argparse.Namespace(
         app=app_id, bundle=str(bundle), version=args.version, build=args.build,
-        notes=args.notes, min_os=args.min_os, resign=False, force=args.force,
+        notes=notes, min_os=args.min_os, resign=False, force=args.force,
     )
     cmd_publish(publish_args)
 

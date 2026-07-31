@@ -62,6 +62,43 @@ Apple account needed. See [SPARKLE.md](SPARKLE.md). Skipping this means every
 future version needs a manual reinstall by every user, so it is worth the ten
 minutes.
 
+## Two files worth keeping next to your app
+
+Both are optional, and both mean you stop retyping things at a prompt.
+
+**`STORE.md`** — the store description. `ship` re-reads it every release, so the
+copy stays current, and the card's one-liner is derived from its first sentence.
+
+**`CHANGELOG.md`** — release notes. `ship` looks for the section matching the
+version being published:
+
+```markdown
+# Changelog
+
+## 1.3
+- Adds dark mode
+- Fixes a crash on launch
+
+## 1.2
+- Signing fix
+```
+
+Shipping 1.3 picks up those two bullets automatically. If there is no matching
+section it falls back to an `## Unreleased` heading, and if there is neither it
+asks you at the terminal.
+
+Version matching is exact, so a `## 1.2` section is not used for 1.2.1.
+
+## Where release notes show up
+
+Two places, which is why they are worth writing:
+
+- **The update prompt**, when Sparkle offers the new version. This is the only
+  information someone has when deciding whether to update.
+- **Version history** on the app's store page.
+
+With no notes at all, the update prompt shows only a version number.
+
 ## Rules that will save you a bad afternoon
 
 **Bump `CFBundleVersion` on every single release.** Sparkle compares that
