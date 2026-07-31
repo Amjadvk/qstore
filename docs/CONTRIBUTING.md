@@ -121,10 +121,30 @@ To ship an update, raise the version in the app's own `Info.plist` (or wherever
 your build sets it) and ship again. `ship` tells you the exact file and number
 when it refuses.
 
-**Bump `CFBundleVersion` on every single release.** Sparkle compares that
-integer, not `CFBundleShortVersionString`. Ship `2.0.0` with `CFBundleVersion`
-still at `1` and nobody is offered the update — and you will not get an error,
-just silence.
+**Two version numbers, and they do different jobs.**
+
+- `CFBundleShortVersionString` — `1.3`. What people see.
+- `CFBundleVersion` — a counter that must always increase. **This is the one
+  Sparkle compares**, and it is not shown to users.
+
+Ship `2.0.0` with `CFBundleVersion` still at `1` and nobody is offered the
+update — with no error, just silence.
+
+The reliable way to avoid tracking that counter is to derive it from the clock,
+since time only moves forward:
+
+```sh
+APP_BUILD="${APP_BUILD:-$(date +%y%m%d%H%M)}"
+```
+
+Both example apps in this org do that, so releasing is just:
+
+```bash
+APP_VERSION=1.3 ./build.sh
+./bin/qstore ship ~/path/to/My\ App.app
+```
+
+One number to decide, and it is the human-facing one.
 
 **Test the install command before telling people.** Run it yourself on a second
 Mac, or at least a second user account:
