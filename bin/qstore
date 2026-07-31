@@ -876,38 +876,54 @@ def prompt_notes(version: str, first_time: bool) -> str:
     else:
         say(f"What changed in {version}? This is what people see in the update")
         say("prompt, so it is worth a line.")
-    say("Finish with a single '.' on its own line, or just '.' to skip.")
-    print()
-    lines = []
-    while True:
-        try:
-            line = input("  ")
-        except EOFError:
-            break
-        if line.strip() == ".":
-            break
-        lines.append(line)
-    return "\n".join(lines).strip()
+    say("Opening your editor. Save and close when done, or save empty to skip.")
+    return edit_in_editor(
+        f"# What changed in {version}?\n"
+        "#\n"
+        "# This is what people see in the update prompt, so it is worth a line.\n"
+        "# Lines starting with # are ignored. Save an empty file to skip.\n"
+        "\n")
+
+
+def edit_in_editor(template: str, suffix: str = ".md") -> str:
+    """Open $EDITOR on a scratch file and return what was saved.
+
+    Multi-paragraph prose typed into a bare prompt needs a terminator nobody
+    remembers. An editor is what people already use for commit messages.
+    """
+    editor = (os.environ.get("VISUAL") or os.environ.get("EDITOR")
+              or shutil.which("nano") or shutil.which("vi"))
+    if not editor:
+        return ""
+    with tempfile.NamedTemporaryFile("w", suffix=suffix, delete=False) as fh:
+        fh.write(template)
+        path = fh.name
+    try:
+        subprocess.run(f'{editor} "{path}"', shell=True)
+        text = Path(path).read_text()
+    finally:
+        os.unlink(path)
+    # Drop comment lines, the same convention git uses.
+    kept = [l for l in text.splitlines() if not l.lstrip().startswith("#")]
+    return "\n".join(kept).strip()
 
 
 def prompt_description() -> str:
-    """Read a multi-line description. Blank lines allowed; '.' alone ends it."""
+    """Ask for a description, using $EDITOR so paragraphs are easy to type."""
     if not sys.stdin.isatty():
         return ""
     print()
-    say("Describe it for colleagues - what it does, when they'd want it.")
-    say("Blank lines are fine. Finish with a single '.' on its own line.")
-    print()
-    lines = []
-    while True:
-        try:
-            line = input("  ")
-        except EOFError:
-            break
-        if line.strip() == ".":
-            break
-        lines.append(line)
-    return "\n".join(lines).strip()
+    say("Opening your editor for the description. Save and close when done.")
+    text = edit_in_editor(
+        "# Describe this app for colleagues.\n"
+        "#\n"
+        "# The first sentence becomes the one-liner on the store card, so lead\n"
+        "# with what it does. Blank lines separate paragraphs.\n"
+        "# Lines starting with # are ignored. Save an empty file to cancel.\n"
+        "\n")
+    if not text:
+        warn("Nothing saved.")
+    return text
 
 
 def cmd_ship(args) -> None:

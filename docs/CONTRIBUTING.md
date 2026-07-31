@@ -75,6 +75,10 @@ Both are optional, and both mean you stop retyping things at a prompt.
 **`STORE.md`** — the store description. `ship` re-reads it every release, so the
 copy stays current, and the card's one-liner is derived from its first sentence.
 
+If you would rather not keep files, both prompts open your `$EDITOR` (the same
+one `git commit` uses), so paragraphs are easy to type. Save an empty file to
+skip.
+
 **`CHANGELOG.md`** — release notes. `ship` looks for the section matching the
 version being published:
 
