@@ -10,7 +10,9 @@ cd QStore
 python3 -m pip install --user cryptography
 ```
 
-You do not need the store's signing key — releases are signed by CI on merge.
+You need the store's signing key at `keys/sparkle_ed_private_key` — ask whoever
+administers QStore. You also need push access to the repo, since publishing goes
+live immediately.
 
 Set your git identity if you have not already. This is how the store credits
 you — there is no separate signup:
@@ -31,29 +33,33 @@ One command, pointed at your built `.app`:
 ./bin/qstore ship ~/path/to/My\ App.app
 ```
 
-The first time, it asks two questions — a one-line tagline and a category — then
-packages the build, credits you as the publisher, and opens a pull request. Once
-a maintainer merges it, CI signs, rebuilds and deploys, and your app appears in
-the store.
+The first time you publish a given app it asks two things: a **description**
+(what it does, when someone would want it) and a **category**. The one-liner on
+the store card is derived from the description's first sentence, and you get a
+chance to change it.
 
-Every later version is the same command. It recognises the app by its bundle id
-and skips the questions.
+Every release after that is the same command — it recognises the app by its
+bundle id and only asks **what changed**, for the release notes.
+
+Then it packages, signs, credits you, pushes and deploys. **Your app is live
+immediately**, usually within a minute. There is no approval step, which also
+means nothing catches a bad build but you — test before you ship.
 
 Useful flags:
 
 | | |
 |---|---|
-| `--notes CHANGELOG.md` | Release notes for the store page and Sparkle's update dialog |
-| `--no-submit` | Package and register, but stop before the pull request |
-| `--tagline` / `--category` | Answer the first-time questions inline |
+| `--notes "..."` or `--notes FILE` | Release notes, skipping the prompt |
+| `--description` / `--tagline` / `--category` | Answer the first-time questions inline |
+| `--no-submit` | Package and register locally; publish nothing |
+| `--pr` | Open a pull request for review instead of going live |
 | `--force` | Replace a release you already shipped |
 
-You do **not** need the signing key. `ship` records the release unsigned and CI
-signs it on merge, which is why there is only ever one copy of that key.
+To change the store copy later without cutting a release:
 
-To flesh out your listing, edit `description` in `registry/my-app.json` — blank
-lines become paragraphs on the store page. Write it for a colleague who has never
-heard of the app: what it does, and when they would want it.
+```bash
+./bin/qstore describe --app my-app --file STORE.md
+```
 
 ## Before your first release: wire up updates
 
@@ -138,7 +144,7 @@ signed by *Apple*, which is what the $99/year buys.
 | Symptom | Cause |
 |---|---|
 | `already published` | Bump `CFBundleVersion`, or pass `--force` to replace |
-| App missing from the store after merge | It was unsigned and CI could not sign it — check the `QSTORE_PRIVATE_KEY` secret |
+| App missing from the store | It was published unsigned — run `./bin/qstore sign` then `deploy` |
 | `Set your git identity first` | Run the two `git config` commands above |
 | Update never appears | `CFBundleVersion` didn't increase, or `SUFeedURL` is wrong |
 | Sparkle: "update is improperly signed" | `SUPublicEDKey` doesn't match the store's key — check `./bin/qstore info` |
