@@ -60,8 +60,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
         </dict>
     </array>
 
-    <key>SUFeedURL</key>                 <string>${STORE_URL}/apps/qstore/appcast.xml</string>
-    <key>SUPublicEDKey</key>             <string>${PUBKEY}</string>
+    <!-- No Sparkle keys: the client is not linked against Sparkle. It updates
+         itself through the store, handing the bundle swap to a helper script. -->
 </dict>
 </plist>
 PLIST

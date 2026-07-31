@@ -67,7 +67,66 @@ final class StoreModel: ObservableObject {
             : .upToDate(current)
     }
 
+    /// True when the row is this very app, which needs the handoff path.
+    func isSelf(_ app: StoreApp) -> Bool {
+        guard let mine = Bundle.main.bundleIdentifier else { return false }
+        return app.bundleId == mine
+    }
+
     func install(_ app: StoreApp) {
+        if isSelf(app) {
+            updateSelf(app)
+            return
+        }
+        performInstall(app)
+    }
+
+    /// Updating the client itself quits and reopens the app, so say so first
+    /// rather than having it disappear mid-click.
+    private func confirmSelfUpdate(_ app: StoreApp) -> Bool {
+        let alert = NSAlert()
+        alert.messageText = "Update QStore to \(app.latest.version)?"
+        alert.informativeText =
+            "QStore will close and reopen itself to finish updating. "
+            + "Anything you are in the middle of here will be lost."
+        alert.addButton(withTitle: "Update and Reopen")
+        alert.addButton(withTitle: "Cancel")
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
+    /// Updating the client itself: stage the new copy, hand the swap to a
+    /// detached script, then quit so it can finish.
+    private func updateSelf(_ app: StoreApp) {
+        guard confirmSelfUpdate(app) else { return }
+        states[app.id] = .working("Starting…")
+        progress[app.id] = 0
+        let installer = Installer(installRoot: installRoot)
+        Task {
+            do {
+                let (bundle, root) = try await installer.stage(
+                    release: app.latest,
+                    progress: { [weak self] value in
+                        Task { @MainActor in self?.progress[app.id] = value }
+                    },
+                    status: { [weak self] text in
+                        Task { @MainActor in self?.states[app.id] = .working(text) }
+                    })
+                let target = URL(fileURLWithPath: Bundle.main.bundlePath)
+                states[app.id] = .working("Restarting…")
+                try installer.handOffSelfUpdate(staged: bundle, stagedRoot: root,
+                                                target: target)
+                // Give the helper a moment to start watching, then get out of
+                // its way so it can replace this bundle.
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                NSApp.terminate(nil)
+            } catch {
+                states[app.id] = .failed(error.localizedDescription)
+                progress[app.id] = nil
+            }
+        }
+    }
+
+    private func performInstall(_ app: StoreApp) {
         states[app.id] = .working("Starting…")
         progress[app.id] = 0
         let installer = Installer(installRoot: installRoot)
@@ -300,7 +359,11 @@ struct RootView: View {
                 .padding(.vertical, 8)
         }
         .frame(minWidth: 520, minHeight: 460)
-        .task { await model.load() }
+        .task {
+            // An install killed part-way through leaves a full app copy in temp.
+            Installer.clearStaleStaging()
+            await model.load()
+        }
         .sheet(item: $selected) { app in
             DetailView(app: app, model: model)
         }

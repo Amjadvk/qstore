@@ -31,9 +31,27 @@ enum InstallerError: LocalizedError {
 struct Installer {
     var installRoot: String
 
-    func install(release: Release,
-                 progress: @escaping (Double) -> Void,
-                 status: @escaping (String) -> Void) async throws -> String {
+    /// Remove staging folders left by an install that never finished. Each is a
+    /// full copy of an app, so a few interrupted updates is real disk space.
+    static func clearStaleStaging() {
+        let tmp = URL(fileURLWithPath: NSTemporaryDirectory())
+        guard let entries = try? FileManager.default.contentsOfDirectory(
+            at: tmp, includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
+        let cutoff = Date().addingTimeInterval(-3600)
+        for entry in entries where entry.lastPathComponent.hasPrefix("qstore-") {
+            let modified = (try? entry.resourceValues(forKeys: [.contentModificationDateKey]))?
+                .contentModificationDate ?? .distantPast
+            if modified < cutoff {
+                try? FileManager.default.removeItem(at: entry)
+            }
+        }
+    }
+
+    /// Download, verify and unpack. The caller owns `stagedRoot` and must remove
+    /// it; a self-update hands it to a helper that outlives this process.
+    func stage(release: Release,
+               progress: @escaping (Double) -> Void,
+               status: @escaping (String) -> Void) async throws -> (bundle: URL, stagedRoot: URL) {
         guard let url = URL(string: release.url) else {
             throw InstallerError.badURL(release.url)
         }
@@ -50,7 +68,6 @@ struct Installer {
         let work = URL(fileURLWithPath: NSTemporaryDirectory())
             .appendingPathComponent("qstore-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: work) }
 
         let zip = work.appendingPathComponent("app.zip")
         try data.write(to: zip)
@@ -67,9 +84,47 @@ struct Installer {
 
         // Strip quarantine before the bundle ever reaches /Applications.
         _ = try? shell("/usr/bin/xattr", ["-cr", bundle.path], wrap: InstallerError.install)
+        return (bundle, work)
+    }
 
-        let target = URL(fileURLWithPath: installRoot)
-            .appendingPathComponent(bundle.lastPathComponent)
+    func targetPath(for bundle: URL) -> URL {
+        URL(fileURLWithPath: installRoot).appendingPathComponent(bundle.lastPathComponent)
+    }
+
+    /// Hands the replace to a detached script that waits for this process to
+    /// exit first. A running app cannot quit itself and then finish copying over
+    /// its own bundle - which is exactly what made the client vanish mid-update.
+    func handOffSelfUpdate(staged: URL, stagedRoot: URL, target: URL) throws {
+        let script = stagedRoot.appendingPathComponent("finish-update.sh")
+        let body = """
+        #!/bin/sh
+        # Wait for QStore to exit, swap the bundle, reopen it, clean up.
+        while kill -0 \(ProcessInfo.processInfo.processIdentifier) 2>/dev/null; do
+            sleep 0.2
+        done
+        /bin/rm -rf "\(target.path)"
+        /usr/bin/ditto "\(staged.path)" "\(target.path)"
+        /usr/bin/xattr -cr "\(target.path)" 2>/dev/null
+        /usr/bin/open "\(target.path)"
+        /bin/rm -rf "\(stagedRoot.path)"
+        """
+        try body.write(to: script, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0o755], ofItemAtPath: script.path)
+
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/sh")
+        process.arguments = [script.path]
+        try process.run()   // deliberately not waited on
+    }
+
+    func install(release: Release,
+                 progress: @escaping (Double) -> Void,
+                 status: @escaping (String) -> Void) async throws -> String {
+        let (bundle, work) = try await stage(release: release, progress: progress,
+                                             status: status)
+        defer { try? FileManager.default.removeItem(at: work) }
+        let target = targetPath(for: bundle)
 
         status("Installing…")
         if FileManager.default.fileExists(atPath: target.path) {
