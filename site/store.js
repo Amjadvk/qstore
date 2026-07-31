@@ -360,25 +360,13 @@
         "straight away, usually within a minute.</p>" +
 
         "<h3>Releasing a new version later</h3>" +
-        "<p>Once an app is in the store, updating it is one command:</p>" +
+        "<p>Once an app is in the store, updating it is one command &mdash; and " +
+        "there is nothing to fill in:</p>" +
 
-        '<pre class="cmd"><code>./bin/qstore release ' +
-          escapeHtml(releasable[0] || "my-app") + "</code></pre>" +
+        '<pre class="cmd"><code>./bin/qstore release</code></pre>' +
 
-        '<p class="muted">It builds your app and publishes it, picking the next ' +
-        "version number for you" +
-        (releasable.length && nextVersionExample
-          ? " (so " + escapeHtml(releasable[0]) + " would go to " +
-            escapeHtml(nextVersionExample) + ")"
-          : "") +
-        ". To choose your own, add it: " +
-        "<code>release " + escapeHtml(releasable[0] || "my-app") + " 2.0</code>." +
-        (releasable.length > 1
-          ? " Apps set up for this: " +
-            releasable.map(function (id) {
-              return "<code>" + escapeHtml(id) + "</code>";
-            }).join(", ") + "."
-          : "") + "</p>" +
+        '<p class="muted">It lists your apps, you pick one by number, and it ' +
+        "builds and publishes it. The next version number is chosen for you.</p>" +
 
         '<div class="callout">' +
           "<strong>No version numbers to look up, nothing to edit by hand, no " +

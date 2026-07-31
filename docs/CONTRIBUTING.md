@@ -42,17 +42,20 @@ publishing, `--pr` to open a pull request instead of going live.
 
 ## Releasing a new version
 
-One command:
+One command, with nothing to fill in:
 
 ```bash
-./bin/qstore release clonix
+./bin/qstore release
 ```
 
-It builds the app from source and publishes it. The version number is chosen for
-you (the next one up); pass your own if you want a different jump:
+It lists your apps, you pick one by number, and it builds and publishes it. The
+version number is chosen for you (the next one up).
+
+If you already know which app and want to skip the list, name it — and add a
+version if you want a bigger jump than the next one:
 
 ```bash
-./bin/qstore release clonix 2.0
+./bin/qstore release my-app 2.0
 ```
 
 That is the whole update process. Live in about a minute.

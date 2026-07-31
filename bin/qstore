@@ -979,18 +979,52 @@ def cmd_release(args) -> None:
     from here) was the confusing part. This does both.
     """
     cfg = load_config()
-    reg_path = registry_path(args.app)
+
+    # No app named? Show what is available and let them pick a number, rather
+    # than making anyone guess an id they have never seen.
+    app_id = args.app
+    if not app_id:
+        choices = [a for a in load_registry() if (a.get("source") or {}).get("build")]
+        if not choices:
+            raise Fail(
+                "No apps are set up for one-step release yet.\n"
+                "Publish one first with:  ./bin/qstore ship <path to .app>"
+            )
+        if len(choices) == 1:
+            app_id = choices[0]["id"]
+            say(f"Only one app is set up, so releasing {choices[0]['name']}.")
+        elif not sys.stdin.isatty():
+            listing = "\n".join(
+                f"  ./bin/qstore release {a['id']}" for a in choices)
+            raise Fail("Which app? Run one of:\n" + listing)
+        else:
+            step("Which app do you want to release?")
+            print()
+            for i, a in enumerate(choices, 1):
+                rel = sorted_releases(a)
+                now = rel[0]["version"] if rel else "unreleased"
+                print(f"    {i}. {a.get('name', a['id'])}"
+                      f"  (currently {now} -> {next_version(now)})")
+            print()
+            answer = ask(f"Pick 1-{len(choices)}", "1")
+            try:
+                app_id = choices[int(answer) - 1]["id"]
+            except (ValueError, IndexError):
+                raise Fail(f"'{answer}' is not one of the choices.")
+            print()
+
+    reg_path = registry_path(app_id)
     if not reg_path.exists():
         known = ", ".join(a["id"] for a in load_registry()) or "none yet"
-        raise Fail(f"No app called '{args.app}'. Known apps: {known}")
+        raise Fail(f"No app called '{app_id}'. Known apps: {known}")
 
     app = read_json(reg_path)
     source = app.get("source") or {}
     if not source.get("path") or not source.get("build"):
         raise Fail(
-            f"'{args.app}' has no source recorded, so it cannot be built from "
+            f"'{app_id}' has no source recorded, so it cannot be built from "
             "here.\nAdd a \"source\" block to "
-            f"registry/{args.app}.json with path, build and bundle,\n"
+            f"registry/{app_id}.json with path, build and bundle,\n"
             "or build it yourself and use:  ./bin/qstore ship <bundle>"
         )
 
@@ -1004,7 +1038,7 @@ def cmd_release(args) -> None:
     current = releases[0]["version"] if releases else "0.1.0"
     version = args.version or next_version(current)
 
-    step(f"Releasing {app.get('name', args.app)} {version}")
+    step(f"Releasing {app.get('name', app_id)} {version}")
     say(f"previous: {current}")
     say(f"source:   {project}")
 
@@ -1026,7 +1060,7 @@ def cmd_release(args) -> None:
     ok(f"built {bundle.name}")
 
     cmd_ship(argparse.Namespace(
-        bundle=str(bundle), app=args.app, tagline=None, description=None,
+        bundle=str(bundle), app=app_id, tagline=None, description=None,
         category=None, repository=None, notes=args.notes, version=None,
         build=None, min_os=None, pr=False, no_submit=args.no_submit,
         force=False,
@@ -2280,7 +2314,8 @@ def main() -> int:
 
     p = sub.add_parser(
         "release", help="build an app from source and publish it, in one step")
-    p.add_argument("app", help="registry id, e.g. clonix")
+    p.add_argument("app", nargs="?",
+                   help="which app (omit to be shown a list)")
     p.add_argument("version", nargs="?",
                    help="version to release (defaults to the next one up)")
     p.add_argument("--notes", help="release notes: inline text or a file path")
