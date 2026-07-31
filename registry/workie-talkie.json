@@ -1,8 +1,8 @@
 {
   "id": "workie-talkie",
   "name": "Workie Talkie",
-  "tagline": "Workie Talkie lets you instantly talk to your teammates right from your Mac menu bar. No calls, no ringing, and no meetings\u2014just quick push-to-talk voice communication for faster collaboration. Need someone\u2019s attention? Simply Knock to notify them, then start talking instantly. Stay connected, reduce interruptions, and keep work moving.",
-  "description": "Workie Talkie lets you instantly talk to your teammates right from your Mac menu bar. No calls, no ringing, and no meetings\u2014just quick push-to-talk voice communication for faster collaboration. Need someone\u2019s attention? Simply Knock to notify them, then start talking instantly. Stay connected, reduce interruptions, and keep work moving.",
+  "tagline": "Workie Talkie lets you instantly talk to your teammates right from your Mac menu bar.",
+  "description": "Workie Talkie lets you instantly talk to your teammates right from your Mac menu bar. No calls, no ringing, and no meetings\u2014just quick push-to-talk voice communication for faster collaboration.\n\nNeed someone\u2019s attention? Simply Knock to notify them, then start talking instantly.\n\nStay connected, reduce interruptions, and keep work moving.",
   "category": "Productivity",
   "author": "Amjad K",
   "authorEmail": "amjadk@qburst.com",
