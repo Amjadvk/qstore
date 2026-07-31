@@ -8,6 +8,12 @@
   "authorEmail": "amjadk@qburst.com",
   "repository": "",
   "bundleId": "com.qburst.qstore",
+  "icon": "icons/qstore.png",
+  "source": {
+    "path": "app/QStore",
+    "build": "./build.sh",
+    "bundle": "build/QStore.app"
+  },
   "releases": [
     {
       "version": "1.0.0",
@@ -22,6 +28,5 @@
       "publishedBy": "Amjad K",
       "publishedByEmail": "amjadk@qburst.com"
     }
-  ],
-  "icon": "icons/qstore.png"
+  ]
 }

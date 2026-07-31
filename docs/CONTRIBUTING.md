@@ -25,48 +25,48 @@ git config --global user.email "you@qburst.com"
 `ship` refuses to run without a name, and warns without an email (colleagues
 would have no way to contact you from the store page).
 
-## Publishing
+## Releasing a new version
 
-One command, pointed at your built `.app`:
+One command:
+
+```bash
+./bin/qstore release clonix
+```
+
+It builds the app from source and publishes it. The version number is chosen for
+you (the next one up); pass your own if you want a different jump:
+
+```bash
+./bin/qstore release clonix 2.0
+```
+
+That is the whole update process. Live in about a minute.
+
+For this to work the app needs a `source` block in `registry/<id>.json` saying
+where it lives and how to build it:
+
+```json
+"source": {
+  "path": "/Users/you/My Apps/Clonix",
+  "build": "./build.sh",
+  "bundle": "Clonix.app"
+}
+```
+
+## Adding an app for the first time
+
+Point `ship` at a `.app` you have already built:
 
 ```bash
 ./bin/qstore ship ~/path/to/My\ App.app
 ```
 
-The first time you publish a given app it asks two things: a **description**
-(what it does, when someone would want it) and a **category**. The one-liner on
-the store card is derived from the description's first sentence, and you get a
-chance to change it.
+It asks two things — what the app does, and a category — then packages, signs,
+credits you and publishes. Add a `source` block afterwards and every later
+release is the one-liner above.
 
-Every release after that is the same command — it recognises the app by its
-bundle id and only asks **what changed**, for the release notes.
-
-Then it packages, signs, credits you, pushes and deploys. **Your app is live
-immediately**, usually within a minute. There is no approval step, which also
-means nothing catches a bad build but you — test before you ship.
-
-Useful flags:
-
-| | |
-|---|---|
-| `--notes "..."` or `--notes FILE` | Release notes, skipping the prompt |
-| `--description` / `--tagline` / `--category` | Answer the first-time questions inline |
-| `--no-submit` | Package and register locally; publish nothing |
-| `--pr` | Open a pull request for review instead of going live |
-| `--force` | Replace a release you already shipped |
-
-To change the store copy later without cutting a release:
-
-```bash
-./bin/qstore describe --app my-app --file STORE.md
-```
-
-## Before your first release: wire up updates
-
-Add Sparkle so you never have to ask people to reinstall — about ten lines, no
-Apple account needed. See [SPARKLE.md](SPARKLE.md). Skipping this means every
-future version needs a manual reinstall by every user, so it is worth the ten
-minutes.
+Other flags: `--notes` for release notes, `--no-submit` to stop before
+publishing, `--pr` to open a pull request instead of going live.
 
 ## Two files worth keeping next to your app
 

@@ -8,6 +8,12 @@
   "authorEmail": "amjadk@qburst.com",
   "repository": "",
   "bundleId": "com.clonix.app",
+  "icon": "icons/clonix.png",
+  "source": {
+    "path": "/Users/amjadk/My Apps/Clonix",
+    "build": "./build.sh",
+    "bundle": "Clonix.app"
+  },
   "releases": [
     {
       "version": "1.0",
@@ -48,6 +54,5 @@
       "publishedBy": "Amjad K",
       "publishedByEmail": "amjadk@qburst.com"
     }
-  ],
-  "icon": "icons/clonix.png"
+  ]
 }

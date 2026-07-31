@@ -254,8 +254,26 @@
 
   // ------------------------------------------------------- publish flow
 
+  function bumpVersion(v) {
+    var parts = String(v || "").split(".");
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var digits = parts[i].replace(/\D/g, "");
+      if (digits) {
+        parts[i] = parts[i].replace(digits, String(parseInt(digits, 10) + 1));
+        return parts.join(".");
+      }
+    }
+    return v;
+  }
+
   function renderSubmit(store) {
     var repoUrl = (store.repository || "").replace(/\/$/, "");
+    var releasable = store.releasable || [];
+    var firstApp = state.apps.filter(function (a) {
+      return a.id === releasable[0];
+    })[0];
+    var nextVersionExample = firstApp
+      ? bumpVersion(firstApp.latest.version) : "";
     var cloneUrl = repoUrl
       ? repoUrl + ".git"
       : "<ask the maintainer for the QStore repo URL>";
@@ -319,48 +337,59 @@
       // -------------------------------------------------------- already set up
       '<div class="tabpanel" id="panel-ready" role="tabpanel" ' +
         'aria-labelledby="tab-ready" hidden>' +
-        "<p>From inside the <code>qstore</code> folder, point one command at " +
-        "your built <code>.app</code>:</p>" +
 
-        '<pre class="cmd cmd-hero"><code>./bin/qstore ship ~/Desktop/MyApp.app' +
+        // Updating is the common case by a wide margin, so it goes first.
+        "<h3>Releasing a new version of an app already here</h3>" +
+        "<p>One command. It builds your app and publishes it.</p>" +
+
+        '<pre class="cmd cmd-hero"><code>./bin/qstore release ' +
+          escapeHtml(releasable[0] || "my-app") + "</code></pre>" +
+
+        '<p class="muted">It picks the next version number for you' +
+        (releasable.length
+          ? " (so " + escapeHtml(releasable[0]) + " would go to " +
+            escapeHtml(nextVersionExample) + ")"
+          : "") +
+        ". To choose your own, add it:</p>" +
+
+        '<pre class="cmd"><code>./bin/qstore release ' +
+          escapeHtml(releasable[0] || "my-app") + " 2.0</code></pre>" +
+
+        (releasable.length > 1
+          ? '<p class="muted">Apps you can release this way: ' +
+            releasable.map(function (id) {
+              return "<code>" + escapeHtml(id) + "</code>";
+            }).join(", ") + ".</p>"
+          : "") +
+
+        '<div class="callout">' +
+          "<strong>That is the whole update process.</strong> No version numbers " +
+          "to look up, nothing to edit by hand, no approval step. Your release " +
+          "is live in about a minute." +
+        "</div>" +
+
+        "<h3>Adding an app for the first time</h3>" +
+        "<p>Point it at your built <code>.app</code> instead:</p>" +
+
+        '<pre class="cmd"><code>./bin/qstore ship ~/Desktop/MyApp.app' +
         "</code></pre>" +
 
         '<div class="callout callout-tip">' +
-          "<strong>Tip: don't type the path.</strong> Type " +
+          "<strong>Tip: don\u2019t type the path.</strong> Type " +
           "<code>./bin/qstore ship</code>, then <strong>press the space bar</strong>, " +
           "then drag your <code>.app</code> from Finder onto the Terminal " +
-          "window. It fills in the path for you." +
+          "window." +
           '<br><span class="muted">Dragging does not add that space itself, and ' +
           "without it you get an error.</span>" +
         "</div>" +
 
-        "<h3>What happens next</h3>" +
-        '<ol class="plain-steps">' +
-          "<li>The first time you publish a given app, it asks you " +
-            "<strong>two questions</strong>: one line on what the app does, and " +
-            "which category it belongs in.</li>" +
-          "<li>It packages and signs your app, and records your name as the " +
-            "publisher.</li>" +
-          "<li>It pushes the release and deploys the store.</li>" +
-          "<li>Your app is live straight away &mdash; no approval step, no " +
-            "waiting. Colleagues can install it within about a minute.</li>" +
-        "</ol>" +
+        "<p>It asks two things the first time &mdash; what the app does, and a " +
+        "category &mdash; then packages, signs and publishes it. After that, use " +
+        "<code>release</code> above for every new version.</p>" +
 
-        "<h3>Releasing a new version later</h3>" +
-        "<p>Exactly the same command. It recognises the app and skips the two " +
-        "questions.</p>" +
-
-        '<div class="callout">' +
-          "<strong>One rule worth remembering.</strong> Increase " +
-          "<code>CFBundleVersion</code> in your app's " +
-          "<code>Info.plist</code> for every release. That is the number used to " +
-          "detect updates &mdash; if it does not change, nobody is offered the " +
-          "new version, and you will not see an error telling you why." +
-        "</div>" +
-
-        '<p class="muted">Want updates to arrive inside the app instead of ' +
-        "people reinstalling by hand? That is Sparkle &mdash; roughly ten lines " +
-        "of Swift and no Apple account. See <code>docs/SPARKLE.md</code>.</p>" +
+        '<p class="muted">Release notes come from a <code>CHANGELOG.md</code> next ' +
+        "to your app if you keep one; otherwise it asks. Store copy comes from a " +
+        "<code>STORE.md</code> the same way.</p>" +
       "</div>";
 
     // Tab wiring, including the inline link from the end of the setup panel.

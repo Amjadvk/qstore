@@ -8,6 +8,12 @@
   "authorEmail": "amjadk@qburst.com",
   "repository": "",
   "bundleId": "com.qburst.workietalkie",
+  "icon": "icons/workie-talkie.png",
+  "source": {
+    "path": "/Users/amjadk/My Apps/Workie Talkie",
+    "build": "./build.sh",
+    "bundle": "Workie Talkie.app"
+  },
   "releases": [
     {
       "version": "0.1.0",
@@ -35,6 +41,5 @@
       "publishedBy": "Amjad K",
       "publishedByEmail": "amjadk@qburst.com"
     }
-  ],
-  "icon": "icons/workie-talkie.png"
+  ]
 }

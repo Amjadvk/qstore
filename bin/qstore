@@ -961,6 +961,78 @@ def prompt_description() -> str:
     return text
 
 
+def next_version(current: str) -> str:
+    """Increment the last numeric part: 1.2 -> 1.3, 0.1.1 -> 0.1.2."""
+    parts = current.split(".")
+    for i in range(len(parts) - 1, -1, -1):
+        digits = "".join(c for c in parts[i] if c.isdigit())
+        if digits:
+            parts[i] = parts[i].replace(digits, str(int(digits) + 1), 1)
+            return ".".join(parts)
+    return current + ".1"
+
+
+def cmd_release(args) -> None:
+    """Build an app from source and publish it, in one step.
+
+    The two-command dance (build over there with the right version, then ship
+    from here) was the confusing part. This does both.
+    """
+    cfg = load_config()
+    reg_path = registry_path(args.app)
+    if not reg_path.exists():
+        known = ", ".join(a["id"] for a in load_registry()) or "none yet"
+        raise Fail(f"No app called '{args.app}'. Known apps: {known}")
+
+    app = read_json(reg_path)
+    source = app.get("source") or {}
+    if not source.get("path") or not source.get("build"):
+        raise Fail(
+            f"'{args.app}' has no source recorded, so it cannot be built from "
+            "here.\nAdd a \"source\" block to "
+            f"registry/{args.app}.json with path, build and bundle,\n"
+            "or build it yourself and use:  ./bin/qstore ship <bundle>"
+        )
+
+    project = Path(source["path"]).expanduser()
+    if not project.is_absolute():
+        project = ROOT / project
+    if not project.is_dir():
+        raise Fail(f"Source folder is missing: {project}")
+
+    releases = sorted_releases(app)
+    current = releases[0]["version"] if releases else "0.1.0"
+    version = args.version or next_version(current)
+
+    step(f"Releasing {app.get('name', args.app)} {version}")
+    say(f"previous: {current}")
+    say(f"source:   {project}")
+
+    # Build. APP_BUILD is left to the project's own default, which is a
+    # timestamp, so the counter Sparkle compares always increases.
+    env = dict(os.environ, APP_VERSION=version)
+    print()
+    proc = subprocess.run(source["build"], shell=True, cwd=str(project), env=env)
+    if proc.returncode != 0:
+        raise Fail(f"Build failed in {project} (exit {proc.returncode}).")
+
+    bundle = project / source.get("bundle", "")
+    if not bundle.is_dir():
+        found = sorted(project.glob("*.app")) or sorted(project.glob("*/*.app"))
+        if not found:
+            raise Fail(f"Built, but no .app found under {project}.")
+        bundle = found[0]
+    print()
+    ok(f"built {bundle.name}")
+
+    cmd_ship(argparse.Namespace(
+        bundle=str(bundle), app=args.app, tagline=None, description=None,
+        category=None, repository=None, notes=args.notes, version=None,
+        build=None, min_os=None, pr=False, no_submit=args.no_submit,
+        force=False,
+    ))
+
+
 def cmd_ship(args) -> None:
     """Everything a contributor needs, in one command.
 
@@ -1900,6 +1972,8 @@ def build_dist(cfg: dict) -> None:
             "organization": cfg["organization"],
             "signedByLabel": cfg["signedByLabel"],
             "clientAppId": cfg.get("clientAppId", ""),
+            "releasable": [a["id"] for a in apps
+                           if (a.get("source") or {}).get("build")],
             "tagline": cfg.get("tagline", ""),
             "baseUrl": base,
             "installRoot": cfg["installRoot"],
@@ -2203,6 +2277,16 @@ def main() -> int:
                    help="package and register locally only; do not publish")
     p.add_argument("--force", action="store_true", help="replace an existing release")
     p.set_defaults(func=cmd_ship)
+
+    p = sub.add_parser(
+        "release", help="build an app from source and publish it, in one step")
+    p.add_argument("app", help="registry id, e.g. clonix")
+    p.add_argument("version", nargs="?",
+                   help="version to release (defaults to the next one up)")
+    p.add_argument("--notes", help="release notes: inline text or a file path")
+    p.add_argument("--no-submit", action="store_true",
+                   help="build and register locally; publish nothing")
+    p.set_defaults(func=cmd_release)
 
     p = sub.add_parser("describe", help="update store copy without a new release")
     p.add_argument("--app", required=True, help="registry id")
