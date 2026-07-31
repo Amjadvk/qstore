@@ -22,6 +22,9 @@ struct StoreApp: Decodable, Identifiable {
     var description: String
     var category: String
     var author: String
+    /// Used to tell a new app from an update when publishing, the same way the
+    /// CLI does. Optional because older catalogs may not carry it.
+    var bundleId: String?
     var icon: String?
     var latest: Release
     var releases: [Release]

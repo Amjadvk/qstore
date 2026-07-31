@@ -158,6 +158,7 @@ struct AppIcon: View {
 struct AppRow: View {
     let app: StoreApp
     @ObservedObject var model: StoreModel
+    var onOpen: () -> Void = {}
 
     private var state: InstallState { model.states[app.id] ?? .notInstalled }
 
@@ -190,6 +191,9 @@ struct AppRow: View {
         .padding(14)
         .background(Color.primary.opacity(0.045),
                     in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+        // The whole row opens details; the action button keeps its own hit area.
+        .contentShape(Rectangle())
+        .onTapGesture { onOpen() }
     }
 
     @ViewBuilder private var action: some View {
@@ -217,6 +221,8 @@ struct AppRow: View {
 
 struct RootView: View {
     @StateObject var model = StoreModel()
+    @State private var selected: StoreApp?
+    @State private var showPublish = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -232,6 +238,12 @@ struct RootView: View {
                     Image(systemName: "arrow.clockwise")
                 }
                 .help("Refresh the catalog")
+                Button {
+                    showPublish = true
+                } label: {
+                    Label("Publish", systemImage: "plus")
+                }
+                .help("Publish an app to the store")
             }
             .padding(.horizontal, 16).padding(.vertical, 11)
 
@@ -274,7 +286,7 @@ struct RootView: View {
                 } else {
                     LazyVStack(spacing: 10) {
                         ForEach(model.visible) { app in
-                            AppRow(app: app, model: model)
+                            AppRow(app: app, model: model) { selected = app }
                         }
                     }
                     .padding(16)
@@ -289,6 +301,12 @@ struct RootView: View {
         }
         .frame(minWidth: 520, minHeight: 460)
         .task { await model.load() }
+        .sheet(item: $selected) { app in
+            DetailView(app: app, model: model)
+        }
+        .sheet(isPresented: $showPublish) {
+            PublishView(store: model)
+        }
         .onReceive(NotificationCenter.default.publisher(for: .qstoreOpenURL)) { note in
             if let url = note.object as? URL { model.handle(url: url) }
         }
