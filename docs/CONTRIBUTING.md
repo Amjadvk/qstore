@@ -111,6 +111,16 @@ With no notes at all, the update prompt shows only a version number.
 
 ## Rules that will save you a bad afternoon
 
+**`--force` is not how you publish an update.** It replaces the files of a
+release that already exists. New installs get the new bytes, but **anyone
+already running that build is never offered it**, because Sparkle compares
+`CFBundleVersion` and it did not change. Use `--force` only to fix a release
+nobody has installed yet.
+
+To ship an update, raise the version in the app's own `Info.plist` (or wherever
+your build sets it) and ship again. `ship` tells you the exact file and number
+when it refuses.
+
 **Bump `CFBundleVersion` on every single release.** Sparkle compares that
 integer, not `CFBundleShortVersionString`. Ship `2.0.0` with `CFBundleVersion`
 still at `1` and nobody is offered the update — and you will not get an error,
