@@ -53,6 +53,19 @@
       "notes": "## 1.1.1\n\n### Fixed\n- Updating QStore from inside QStore closed the app instead of updating it. The app was quitting itself before it could finish replacing its own bundle; the swap is now handed to a helper that waits for the app to exit and then reopens it.",
       "publishedBy": "Amjad K",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.1.2",
+      "build": "4",
+      "date": "2026-07-31T05:04:07+00:00",
+      "file": "qstore-1.1.2.zip",
+      "length": 633778,
+      "sha256": "cebda0c4575aaf67bd7d68434b7b9800fccdfe5f6c9ad10ab1dd03edee20bf96",
+      "edSignature": "x/+pCfscsWxsPofSpe/pqYWUb7AoXYCf8ArEqCEu0UkGehvLZxKuyMyLkXH1pALwp+86IYrfGEoyJ0PkB/QfCw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "## 1.1.2\n\n### Added\n- Updating QStore now asks first, and says that the app will close and reopen, instead of the window disappearing without explanation.",
+      "publishedBy": "Amjad K",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
