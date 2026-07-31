@@ -1,0 +1,16 @@
+<!-- Cloudflare Pages serves this with a real 404 status for unknown paths.
+     Without it, Pages falls back to index.html with HTTP 200, which means a
+     mistyped install command pipes this page's HTML straight into `sh`. -->
+<div class="notfound">
+  <img src="assets/mark.png" alt="" width="44" height="44">
+  <h1>Not found</h1>
+  <p>
+    That page or app does not exist in this store. It may have been renamed,
+    or removed.
+  </p>
+  <p class="notfound-hint">
+    If you got here from an install command, check the app id &mdash; the exact
+    command is on the app's page in the store.
+  </p>
+  <p><a class="btn btn-primary" href="/">Browse the store</a></p>
+</div>

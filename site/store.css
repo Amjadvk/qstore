@@ -568,3 +568,17 @@ details.alt > .install { margin-top: 8px; }
   color: var(--accent);
   font-weight: 600;
 }
+
+/* 404 page. Shares the store's shell, centred in the viewport. */
+.notfound {
+  flex: 1 0 auto;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center;
+  gap: 4px; padding: 60px 24px;
+  max-width: 46ch; margin: 0 auto;
+}
+.notfound img { margin-bottom: 12px; filter: drop-shadow(0 2px 10px rgba(248, 29, 33, .28)); }
+.notfound h1 { margin: 0 0 6px; font-size: 22px; font-weight: 650; }
+.notfound p { margin: 0 0 8px; color: var(--ink-2); font-size: 14px; line-height: 1.6; }
+.notfound-hint { color: var(--ink-3) !important; font-size: 13px !important; }
+.notfound .btn { margin-top: 14px; }

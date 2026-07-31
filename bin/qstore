@@ -1869,6 +1869,14 @@ def build_dist(cfg: dict) -> None:
         if src.exists():
             shutil.copy2(src, DIST / name)
 
+    # A real 404 page. Without one, Cloudflare Pages answers every unknown path
+    # with index.html and HTTP 200 - so `curl -fsSL .../i/typo | sh` pipes HTML
+    # into the shell instead of failing.
+    notfound_src = SITE / "404.html"
+    if notfound_src.exists():
+        (DIST / "404.html").write_text(notfound_src.read_text())
+        ok("404.html")
+
     # A syntax error in store.js renders the entire store blank - no cards, no
     # dialogs, and nothing obviously wrong in the page itself. Cheap to catch
     # here rather than after deploying.
@@ -1887,16 +1895,19 @@ def build_dist(cfg: dict) -> None:
     # Stamp the stylesheet/script URLs with a hash of their own contents, so a
     # redeploy can never leave someone on a cached store.js. The hash only
     # changes when the file does, so unchanged assets stay cached.
-    index = DIST / "index.html"
-    if index.exists():
-        html = index.read_text()
-        for asset in ("store.css", "theme.css", "store.js"):
-            target = DIST / asset
-            if not target.exists():
-                continue
-            stamp = hashlib.sha256(target.read_bytes()).hexdigest()[:10]
+    stamps = {}
+    for asset in ("store.css", "theme.css", "store.js"):
+        target = DIST / asset
+        if target.exists():
+            stamps[asset] = hashlib.sha256(target.read_bytes()).hexdigest()[:10]
+    for page in ("index.html", "404.html"):
+        path = DIST / page
+        if not path.exists():
+            continue
+        html = path.read_text()
+        for asset, stamp in stamps.items():
             html = html.replace(f'"{asset}"', f'"{asset}?v={stamp}"')
-        index.write_text(html)
+        path.write_text(html)
     # Fonts, logo mark and favicon. Self-hosted so the store makes no
     # third-party requests at runtime.
     if (SITE / "assets").exists():
