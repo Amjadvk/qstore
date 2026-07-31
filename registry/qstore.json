@@ -40,6 +40,19 @@
       "notes": "## 1.1.0\n\n### Added\n- **App details.** Click any app to see its full description, version history with release notes, and facts like size, publisher and which version you have installed. Previously the app was a list of Install buttons with no way to find out what anything did.\n- **Publishing from the app.** A Publish button opens a panel where you drag in your built `.app`, fill in what the command line would have asked, and it publishes for you. It detects whether the app is new or an update by its bundle id.\n\n### Notes\n- Publishing needs a QStore checkout on your Mac, since it builds, signs and pushes. You are asked for that folder once. Installing apps needs nothing.",
       "publishedBy": "Amjad K",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.1.1",
+      "build": "3",
+      "date": "2026-07-31T05:01:25+00:00",
+      "file": "qstore-1.1.1.zip",
+      "length": 633158,
+      "sha256": "eed2e356b9564b559a8da8294164505ebad55467131c04b10a8b7a82959c6d19",
+      "edSignature": "JqbfJdxrHL0H2TjE2yPRgRDvE943FElnE0M21w3uUXrXIR6P2p/6UvGQvOSWR05LgFrAhQ/cyAX0lxMpyqUHCQ==",
+      "minimumSystemVersion": "13.0",
+      "notes": "## 1.1.1\n\n### Fixed\n- Updating QStore from inside QStore closed the app instead of updating it. The app was quitting itself before it could finish replacing its own bundle; the swap is now handed to a helper that waits for the app to exit and then reopens it.",
+      "publishedBy": "Amjad K",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
