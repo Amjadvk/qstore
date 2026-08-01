@@ -7,8 +7,17 @@ import AppKit
 /// This needs a QStore checkout on the machine, because publishing signs and
 /// pushes. Only people who have one see it, which is also the right gate: it is
 /// the same permission boundary as push access to the repo.
+enum PublishMode: String, CaseIterable, Identifiable {
+    case update = "Update an app"
+    case newApp = "Add a new app"
+    var id: String { rawValue }
+}
+
 @MainActor
 final class PublishModel: ObservableObject {
+    @Published var mode: PublishMode = .update
+    @Published var releaseAppId = ""
+    @Published var releaseVersion = ""
     @Published var bundlePath: String = ""
     @Published var appName = ""
     @Published var version = ""
@@ -66,6 +75,33 @@ final class PublishModel: ObservableObject {
             return !descriptionText.trimmingCharacters(in: .whitespaces).isEmpty
         }
         return true
+    }
+
+    var canRelease: Bool { !releaseAppId.isEmpty && !running }
+
+    /// Build an existing app from source and publish it - the CLI's `release`.
+    /// Nothing to build by hand and no path to drag in.
+    func release() {
+        guard let repo = Self.repoPath, !releaseAppId.isEmpty else { return }
+        running = true
+        finished = false
+        log = ""
+
+        var args = ["release", releaseAppId]
+        let wanted = releaseVersion.trimmingCharacters(in: .whitespaces)
+        if !wanted.isEmpty { args.append(wanted) }
+        if !notes.trimmingCharacters(in: .whitespaces).isEmpty {
+            args += ["--notes", notes]
+        }
+
+        Task { [self] in
+            let result = await Self.run(repo: repo, args: args) { line in
+                Task { @MainActor in self.log += line }
+            }
+            running = false
+            finished = true
+            succeeded = result
+        }
     }
 
     func publish() {
@@ -159,7 +195,15 @@ struct PublishView: View {
             } else if model.finished {
                 result
             } else {
-                form
+                Picker("", selection: $model.mode) {
+                    ForEach(PublishMode.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .padding(.horizontal, 20)
+                .padding(.top, 14)
+
+                if model.mode == .update { updateForm } else { form }
             }
         }
         .frame(width: 540, height: 560)
@@ -206,7 +250,100 @@ struct PublishView: View {
         }
     }
 
-    // MARK: - the form
+    // MARK: - releasing an existing app
+
+    private var releasable: [StoreApp] {
+        let ids = store.catalog?.store.releasable ?? []
+        return (store.catalog?.apps ?? []).filter { ids.contains($0.id) }
+    }
+
+    private var updateForm: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if releasable.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Nothing set up for one-step updates yet")
+                            .font(.system(size: 13, weight: .semibold))
+                        Text("An app can be built and released from here once its "
+                             + "source folder is recorded in the store. Until then, "
+                             + "build it yourself and use Add a new app.")
+                            .font(.system(size: 12.5)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                } else {
+                    Text("Pick an app. It gets built from source and published — "
+                         + "no need to build it yourself first.")
+                        .font(.system(size: 12.5)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    VStack(spacing: 0) {
+                        ForEach(Array(releasable.enumerated()), id: \.element.id) { i, app in
+                            appChoice(app)
+                            if i < releasable.count - 1 { Divider() }
+                        }
+                    }
+                    .background(Color.primary.opacity(0.045),
+                                in: RoundedRectangle(cornerRadius: 11))
+
+                    if let picked = releasable.first(where: { $0.id == model.releaseAppId }) {
+                        field("Version",
+                              hint: "Leave blank to use the next one up.") {
+                            TextField(nextVersion(picked.latest.version),
+                                      text: $model.releaseVersion)
+                                .textFieldStyle(.roundedBorder)
+                                .frame(width: 140)
+                        }
+                        field("What changed?",
+                              hint: "Shown in the update prompt. Left blank, it is "
+                                  + "read from a CHANGELOG.md if you keep one.") {
+                            TextEditor(text: $model.notes)
+                                .font(.system(size: 12.5))
+                                .frame(height: 80)
+                                .overlay(RoundedRectangle(cornerRadius: 5)
+                                    .stroke(Color.secondary.opacity(0.3)))
+                        }
+                    }
+
+                    HStack {
+                        Spacer()
+                        Button(model.running ? "Releasing…" : "Build and Publish") {
+                            model.release()
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(!model.canRelease)
+                    }
+
+                    if model.running || !model.log.isEmpty { logView }
+                }
+            }
+            .padding(20)
+        }
+    }
+
+    private func appChoice(_ app: StoreApp) -> some View {
+        let picked = model.releaseAppId == app.id
+        return Button {
+            model.releaseAppId = app.id
+            model.releaseVersion = ""
+        } label: {
+            HStack(spacing: 11) {
+                AppIcon(app: app, size: 34)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(app.name).font(.system(size: 13, weight: .medium))
+                    Text("\(app.latest.version)  →  \(nextVersion(app.latest.version))")
+                        .font(.system(size: 11)).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: picked ? "largecircle.fill.circle" : "circle")
+                    .foregroundStyle(picked ? Color.accentColor : Color.secondary.opacity(0.5))
+            }
+            .padding(.horizontal, 12).padding(.vertical, 9)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - adding a new app
 
     private var form: some View {
         ScrollView {
@@ -335,17 +472,22 @@ struct PublishView: View {
                       ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                     .foregroundStyle(model.succeeded ? .green : .orange)
                 Text(model.succeeded
-                     ? "\(model.appName) \(model.version) is live"
-                     : "Publishing did not finish")
+                     ? (model.mode == .update
+                        ? "Released. The store is up to date."
+                        : "\(model.appName) \(model.version) is live")
+                     : (model.mode == .update
+                        ? "The release did not finish"
+                        : "Publishing did not finish"))
                     .font(.system(size: 14, weight: .semibold))
             }
             logView
             HStack {
-                Button("Publish another") {
+                Button("Do another") {
                     model.finished = false
                     model.log = ""
                     model.bundlePath = ""
                     model.notes = ""
+                    model.releaseVersion = ""
                 }
                 Spacer()
                 Button("Done") {

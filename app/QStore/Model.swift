@@ -10,6 +10,8 @@ struct Catalog: Decodable {
         var tagline: String?
         var baseUrl: String
         var installRoot: String
+        /// Apps with a recorded source, so the client can build and release them.
+        var releasable: [String]?
     }
     var store: Store
     var apps: [StoreApp]
@@ -61,6 +63,19 @@ func installedVersion(bundleName: String, installRoot: String) -> String? {
     let plist = (path as NSString).appendingPathComponent("Contents/Info.plist")
     guard let dict = NSDictionary(contentsOfFile: plist) else { return nil }
     return dict["CFBundleShortVersionString"] as? String
+}
+
+/// Next version up, matching what the CLI would pick: 1.2 -> 1.3, 0.1.1 -> 0.1.2.
+func nextVersion(_ current: String) -> String {
+    var parts = current.split(separator: ".").map(String.init)
+    for i in stride(from: parts.count - 1, through: 0, by: -1) {
+        let digits = parts[i].filter(\.isNumber)
+        if let value = Int(digits) {
+            parts[i] = parts[i].replacingOccurrences(of: digits, with: String(value + 1))
+            return parts.joined(separator: ".")
+        }
+    }
+    return current
 }
 
 /// Compares dotted-numeric versions without pulling in a dependency.
