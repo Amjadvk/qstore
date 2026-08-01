@@ -66,6 +66,19 @@
       "notes": "## 1.1.2\n\n### Added\n- Updating QStore now asks first, and says that the app will close and reopen, instead of the window disappearing without explanation.",
       "publishedBy": "Amjad K",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.2.0",
+      "build": "5",
+      "date": "2026-08-01T17:48:41+00:00",
+      "file": "qstore-1.2.0.zip",
+      "length": 678486,
+      "sha256": "3cc8f2d775ef36f942ae8b8295bc8725cfedd4c173acd66a04b62604a1a3db04",
+      "edSignature": "uGhoiEUnkPMcj27OxchYI0AWrat2EwN7g6GFPEf0VITIFy6TeKJbjIuUy5raZRF2pajkfHOyrT9LapB2GPLTBA==",
+      "minimumSystemVersion": "13.0",
+      "notes": "## 1.2.0\n\n### Added\n- **Update an app from inside QStore.** The publish panel now opens on \"Update an app\": pick one from the list, see the version it will go to, and it builds the app from source and publishes it. No building it yourself and no dragging a file in.\n- Adding a brand-new app is still there, on the second tab.\n\n### Changed\n- Stale staging folders left by an interrupted install are cleared when the app opens.",
+      "publishedBy": "Amjad K",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
