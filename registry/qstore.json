@@ -79,6 +79,19 @@
       "notes": "## 1.2.0\n\n### Added\n- **Update an app from inside QStore.** The publish panel now opens on \"Update an app\": pick one from the list, see the version it will go to, and it builds the app from source and publishes it. No building it yourself and no dragging a file in.\n- Adding a brand-new app is still there, on the second tab.\n\n### Changed\n- Stale staging folders left by an interrupted install are cleared when the app opens.",
       "publishedBy": "Amjad K",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.2.1",
+      "build": "2608042128",
+      "date": "2026-08-04T15:58:25+00:00",
+      "file": "qstore-1.2.1.zip",
+      "length": 675180,
+      "sha256": "6c90273e71e6697c26c2a9817db3ce651de0738a0a85d6f75126acf8b4485880",
+      "edSignature": "/3AzrE8PAeaQUxrG6DWillwJKJrC/B19oEsB0jE3i6ya9cYrNrXcq1fVLWrYP12Xih0nAXSs/+XBmaaLe58/CA==",
+      "minimumSystemVersion": "13.0",
+      "notes": "## 1.2.1\n\n### Fixed\n- Releasing QStore from the store's own tooling built the wrong version. Its build script was reading the version from a positional argument while everything else uses the environment, so it quietly produced 1.0.0 no matter what was asked for.\n\n### Added\n- Stale staging folders are now cleared on launch. An install interrupted part-way used to leave a full copy of an app behind in temporary storage.",
+      "publishedBy": "Amjad K",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
