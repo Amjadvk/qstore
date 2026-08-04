@@ -1059,6 +1059,23 @@ def cmd_release(args) -> None:
     print()
     ok(f"built {bundle.name}")
 
+    # Check the build honoured the version we asked for. A build script that
+    # ignores APP_VERSION silently produces the wrong release, which then fails
+    # much later as a confusing "already published" - the version in the error
+    # is not even the one you asked to release.
+    built = read_bundle_info(bundle)
+    built_version = str(built.get("CFBundleShortVersionString", ""))
+    if built_version != version:
+        raise Fail(
+            f"Asked for {version} but the build produced {built_version}.\n\n"
+            f"{project}/{source['build']} is ignoring the APP_VERSION it was "
+            "given.\nIt needs to read the version from the environment, e.g.:\n"
+            '  VERSION="${APP_VERSION:-1.0.0}"\n'
+            '  BUILD="${APP_BUILD:-$(date +%y%m%d%H%M)}"\n\n'
+            "Nothing was published."
+        )
+    ok(f"version confirmed: {built_version} (build {built.get('CFBundleVersion')})")
+
     cmd_ship(argparse.Namespace(
         bundle=str(bundle), app=app_id, tagline=None, description=None,
         category=None, repository=None, notes=args.notes, version=None,

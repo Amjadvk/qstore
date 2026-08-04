@@ -7,8 +7,12 @@
 set -eu
 cd "$(dirname "$0")"
 
-VERSION="${1:-1.0.0}"
-BUILD="${2:-1}"
+# APP_VERSION / APP_BUILD is the convention every app in this store follows, so
+# `qstore release` can set the version. Positional args still work for anyone
+# calling this directly. The build counter defaults to a timestamp, which always
+# increases without anyone tracking it.
+VERSION="${APP_VERSION:-${1:-1.0.0}}"
+BUILD="${APP_BUILD:-${2:-$(date +%y%m%d%H%M)}}"
 STORE_URL="${QSTORE_BASE_URL:-https://qstore.pages.dev}"
 PUBKEY="${QSTORE_PUBLIC_KEY:-$(cat ../../keys/sparkle_ed_public_key 2>/dev/null || echo '')}"
 
