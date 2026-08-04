@@ -168,7 +168,19 @@ final class PublishModel: ObservableObject {
             return false
         }
         process.waitUntilExit()
+
+        // Drain whatever is still buffered. Clearing the handler and stopping
+        // here loses the tail - which is exactly where the error message is, so
+        // a failed release showed a log that stopped mid-build.
         pipe.fileHandleForReading.readabilityHandler = nil
+        let remainder = pipe.fileHandleForReading.readDataToEndOfFile()
+        if let text = String(data: remainder, encoding: .utf8), !text.isEmpty {
+            onOutput(text.replacingOccurrences(
+                of: "\u{1B}\\[[0-9;]*m", with: "", options: .regularExpression))
+        }
+        if process.terminationStatus != 0 {
+            onOutput("\nqstore exited with status \(process.terminationStatus).\n")
+        }
         return process.terminationStatus == 0
     }
 }

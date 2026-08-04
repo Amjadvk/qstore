@@ -1044,7 +1044,15 @@ def cmd_release(args) -> None:
 
     # Build. APP_BUILD is left to the project's own default, which is a
     # timestamp, so the counter Sparkle compares always increases.
+    #
+    # A UTF-8 locale is forced because build scripts routinely contain accented
+    # characters and box-drawing in their echoes. With no locale set, bash reads
+    # "$APP…" as a variable named APP plus those bytes, and `set -u` then kills
+    # the script - which only shows up when launched from a GUI, since a
+    # terminal already has a locale.
     env = dict(os.environ, APP_VERSION=version)
+    env.setdefault("LANG", "en_US.UTF-8")
+    env.setdefault("LC_ALL", "en_US.UTF-8")
     print()
     proc = subprocess.run(source["build"], shell=True, cwd=str(project), env=env)
     if proc.returncode != 0:
