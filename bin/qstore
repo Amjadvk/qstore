@@ -59,6 +59,23 @@ PUBLIC_KEY = KEYS / "sparkle_ed_public_key"
 # exceed it, which is why artifacts can be served from somewhere else entirely.
 SITE_HOST_FILE_LIMIT = 25 * 1024 * 1024
 
+# Cloudflare answers 403 to the default Python-urllib User-Agent, which made
+# reachability checks report failures for files that were perfectly fine.
+USER_AGENT = "QStore/1.0 (+https://github.com/Amjadvk/qstore)"
+
+
+def http_status(url: str, timeout: int = 15) -> int:
+    """HEAD a URL and return its status, or 0 if it could not be reached."""
+    request = urllib.request.Request(
+        url, method="HEAD", headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.status
+    except urllib.error.HTTPError as exc:
+        return exc.code
+    except Exception:
+        return 0
+
 # ---------------------------------------------------------------- utilities
 
 
@@ -1320,11 +1337,43 @@ def go_live(cfg: dict, app_id: str) -> None:
             warn("CI will deploy from the push if its secrets are configured.")
 
     print()
-    step(f"{app.get('name', app_id)} {latest['version']} is live")
     if deployed:
-        say(f"{cfg['baseUrl']}/#{app_id}")
+        # A deploy returns before the assets are reachable everywhere, so
+        # claiming "live" straight away is a lie people act on - an install run
+        # immediately after gets a 404 from the CDN.
+        if wait_until_live(cfg, app_id, latest):
+            step(f"{app.get('name', app_id)} {latest['version']} is live")
+            say(f"{cfg['baseUrl']}/#{app_id}")
+        else:
+            warn(f"{app.get('name', app_id)} {latest['version']} was deployed, "
+                 "but the download is not reachable yet.")
+            warn("Give it a minute before telling anyone to install.")
     else:
+        step(f"{app.get('name', app_id)} {latest['version']} is published")
         say("Waiting on CI to deploy. Check the Actions tab.")
+
+
+def wait_until_live(cfg: dict, app_id: str, release: dict,
+                    attempts: int = 12, delay: float = 5.0) -> bool:
+    """Poll until the new archive and installer actually answer.
+
+    Checks the artifact, because that is what a user's install fetches first.
+    """
+    import time
+
+    base = resolve_artifact_base(cfg) or f"{cfg['baseUrl']}/downloads"
+    targets = [f"{base}/{release['file']}", f"{cfg['baseUrl']}/i/{app_id}"]
+    step("Waiting for the release to be reachable")
+    for attempt in range(1, attempts + 1):
+        missing = [url for url in targets if http_status(url) != 200]
+        if not missing:
+            ok(f"reachable after {attempt} check(s)")
+            return True
+        if attempt < attempts:
+            time.sleep(delay)
+    for url in missing:
+        warn(f"still not answering: {url}")
+    return False
 
 
 def cmd_describe(args) -> None:
@@ -1545,20 +1594,19 @@ def check_public_reads(cfg: dict) -> None:
     print()
     step("Checking public read access")
     probe = f"{base}/{artifacts[0].name}"
-    try:
-        req = urllib.request.Request(probe, method="HEAD")
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            ok(f"HTTP {resp.status}  {probe}")
-            ok("anonymous download works - installs and updates will too")
-    except urllib.error.HTTPError as exc:
-        warn(f"HTTP {exc.code} for {probe}")
-        if exc.code in (401, 403):
-            warn("Uploads may work, but anonymous reads do not. Installs and")
-            warn("Sparkle updates will fail until reads are public.")
-        else:
-            warn("If nothing is uploaded yet, run ./bin/qstore upload first.")
-    except urllib.error.URLError as exc:
-        warn(f"Could not reach {probe}: {exc.reason}")
+    status = http_status(probe, timeout=30)
+    if status == 200:
+        ok(f"HTTP 200  {probe}")
+        ok("anonymous download works - installs and updates will too")
+    elif status in (401, 403):
+        warn(f"HTTP {status} for {probe}")
+        warn("Uploads may work, but anonymous reads do not. Installs and")
+        warn("Sparkle updates will fail until reads are public.")
+    elif status:
+        warn(f"HTTP {status} for {probe}")
+        warn("If nothing is uploaded yet, run ./bin/qstore upload first.")
+    else:
+        warn(f"Could not reach {probe}")
 
 
 def cmd_storage(args) -> None:
