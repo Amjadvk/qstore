@@ -40,6 +40,19 @@
       "notes": "### Added\n- Automatic in-app updates. Workie Talkie now checks QStore for new versions on\n  its own, and there is a **Check for Updates\u2026** item in the menu-bar\n  right-click menu.\n\n### Changed\n- Version and build numbers now come from the build environment, so a release\n  no longer means hand-editing `Info.plist`.\n\n---",
       "publishedBy": "Amjad K",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "0.1.2",
+      "build": "2608042145",
+      "date": "2026-08-04T16:15:57+00:00",
+      "file": "workie-talkie-0.1.2.zip",
+      "length": 1556820,
+      "sha256": "38943d5c54733df448941418659ade7b585e5fb745a292467668afdac07729e9",
+      "edSignature": "T1ZEIBCM1odTbXVA/QegRaXRvo9CmXpUy/plH9iWxPr3o4nGNaT16cu9h/fWCHKz+7gni/WcE4v26mfCr6dmAQ==",
+      "minimumSystemVersion": "13.0",
+      "notes": "-Added theme section.\n-Added mute option.\n-Enhanced settings UI.\n-Fixed minor bugs.",
+      "publishedBy": "Amjad K",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
