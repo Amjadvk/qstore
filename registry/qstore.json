@@ -105,6 +105,19 @@
       "notes": "## 1.2.2\n\n### Fixed\n- A failed release showed a log that stopped mid-build, hiding the actual error. The panel now captures the end of the output and reports the exit status.\n- Builds launched from this app are given a UTF-8 locale. Without one, a build script containing accented characters or symbols in its messages could fail with a confusing \"unbound variable\" error that never happened in Terminal.",
       "publishedBy": "Amjad K",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.3.0",
+      "build": "2608042151",
+      "date": "2026-08-04T16:21:17+00:00",
+      "file": "qstore-1.3.0.zip",
+      "length": 679088,
+      "sha256": "2bf9bbc958ca1aecd0cb9314c205725dfaef46ba3247db2fc10376fac8d1284f",
+      "edSignature": "7agQ+gm6kIx4zN1EnExLGLVym6d9SB2J6559dhchpcljsX8aAS8eYW3W/zoNA0rSQgGoBJuYMWtizZy6kYktDQ==",
+      "minimumSystemVersion": "13.0",
+      "notes": "## 1.3.0\n\n### Changed\n- App details now open in the same window, with a back button, instead of a separate panel. The awkward stacked Close and Open buttons are gone; Escape or the back control returns you to the list.",
+      "publishedBy": "Amjad K",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
