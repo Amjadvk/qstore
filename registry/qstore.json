@@ -92,6 +92,19 @@
       "notes": "## 1.2.1\n\n### Fixed\n- Releasing QStore from the store's own tooling built the wrong version. Its build script was reading the version from a positional argument while everything else uses the environment, so it quietly produced 1.0.0 no matter what was asked for.\n\n### Added\n- Stale staging folders are now cleared on launch. An install interrupted part-way used to leave a full copy of an app behind in temporary storage.",
       "publishedBy": "Amjad K",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.2.2",
+      "build": "2608042141",
+      "date": "2026-08-04T16:11:47+00:00",
+      "file": "qstore-1.2.2.zip",
+      "length": 676232,
+      "sha256": "55f82a5c23b67aac961a6aa0a024651a314215b2996372eed5568ddcc63ac8cf",
+      "edSignature": "mUU4k5Mht1ionFTFS9QVE6HC+zgq4wt1BZu8DoG2KiM7GzobvB4VFqStdeJKlhYXzDdNT1BPCM6bwO3HCXlAAA==",
+      "minimumSystemVersion": "13.0",
+      "notes": "## 1.2.2\n\n### Fixed\n- A failed release showed a log that stopped mid-build, hiding the actual error. The panel now captures the end of the output and reports the exit status.\n- Builds launched from this app are given a UTF-8 locale. Without one, a build script containing accented characters or symbols in its messages could fail with a confusing \"unbound variable\" error that never happened in Terminal.",
+      "publishedBy": "Amjad K",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
