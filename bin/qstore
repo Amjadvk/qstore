@@ -2048,6 +2048,13 @@ def build_dist(cfg: dict) -> None:
     # A real 404 page. Without one, Cloudflare Pages answers every unknown path
     # with index.html and HTTP 200 - so `curl -fsSL .../i/typo | sh` pipes HTML
     # into the shell instead of failing.
+    # Cache rules. Without these Cloudflare serves a cached installer and
+    # appcast for minutes after a release, so clients see the previous version.
+    headers_src = SITE / "_headers"
+    if headers_src.exists():
+        shutil.copy2(headers_src, DIST / "_headers")
+        ok("_headers")
+
     notfound_src = SITE / "404.html"
     if notfound_src.exists():
         (DIST / "404.html").write_text(notfound_src.read_text())
