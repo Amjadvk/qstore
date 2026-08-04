@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>              <string>QStore</string>
+    <key>CFBundleDisplayName</key>       <string>QStore</string>
+    <key>CFBundleExecutable</key>        <string>QStore</string>
+    <key>CFBundleIdentifier</key>        <string>com.qburst.qstore</string>
+    <key>CFBundlePackageType</key>       <string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.3.0</string>
+    <key>CFBundleVersion</key>           <string>2608042151</string>
+    <key>CFBundleIconFile</key>          <string>QStore</string>
+    <key>LSMinimumSystemVersion</key>    <string>13.0</string>
+    <key>NSHighResolutionCapable</key>   <true/>
+
+    <!-- Which store this client talks to. -->
+    <key>QStoreBaseURL</key>             <string>https://qstore.pages.dev</string>
+
+    <!-- Lets the website hand off to this app: qstore://install/<app-id> -->
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>    <string>QStore</string>
+            <key>CFBundleURLSchemes</key> <array><string>qstore</string></array>
+        </dict>
+    </array>
+
+    <!-- No Sparkle keys: the client is not linked against Sparkle. It updates
+         itself through the store, handing the bundle swap to a helper script. -->
+</dict>
+</plist>

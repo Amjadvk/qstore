@@ -6,7 +6,6 @@ import SwiftUI
 struct DetailView: View {
     let app: StoreApp
     @ObservedObject var model: StoreModel
-    @Environment(\.dismiss) private var dismiss
 
     private var state: InstallState { model.states[app.id] ?? .notInstalled }
 
@@ -35,7 +34,6 @@ struct DetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .frame(width: 520, height: 560)
     }
 
     private var header: some View {
@@ -47,10 +45,7 @@ struct DetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 8) {
-                Button("Close") { dismiss() }.buttonStyle(.borderless)
-                action
-            }
+            action
         }
         .padding(20)
     }

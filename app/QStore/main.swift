@@ -286,27 +286,44 @@ struct RootView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Text(model.catalog?.store.name ?? "QStore")
-                    .font(.system(size: 16, weight: .semibold))
-                Spacer()
-                TextField("Search", text: $model.query)
-                    .textFieldStyle(.roundedBorder).frame(width: 190)
-                Button {
-                    Task { await model.load() }
-                } label: {
-                    Image(systemName: "arrow.clockwise")
+                if let app = selected {
+                    // Back sits where a title would, so the way out is the first
+                    // thing in reading order.
+                    Button {
+                        withAnimation(.easeOut(duration: 0.16)) { selected = nil }
+                    } label: {
+                        Label("All apps", systemImage: "chevron.left")
+                            .labelStyle(.titleAndIcon)
+                    }
+                    .buttonStyle(.borderless)
+                    .keyboardShortcut(.cancelAction)
+                    Text(app.name)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                } else {
+                    Text(model.catalog?.store.name ?? "QStore")
+                        .font(.system(size: 16, weight: .semibold))
+                    Spacer()
+                    TextField("Search", text: $model.query)
+                        .textFieldStyle(.roundedBorder).frame(width: 190)
+                    Button {
+                        Task { await model.load() }
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .help("Refresh the catalog")
+                    Button {
+                        showPublish = true
+                    } label: {
+                        Label("Publish", systemImage: "plus")
+                    }
+                    .help("Publish an app to the store")
                 }
-                .help("Refresh the catalog")
-                Button {
-                    showPublish = true
-                } label: {
-                    Label("Publish", systemImage: "plus")
-                }
-                .help("Publish an app to the store")
             }
             .padding(.horizontal, 16).padding(.vertical, 11)
 
-            if model.categories.count > 2 {
+            if selected == nil, model.categories.count > 2 {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
                         ForEach(model.categories, id: \.self) { name in
@@ -327,6 +344,10 @@ struct RootView: View {
 
             Divider()
 
+            if let app = selected {
+                DetailView(app: app, model: model)
+                    .transition(.opacity)
+            } else {
             ScrollView {
                 if let error = model.loadError {
                     VStack(spacing: 8) {
@@ -345,11 +366,14 @@ struct RootView: View {
                 } else {
                     LazyVStack(spacing: 10) {
                         ForEach(model.visible) { app in
-                            AppRow(app: app, model: model) { selected = app }
+                            AppRow(app: app, model: model) {
+                                withAnimation(.easeOut(duration: 0.18)) { selected = app }
+                            }
                         }
                     }
                     .padding(16)
                 }
+            }
             }
 
             Divider()
@@ -363,9 +387,6 @@ struct RootView: View {
             // An install killed part-way through leaves a full app copy in temp.
             Installer.clearStaleStaging()
             await model.load()
-        }
-        .sheet(item: $selected) { app in
-            DetailView(app: app, model: model)
         }
         .sheet(isPresented: $showPublish) {
             PublishView(store: model)
