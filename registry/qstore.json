@@ -158,6 +158,19 @@
       "notes": "## 1.6.0\n\n### Added\n- When publishing fails, the app now offers to copy instructions for Claude instead of leaving you with a technical log. Paste them into Claude in your app's project and it will fix what the store needs \u2014 signing, version numbers, automatic updates \u2014 then come back and publish. The log is still there under Technical details if you want it.\n\n### Changed\n- Those instructions stop short of publishing. They make your app ready; you publish it here by dragging it in, as before.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.7.0",
+      "build": "2608060042",
+      "date": "2026-08-05T19:12:16+00:00",
+      "file": "qstore-1.7.0.zip",
+      "length": 728739,
+      "sha256": "9a89425cf1a6928ff4b65b4266e758a57241ab78d6d84cccce267d773d76300c",
+      "edSignature": "cvpAzduuzkh5X8ONjFGZ9LHecqMZikzJO+ORO8G4liIfU4XrWhV+AWSvnMyZdXjzjnYwaZOqdmcqzOWjao3CAQ==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Shows how many times each app has been downloaded, on the card and on the app's page. Installing counts; updating does not.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
