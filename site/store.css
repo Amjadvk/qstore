@@ -582,3 +582,9 @@ details.alt > .install { margin-top: 8px; }
 .notfound p { margin: 0 0 8px; color: var(--ink-2); font-size: 14px; line-height: 1.6; }
 .notfound-hint { color: var(--ink-3) !important; font-size: 13px !important; }
 .notfound .btn { margin-top: 14px; }
+
+/* A callout for something that will block you, rather than merely inform. */
+.callout-warn {
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel-2));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}

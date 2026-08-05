@@ -269,6 +269,9 @@
   function renderSubmit(store) {
     var repoUrl = (store.repository || "").replace(/\/$/, "");
     var releasable = store.releasable || [];
+    var repoSlug = repoUrl.replace(/^https?:\/\/github\.com\//, "");
+    var repoOwner = repoSlug.split("/")[0] || "the maintainer";
+
     var firstApp = state.apps.filter(function (a) {
       return a.id === releasable[0];
     })[0];
@@ -290,7 +293,7 @@
         '<button class="tab" role="tab" id="tab-new" aria-controls="panel-new" ' +
           'aria-selected="true">' +
           "<strong>I have never done this</strong>" +
-          "<span>3 steps, about 5 minutes</span>" +
+          "<span>4 steps, about 5 minutes</span>" +
         "</button>" +
         '<button class="tab" role="tab" id="tab-ready" aria-controls="panel-ready" ' +
           'aria-selected="false">' +
@@ -301,7 +304,20 @@
 
       // ---------------------------------------------------------- first time
       '<div class="tabpanel" id="panel-new" role="tabpanel" aria-labelledby="tab-new">' +
-        "<p>Do these three once on this Mac. You never repeat them.</p>" +
+
+        // Access is the first thing that can stop you, and the error GitHub
+        // gives for it is misleading, so it goes above the steps rather than
+        // being discovered three commands in.
+        '<div class="callout callout-warn">' +
+          "<strong>First: you need access to the store repo.</strong> It is " +
+          "private, so ask " + escapeHtml(repoOwner) + " to add you as a " +
+          "collaborator before you start." +
+          '<br><span class="muted">Without access, step 3 fails with ' +
+          "<code>Repository not found</code> &mdash; GitHub says that instead of " +
+          "&ldquo;no access&rdquo;, so it looks like a typo when it is not.</span>" +
+        "</div>" +
+
+        "<p>Then do these four once on this Mac. You never repeat them.</p>" +
 
         '<h3 class="step-head"><span class="step-num">1</span>' +
           "Install two tools</h3>" +
@@ -312,22 +328,30 @@
         "tool; <code>cryptography</code> is what signs your app.</p>" +
 
         '<h3 class="step-head"><span class="step-num">2</span>' +
-          "Download the store</h3>" +
-        '<pre class="cmd"><code>git clone ' + escapeHtml(cloneUrl) + "\n" +
-        "cd qstore</code></pre>" +
-        '<p class="muted">This folder is where you publish from. Keep it &mdash; ' +
-        "you will come back to it for every release. You need push access to " +
-        "this repo, since publishing goes live immediately.</p>" +
+          "Sign in to GitHub</h3>" +
+        '<pre class="cmd"><code>gh auth login</code></pre>' +
+        '<p class="muted">Choose <strong>GitHub.com</strong>, then ' +
+        "<strong>HTTPS</strong>, and let it authenticate in your browser. The " +
+        "store repo is private, so cloning it does not work until you have " +
+        "done this.</p>" +
 
         '<h3 class="step-head"><span class="step-num">3</span>' +
+          "Download the store</h3>" +
+        '<pre class="cmd"><code>gh repo clone ' + escapeHtml(repoSlug || "OWNER/qstore") +
+        "\ncd qstore</code></pre>" +
+        '<p class="muted">Using <code>gh</code> rather than <code>git</code> ' +
+        "here means it uses the sign-in from step 2. This folder is where you " +
+        "publish from &mdash; keep it, you will come back to it for every " +
+        "release.</p>" +
+
+        '<h3 class="step-head"><span class="step-num">4</span>' +
           "Say who you are</h3>" +
         '<pre class="cmd"><code>git config --global user.name "Your Name"\n' +
         'git config --global user.email "you@qburst.com"</code></pre>' +
         '<p class="muted">This is the name shown next to your app in the store. ' +
-        "There is <strong>no account to create and no password</strong> &mdash; " +
-        "your app is credited from this. You also do <strong>not</strong> need " +
-        "the store's signing key; that is handled for you when your app is " +
-        "approved.</p>" +
+        "There is <strong>no account to create and no password</strong> beyond " +
+        "the GitHub sign-in above. You also do <strong>not</strong> need the " +
+        "store's signing key.</p>" +
 
         '<p class="done-note">That is the setup done. Now open ' +
         '<button class="linklike" data-goto="ready">' +

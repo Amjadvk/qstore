@@ -4,15 +4,33 @@ For QBurst developers who have built a Mac app and want colleagues to install it
 
 ## First time
 
+**Before anything else: you need access to the store repo.** It is private, so
+ask the maintainer to add you as a collaborator. Without that, cloning fails
+with `Repository not found` — GitHub reports private repos you cannot see as
+missing rather than forbidden, so it reads like a typo when it is not.
+
 ```bash
-git clone <qstore-repo>
-cd QStore
+brew install gh
 python3 -m pip install --user cryptography
 ```
 
-You need the store's signing key at `keys/sparkle_ed_private_key` — ask whoever
-administers QStore. You also need push access to the repo, since publishing goes
-live immediately.
+```bash
+gh auth login
+```
+
+Pick **GitHub.com**, then **HTTPS**, and authenticate in the browser. The repo
+is private, so the clone below does not work until this is done.
+
+```bash
+gh repo clone <owner>/qstore
+cd qstore
+```
+
+Using `gh` rather than plain `git` means it reuses that sign-in.
+
+You also need the store's signing key at `keys/sparkle_ed_private_key` — ask
+whoever administers QStore. And you need push access, since publishing goes live
+immediately.
 
 Set your git identity if you have not already. This is how the store credits
 you — there is no separate signup:
