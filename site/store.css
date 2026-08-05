@@ -287,6 +287,13 @@ code { font-family: var(--mono); font-size: .92em; }
 .stamp { color: var(--ink-3); opacity: .62; }
 .stamp::before { content: " · "; opacity: .7; }
 
+/* Too narrow for both on one line, so give it its own line deliberately
+   rather than letting the sentence break in the middle of itself. */
+@media (max-width: 480px) {
+  .stamp { display: block; }
+  .stamp::before { content: none; }
+}
+
 /* --------------------------------------------------------------- dialog */
 
 .detail {
