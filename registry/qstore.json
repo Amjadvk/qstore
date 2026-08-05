@@ -131,6 +131,19 @@
       "notes": "## 1.4.0\n\n### Added\n- **Guided setup for publishing.** The Publish panel now checks what your Mac actually needs \u2014 the GitHub tool, the signing library, a GitHub sign-in, the store folder and your name \u2014 and shows which of them are missing rather than a list of instructions that may not apply.\n- One button writes a setup script covering only the missing pieces and opens it in Terminal, where the steps that need a password or a browser can work properly. Press Re-check when it finishes.\n\n### Notes\n- The store repo is private, so you also need to be added as a collaborator before the download step can succeed. The setup script says so if it fails there.\n- None of this is needed to install apps. It is only for publishing.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.5.0",
+      "build": "2608051111",
+      "date": "2026-08-05T05:41:30+00:00",
+      "file": "qstore-1.5.0.zip",
+      "length": 714157,
+      "sha256": "6632e67315ee87c3ce06ca5e6d80e27ef823c91c53bc1ca2696e3683c900e3f5",
+      "edSignature": "IWvdQEVZDvHM2QpQJxQVBnyEJMC49zNOM7I3/aLTXI9MErQrI2I/Q3Fgv747Z07MDCPkOEhHu0LQUnXVF6QLDQ==",
+      "minimumSystemVersion": "13.0",
+      "notes": "## 1.5.0\n\n### Added\n- **Uninstall.** Installed apps now offer Uninstall on their page, and right-clicking any row gives Show in Finder and Move to Trash. Apps go to the Trash rather than being deleted, so a mistake is recoverable and you can put one back.\n\n### Changed\n- Setup no longer tells you to sign in to GitHub when you do not need to. It now tests whether your Mac can actually reach the store repo \u2014 through git credentials you already have, or an SSH key \u2014 and skips the sign-in and the GitHub tool entirely if so. It also clones over whichever of those already works.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
