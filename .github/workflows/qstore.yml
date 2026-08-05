@@ -47,6 +47,10 @@ jobs:
     needs: verify
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: macos-latest
+    env:
+      # The secrets context cannot be read from a step-level `if`, so surface
+      # just the presence of the token as an ordinary variable.
+      HAS_CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -78,7 +82,7 @@ jobs:
         run: ./bin/qstore build
 
       - name: Deploy to Cloudflare Pages
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        if: env.HAS_CLOUDFLARE_TOKEN == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -86,7 +90,7 @@ jobs:
           command: pages deploy dist --project-name=qstore
 
       - name: No deploy target configured
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN == '' }}
+        if: env.HAS_CLOUDFLARE_TOKEN != 'true'
         run: |
           echo "Built dist/ but no Cloudflare credentials are set."
           echo "Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to deploy."
