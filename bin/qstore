@@ -1545,13 +1545,41 @@ def cmd_ship(args) -> None:
             ok("updated " + ", ".join(sorted(set(changed)))
                + (f" from {desc_file.name}" if desc_file and not args.description else ""))
 
-    # Release notes, in order of preference: the flag, this version's section of
-    # a CHANGELOG shipped with the app, then asking.
-    # cmd_publish resolves the version itself, so mirror that here to look the
-    # right section up in the changelog.
+    # cmd_publish resolves the version itself, so mirror that here for the
+    # changelog lookup and the already-packaged check below.
     ship_version = str(args.version
                        or info.get("CFBundleShortVersionString")
                        or info.get("CFBundleVersion") or "")
+
+    # A previous run may have packaged and committed this exact release and then
+    # failed to push. Re-running is the obvious thing to try, and refusing it
+    # with "already published" leaves the publisher stuck with work they cannot
+    # get out. If the artifact on disk still matches what was recorded, skip
+    # straight to publishing it.
+    if not first_time and not args.force:
+        recorded = read_json(reg_path)
+        info_build = str(args.build or info.get("CFBundleVersion") or "")
+        for release in recorded.get("releases", []):
+            if (release.get("version") == ship_version
+                    and str(release.get("build")) == info_build):
+                on_disk = ROOT / "artifacts" / release.get("file", "")
+                if on_disk.exists() and sha256_file(on_disk) == release.get("sha256"):
+                    ok(f"{ship_version} is already packaged from a previous run")
+                    if args.no_submit:
+                        say("Nothing more to do (--no-submit).")
+                        return
+                    if not git("remote", "get-url", "origin"):
+                        raise Fail("No git remote, so this release is local only.")
+                    print()
+                    if args.pr:
+                        cmd_submit(argparse.Namespace(app=app_id))
+                    else:
+                        go_live(cfg, app_id)
+                    return
+                break
+
+    # Release notes, in order of preference: the flag, this version's section of
+    # a CHANGELOG shipped with the app, then asking.
     notes = args.notes or ""
     if not notes:
         changelog = find_changelog_file(bundle)
@@ -1594,6 +1622,32 @@ def cmd_ship(args) -> None:
     go_live(cfg, app_id)
 
 
+
+def discard_conflicting_generated_files(branch: str) -> None:
+    """Remove untracked generated files that the incoming branch also has.
+
+    Only touches files we generate ourselves and can regenerate - app icons
+    extracted from bundles. Anything else is left alone, because silently
+    deleting a publisher's untracked work would be far worse than a failed pull.
+    """
+    subprocess.run(["/usr/bin/git", "fetch", "origin", branch],
+                   capture_output=True, text=True, cwd=str(ROOT))
+    listing = subprocess.run(
+        ["/usr/bin/git", "ls-files", "--others", "--exclude-standard",
+         "assets/icons"],
+        capture_output=True, text=True, cwd=str(ROOT))
+    for rel in listing.stdout.split("\n"):
+        rel = rel.strip()
+        if not rel:
+            continue
+        exists_remotely = subprocess.run(
+            ["/usr/bin/git", "cat-file", "-e", f"FETCH_HEAD:{rel}"],
+            capture_output=True, cwd=str(ROOT)).returncode == 0
+        if exists_remotely:
+            (ROOT / rel).unlink(missing_ok=True)
+            say(f"replaced local {rel} with the published one")
+
+
 def go_live(cfg: dict, app_id: str) -> None:
     """Commit straight to the default branch and deploy immediately.
 
@@ -1617,9 +1671,8 @@ def go_live(cfg: dict, app_id: str) -> None:
 
     step("Publishing to the store")
     to_stage = [str(registry_path(app_id)), str(artifact)]
-    icon = ROOT / "assets" / "icons" / f"{app_id}.png"
-    if icon.exists():
-        to_stage.append(str(icon))
+    if (ROOT / "assets" / "icons").exists():
+        to_stage.append(str(ROOT / "assets" / "icons"))
     run(["/usr/bin/git", "add"] + to_stage, cwd=str(ROOT))
     if git("diff", "--cached", "--name-only"):
         run(["/usr/bin/git", "commit", "-m",
@@ -1628,18 +1681,23 @@ def go_live(cfg: dict, app_id: str) -> None:
     else:
         say("nothing new to commit")
 
-    # Rebase first: someone else may have published while this build was
-    # running. --autostash because a publisher very often has unrelated edits in
-    # the working tree, and plain `pull --rebase` refuses outright on those -
-    # which silently left the release committed but unpushed.
+    # Icons are extracted locally on every publish, so two people publishing
+    # different apps each end up with an untracked copy. --autostash only covers
+    # *tracked* changes, so an untracked collision aborts the rebase outright.
+    # These files are derived from the archives, so the remote copy wins.
+    discard_conflicting_generated_files(branch)
+
+    # Rebase: someone else may have published while this build was running.
     pull = subprocess.run(
         ["/usr/bin/git", "pull", "--rebase", "--autostash", "origin", branch],
         capture_output=True, text=True, cwd=str(ROOT))
     if pull.returncode != 0:
+        detail = (pull.stderr or pull.stdout).strip()
         raise Fail(
-            "Could not rebase onto origin/" + branch + ":\n"
-            + (pull.stderr or pull.stdout).strip()
-            + "\n\nResolve that, then run:  ./bin/qstore ship <bundle>"
+            "Could not rebase onto origin/" + branch + ":\n" + detail
+            + "\n\nYour release is committed locally, so nothing is lost. Once "
+            "that is\nresolved, run the same command again - it will notice the "
+            "release is\nalready packaged and just publish it."
         )
     run(["/usr/bin/git", "push", "origin", branch], cwd=str(ROOT))
     ok(f"pushed to {branch}")
@@ -1864,10 +1922,11 @@ def cmd_submit(args) -> None:
             run(["/usr/bin/git", "checkout", "-b", branch], cwd=str(ROOT))
     ok(f"branch {branch}")
 
+    # Stage the whole icons folder: a previous publish may have left one behind
+    # that belongs in the repo, and leaving it untracked breaks the next pull.
     staged = [str(reg_path), str(artifact)]
-    icon_path = ROOT / "assets" / "icons" / f"{args.app}.png"
-    if icon_path.exists():
-        staged.append(str(icon_path))
+    if (ROOT / "assets" / "icons").exists():
+        staged.append(str(ROOT / "assets" / "icons"))
     run(["/usr/bin/git", "add"] + staged, cwd=str(ROOT))
     if not git("diff", "--cached", "--name-only"):
         raise Fail("Nothing staged - this release looks already committed.")
