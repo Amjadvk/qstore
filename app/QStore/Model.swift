@@ -30,6 +30,9 @@ struct StoreApp: Decodable, Identifiable {
     /// CLI does. Optional because older catalogs may not carry it.
     var bundleId: String?
     var icon: String?
+    /// Downloads from before there was a counter, committed in the registry.
+    /// The store shows this plus the live count.
+    var downloadSeed: Int?
     var latest: Release
     var releases: [Release]
 }

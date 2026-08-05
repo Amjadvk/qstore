@@ -13,6 +13,7 @@ final class StoreModel: ObservableObject {
     @Published var loadError: String?
     @Published var states: [String: InstallState] = [:]
     @Published var progress: [String: Double] = [:]
+    @Published var counts: [String: Int] = [:]
 
     var installRoot: String { catalog?.store.installRoot ?? "/Applications" }
 
@@ -44,6 +45,7 @@ final class StoreModel: ObservableObject {
             catalog = decoded
             loadError = nil
             refreshStates()
+            await loadCounts()
         } catch {
             loadError = error.localizedDescription
         }
@@ -74,11 +76,50 @@ final class StoreModel: ObservableObject {
     }
 
     func install(_ app: StoreApp) {
+        // Only a first install counts. An update is not a download - that is
+        // the entire distinction the counter exists to make - so this asks the
+        // disk rather than trusting the button's label.
+        if case .notInstalled = state(for: app) {
+            reportDownload(app.id)
+        }
         if isSelf(app) {
             updateSelf(app)
             return
         }
         performInstall(app)
+    }
+
+    /// Fire-and-forget. A count that fails to record must never be something
+    /// the person installing an app has to hear about.
+    private func reportDownload(_ id: String) {
+        counts[id, default: 0] += 1        // shown at once; the store's own
+                                           // listing lags a write by ~15s
+        guard let url = URL(string: "\(storeBaseURL)/count/\(id)") else { return }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        URLSession.shared.dataTask(with: request).resume()
+    }
+
+    /// Download counts, keyed by app id. Added to each app's committed seed.
+    func loadCounts() async {
+        let stamp = Int(Date().timeIntervalSince1970)
+        guard let url = URL(string: "\(storeBaseURL)/counts?t=\(stamp)") else { return }
+        do {
+            var request = URLRequest(url: url)
+            request.cachePolicy = .reloadIgnoringLocalCacheData
+            let (data, _) = try await URLSession.shared.data(for: request)
+            // Merge rather than replace, so an optimistic bump from this
+            // session is not undone by a listing that has not caught up.
+            for (id, n) in try JSONDecoder().decode([String: Int].self, from: data) {
+                counts[id] = max(counts[id] ?? 0, n)
+            }
+        } catch {
+            // No numbers is fine; a broken store is not.
+        }
+    }
+
+    func downloads(for app: StoreApp) -> Int {
+        (app.downloadSeed ?? 0) + (counts[app.id] ?? 0)
     }
 
     /// Updating the client itself quits and reopens the app, so say so first

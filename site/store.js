@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var state = { apps: [], category: "All", query: "", clientAppId: "" };
+  var state = { apps: [], category: "All", query: "", clientAppId: "", counts: {} };
 
   var els = {
     grid: document.getElementById("grid"),
@@ -93,6 +93,9 @@
               : '<span class="tag">' + escapeHtml(app.category) + "</span>") +
             "<span>v" + escapeHtml(app.latest.version) + "</span>" +
             "<span>" + escapeHtml(app.latest.sizeHuman || "") + "</span>" +
+            (downloadsFor(app)
+              ? "<span>" + downloadLabel(downloadsFor(app)) + "</span>"
+              : "") +
           "</p>" +
         "</div>" +
       "</button>";
@@ -136,6 +139,9 @@
     ];
     if (latest.minimumSystemVersion) {
       facts.push(["Requires", "macOS " + escapeHtml(latest.minimumSystemVersion) + "+"]);
+    }
+    if (downloadsFor(app)) {
+      facts.push(["Downloads", formatCount(downloadsFor(app))]);
     }
 
     var history = app.releases.map(function (r) {
@@ -209,8 +215,8 @@
 
       '<div class="detail-section">' +
         '<div class="row">' +
-          '<a class="btn btn-primary" href="' + escapeHtml(latest.url) + '" download>' +
-            "Download .zip</a>" +
+          '<a class="btn btn-primary btn-download" href="' + escapeHtml(latest.url) +
+            '" download>Download .zip</a>' +
           (app.repository ? '<a class="btn" href="' + escapeHtml(app.repository) +
             '" target="_blank" rel="noopener">Source</a>' : "") +
           (app.authorEmail ? '<a class="btn" href="mailto:' + escapeHtml(app.authorEmail) +
@@ -238,6 +244,14 @@
         }
       });
     }
+
+    // Both are a download in the sense that matters: the button says so and the
+    // person meant it. Copying the install command is not counted - a copy is
+    // not a download, and the QStore app counts the install it performs.
+    els.detailBody.querySelectorAll(".btn-install, .btn-download")
+      .forEach(function (btn) {
+        btn.addEventListener("click", function () { countClick(app.id); });
+      });
 
     var copy = document.getElementById("copy-cmd");
     copy.addEventListener("click", function () {
@@ -538,6 +552,46 @@
     }
   });
 
+  // -------------------------------------------------------------- downloads
+
+  // Two halves added together: a seed committed in the registry, covering the
+  // downloads that happened before there was a counter, plus the live count of
+  // button presses since. Either half can be missing.
+  function downloadsFor(app) {
+    return (app.downloadSeed || 0) + (state.counts[app.id] || 0);
+  }
+
+  function formatCount(n) {
+    return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, "") + "k" : String(n);
+  }
+
+  function downloadLabel(n) {
+    return n === 1 ? "1 download" : formatCount(n) + " downloads";
+  }
+
+  // Fire-and-forget. A count that fails to record is not worth telling anyone
+  // about, and must never get between someone and the app they came for - so
+  // this neither blocks the click nor reports a failure.
+  function countClick(id) {
+    state.counts[id] = (state.counts[id] || 0) + 1;   // optimistic: KV's list
+    renderGrid();                                     // lags a write by ~15s
+    try {
+      fetch("count/" + encodeURIComponent(id), {
+        method: "POST", keepalive: true
+      }).catch(function () {});
+    } catch (e) { /* ignore */ }
+  }
+
+  function loadCounts() {
+    fetch("counts?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (counts) {
+        state.counts = counts || {};
+        renderGrid();
+      })
+      .catch(function () { /* no numbers, rather than a broken store */ });
+  }
+
   // ----------------------------------------------------------- build stamp
 
   // When this copy of the store was built. Cloudflare's edge and its production
@@ -593,6 +647,7 @@
       renderGrid();
       renderSubmit(catalog.store);
       renderStamp(catalog.generated);
+      loadCounts();
 
       if (location.hash) openDetail(location.hash.slice(1));
     })

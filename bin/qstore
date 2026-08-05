@@ -2650,6 +2650,10 @@ def build_dist(cfg: dict) -> None:
             "icon": app.get("icon", ""),
             "appcast": f"{base}/apps/{app['id']}/appcast.xml",
             "installCommand": f"curl -fsSL {base}/i/{app['id']} | sh",
+            # Downloads from before there was a counter. The store shows this
+            # plus the live count, so the figure stays put if KV is ever
+            # emptied, and the starting number is editable in git.
+            "downloadSeed": int(app.get("downloadSeed", 0) or 0),
             "latest": latest,
             "releases": published,
         })

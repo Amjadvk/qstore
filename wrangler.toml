@@ -1,0 +1,16 @@
+# Cloudflare Pages config for the store.
+#
+# This exists only so the download counter's KV namespace is bound in code
+# rather than clicked into the dashboard - otherwise the binding is invisible
+# here and has to be re-created by hand if the project is ever rebuilt.
+#
+# Everything the store serves is static except functions/, which is two
+# endpoints: POST /count/<app> and GET /counts.
+
+name = "qstore"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-01-01"
+
+[[kv_namespaces]]
+binding = "COUNTS"
+id = "0108daf20cff40669dc935d88dbf308a"

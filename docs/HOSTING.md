@@ -69,6 +69,48 @@ updates, with no error anyone will notice for weeks.
 The workable split is to gate the **store UI** and leave the artifact and appcast
 URLs ungated but unguessable. Decide it deliberately.
 
+### Download counts
+
+The only part of the store that is not static. `functions/` holds two endpoints
+backed by a Workers KV namespace, bound in `wrangler.toml`:
+
+| | |
+|---|---|
+| `POST /count/<app-id>` | someone pressed a download button; returns the new total |
+| `GET /counts` | `{"<app-id>": n}` for every app, for rendering |
+
+Both the website and the QStore app call these. Free tier covers it many times
+over — a namespace needs no payment method, unlike R2.
+
+**What the number counts: button presses.** Not unique people, and not
+successful installs. There is no per-machine identity, so a retry after a failed
+download counts twice. That is a deliberate trade: the honest alternative needs a
+machine id written to every user's disk, and this figure is not worth that.
+
+Sparkle updates can never inflate it, since an update is a background download
+with no button. The QStore app additionally checks the disk before counting, so
+pressing *Update* is not recorded as a download.
+
+The displayed figure is `downloadSeed + live count`:
+
+```json
+"downloadSeed": 12
+```
+
+Set that per app in `registry/<id>.json`. It exists because counting started long
+after the store did — it is the pre-counter total, it lives in git so it is
+editable and reviewable, and it means emptying the KV namespace loses only the
+clicks since. Both halves are optional; an app with neither shows no number
+rather than a zero.
+
+Two consistency details worth knowing before you doubt the numbers:
+
+- `GET /counts` lags a write by roughly 15 seconds, because KV's `list` is
+  eventually consistent. Both clients bump their own display immediately so the
+  press feels recorded, then reconcile.
+- The increment is a read-modify-write, so two clicks in the same instant can
+  lose one. At team scale that is cheaper than being correct.
+
 ---
 
 ## Alternative: GitHub Pages + Releases

@@ -93,6 +93,10 @@ struct DetailView: View {
                                                 installRoot: model.installRoot) {
                 r.append(("Installed", installed))
             }
+            let downloads = model.downloads(for: app)
+            if downloads > 0 {
+                r.append(("Downloads", "\(downloads)"))
+            }
             return r
         }()
         return LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), alignment: .leading)],
