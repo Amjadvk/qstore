@@ -281,6 +281,12 @@ code { font-family: var(--mono); font-size: .92em; }
 }
 .site-footer p { margin: 0; letter-spacing: -.002em; }
 
+/* Same line as the footnote, deliberately: the footer is one line. This exists
+   so a stale page is recognisable as stale - "built 3 days ago" after a publish
+   means you are looking at a cached copy, not a broken store. */
+.stamp { color: var(--ink-3); opacity: .62; }
+.stamp::before { content: " · "; opacity: .7; }
+
 /* --------------------------------------------------------------- dialog */
 
 .detail {

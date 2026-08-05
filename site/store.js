@@ -538,6 +538,38 @@
     }
   });
 
+  // ----------------------------------------------------------- build stamp
+
+  // When this copy of the store was built. Cloudflare's edge and its production
+  // alias both lag a publish by a few minutes, so without this a fresh publish
+  // and a cached page are indistinguishable - you refresh, see nothing new, and
+  // cannot tell whether the store is stale or the publish failed.
+  function renderStamp(iso) {
+    var el = document.getElementById("build-stamp");
+    if (!el || !iso) return;
+    var t = new Date(iso);
+    if (isNaN(t)) return;
+    el.textContent = "built " + ago(t);
+    el.title = t.toLocaleString();   // exact time on hover
+    el.hidden = false;
+  }
+
+  function ago(then) {
+    var secs = (Date.now() - then.getTime()) / 1000;
+    if (secs < 90) return "just now";
+    var steps = [
+      [60, "minute"], [60, "hour"], [24, "day"], [7, "week"]
+    ];
+    var n = secs, unit = "second";
+    for (var i = 0; i < steps.length; i++) {
+      if (n < steps[i][0]) break;
+      n = n / steps[i][0];
+      unit = steps[i][1];
+    }
+    n = Math.round(n);
+    return n + " " + unit + (n === 1 ? "" : "s") + " ago";
+  }
+
   // ------------------------------------------------------------------ boot
 
   // Cache-busted deliberately. `cache: "no-cache"` alone is not enough in
@@ -560,6 +592,7 @@
       renderCategories();
       renderGrid();
       renderSubmit(catalog.store);
+      renderStamp(catalog.generated);
 
       if (location.hash) openDetail(location.hash.slice(1));
     })

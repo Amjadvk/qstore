@@ -9,9 +9,19 @@ name: QStore
 on:
   push:
     branches: [main]
-    paths: ['registry/**', 'artifacts/**', 'site/**', 'templates/**', 'config.json']
+    # bin/qstore generates the catalog, the appcasts and the setup prompt, so a
+    # change to it changes the published site. Leaving it out meant a fix could
+    # be committed, pushed, and never deployed.
+    paths: ['registry/**', 'artifacts/**', 'site/**', 'templates/**',
+            'assets/**', 'config.json', 'bin/qstore',
+            '.github/workflows/qstore.yml']
   pull_request:
-    paths: ['registry/**', 'artifacts/**', 'site/**', 'templates/**', 'config.json']
+    # bin/qstore generates the catalog, the appcasts and the setup prompt, so a
+    # change to it changes the published site. Leaving it out meant a fix could
+    # be committed, pushed, and never deployed.
+    paths: ['registry/**', 'artifacts/**', 'site/**', 'templates/**',
+            'assets/**', 'config.json', 'bin/qstore',
+            '.github/workflows/qstore.yml']
   workflow_dispatch:
 
 jobs:
