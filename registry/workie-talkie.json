@@ -79,6 +79,19 @@
       "notes": "Bug fixes",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "0.1.5",
+      "build": "2608052347",
+      "date": "2026-08-05T18:18:05+00:00",
+      "file": "workie-talkie-0.1.5.zip",
+      "length": 1582415,
+      "sha256": "967ef100560bd09245b9ef95f915046371937d1b599c86eee19434079012186c",
+      "edSignature": "iTR6mwql5ZGAtul0X4lpMvOuq6hDS54O2X2tFIat68DOObqIBPNzQvgoxGorv5S8f/4wJlZEF9IpQMY/Sn/MBg==",
+      "minimumSystemVersion": "13.0",
+      "notes": "-Mic icon fills with your voice level so you can see it's transmitting\n-Clear message if the microphone can't be opened\n-Other minor bug fixes",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
