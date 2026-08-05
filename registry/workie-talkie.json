@@ -53,6 +53,19 @@
       "notes": "-Added theme section.\n-Added mute option.\n-Enhanced settings UI.\n-Fixed minor bugs.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "0.1.3",
+      "build": "2608052227",
+      "date": "2026-08-05T16:58:05+00:00",
+      "file": "workie-talkie-0.1.3.zip",
+      "length": 1656279,
+      "sha256": "d7bc507af503830fe8986bb217ecd42d0149a871b332d7cce64701207f36e8f5",
+      "edSignature": "f1DGS7WwrrmcLFBbeHzad+bTnQuP2mSwDPn3LlYIyT6vJcqjIY1oaBhaUS9DndUItwyYHDXlfkTBVCSSUlDyBQ==",
+      "minimumSystemVersion": "13.0",
+      "notes": "-Bug Fixes",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
