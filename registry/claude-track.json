@@ -1,0 +1,27 @@
+{
+  "id": "claude-track",
+  "name": "Claude Track",
+  "tagline": "Tracks your Claude usage limits from the menu bar and alerts you the moment Claude needs input.",
+  "description": "Tracks your Claude usage limits from the menu bar and alerts you the moment Claude needs input. Shows your session (5-hour) and weekly usage as color-coded rings or bars \u2014 amber past 90%, red when exhausted, green for a few minutes after a reset \u2014 plus a burn-rate forecast and a local 24h/7-day trend line.\n\nWhen Claude is waiting on you, a floating card appears (even over full-screen apps) with the question, permission request, or option labels, and re-pings until you answer. Optionally, Bash permission prompts can be answered directly from the card \u2014 your Allow/Always/Deny click is the real decision Claude acts on.\n\nAlso optional: an Apple Reminders item auto-created for when a hit limit resets, a custom alert sound, quiet hours/Do Not Disturb, pin-to-desktop, and launch at login.",
+  "category": "Productivity",
+  "author": "Akhil Chandran",
+  "authorEmail": "akhil.chandran.thottathil@gmail.com",
+  "repository": "",
+  "bundleId": "com.local.claudemeter.panel",
+  "releases": [
+    {
+      "version": "1.0",
+      "build": "1",
+      "date": "2026-08-05T11:23:33+00:00",
+      "file": "claude-track-1.0.zip",
+      "length": 2329534,
+      "sha256": "32d521b9b90db5914a8a39bdadc4e210718707194e4d475215a158d1af904513",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "First release.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    }
+  ],
+  "icon": "icons/claude-track.png"
+}
