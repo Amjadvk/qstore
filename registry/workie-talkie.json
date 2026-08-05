@@ -66,6 +66,19 @@
       "notes": "-Bug Fixes",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "0.1.4",
+      "build": "2608052249",
+      "date": "2026-08-05T17:19:18+00:00",
+      "file": "workie-talkie-0.1.4.zip",
+      "length": 1569001,
+      "sha256": "e852ef5e96125d46908591a51acd2711f41884ce56336fd5237b155194db565c",
+      "edSignature": "0ravBGZGdRD9Buxq91tGia5OY5mZeJjpGE7x4NxoKBy84Un5juzyHTI1RVmbtL2gE/HipCfUfIB4kXPs7e/GDA==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Bug fixes",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
