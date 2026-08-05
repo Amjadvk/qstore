@@ -60,11 +60,41 @@ enum InstallState: Equatable {
     case failed(String)
 }
 
+/// Where an app is installed, if it is. Matches on bundle identifier and only
+/// falls back to the display name.
+///
+/// Guessing the filename from the display name was wrong: "Claude Track" ships
+/// as ClaudeTrack.app, so the store never saw it, offered Install forever and
+/// showed no way to remove it. Nothing obliges a bundle's filename to match the
+/// name shown in the store, so the identifier is the only reliable key.
+func installedBundle(named bundleName: String, bundleId: String?,
+                     installRoot: String) -> String? {
+    let fm = FileManager.default
+
+    if let wanted = bundleId, !wanted.isEmpty,
+       let entries = try? fm.contentsOfDirectory(atPath: installRoot) {
+        for entry in entries where entry.hasSuffix(".app") {
+            let path = (installRoot as NSString).appendingPathComponent(entry)
+            let plist = (path as NSString).appendingPathComponent("Contents/Info.plist")
+            guard let dict = NSDictionary(contentsOfFile: plist),
+                  let found = dict["CFBundleIdentifier"] as? String,
+                  found == wanted else { continue }
+            return path
+        }
+    }
+
+    // Older catalogs carry no bundleId, and an app can be installed under its
+    // display name, so keep the original lookup as a fallback.
+    let path = (installRoot as NSString).appendingPathComponent("\(bundleName).app")
+    return fm.fileExists(atPath: path) ? path : nil
+}
+
 /// Reads the version of an already-installed copy, so the button can say
 /// Install / Update / Open rather than always saying Install.
-func installedVersion(bundleName: String, installRoot: String) -> String? {
-    let path = (installRoot as NSString)
-        .appendingPathComponent("\(bundleName).app")
+func installedVersion(bundleName: String, bundleId: String? = nil,
+                      installRoot: String) -> String? {
+    guard let path = installedBundle(named: bundleName, bundleId: bundleId,
+                                     installRoot: installRoot) else { return nil }
     let plist = (path as NSString).appendingPathComponent("Contents/Info.plist")
     guard let dict = NSDictionary(contentsOfFile: plist) else { return nil }
     return dict["CFBundleShortVersionString"] as? String

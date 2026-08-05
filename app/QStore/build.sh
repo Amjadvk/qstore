@@ -70,4 +70,18 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
+# Sign the bundle, last, once everything is in place - a signature seals the
+# contents, so anything added afterwards invalidates it.
+#
+# swiftc leaves the executable linker-signed, which is not the same as a signed
+# bundle: there is no _CodeSignature/CodeResources, so `codesign -v` reports
+# "code has no resources but signature indicates they must be present" and the
+# preflight rejects it. Publishing happened to sign it on the way past, which
+# hid this for eleven releases.
+#
+# No --options runtime, ever. Hardened runtime turns on library validation,
+# which an ad-hoc signature cannot satisfy for embedded frameworks. That is what
+# shipped Clonix 1.1 broken to everyone.
+codesign --force --sign - "$APP"
+
 echo "built $APP  ($VERSION build $BUILD, store: $STORE_URL)"

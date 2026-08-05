@@ -61,6 +61,7 @@ final class StoreModel: ObservableObject {
 
     private func state(for app: StoreApp) -> InstallState {
         guard let current = installedVersion(bundleName: app.name,
+                                            bundleId: app.bundleId,
                                             installRoot: installRoot) else {
             return .notInstalled
         }
@@ -196,12 +197,14 @@ final class StoreModel: ObservableObject {
     /// Trash rather than delete: an app can hold documents or licence state, and
     /// there is no undo for rm. This way a mistake is recoverable.
     func uninstall(_ app: StoreApp) {
-        let path = (installRoot as NSString).appendingPathComponent("\(app.name).app")
-        let url = URL(fileURLWithPath: path)
-        guard FileManager.default.fileExists(atPath: path) else {
+        // By identifier, not by display name: the bundle on disk is free to be
+        // called something else, and removing the wrong path is unforgiving.
+        guard let path = installedBundle(named: app.name, bundleId: app.bundleId,
+                                         installRoot: installRoot) else {
             states[app.id] = .notInstalled
             return
         }
+        let url = URL(fileURLWithPath: path)
 
         let alert = NSAlert()
         alert.messageText = "Move \(app.name) to the Trash?"
@@ -240,7 +243,8 @@ final class StoreModel: ObservableObject {
     }
 
     func reveal(_ app: StoreApp) {
-        let path = (installRoot as NSString).appendingPathComponent("\(app.name).app")
+        guard let path = installedBundle(named: app.name, bundleId: app.bundleId,
+                                         installRoot: installRoot) else { return }
         NSWorkspace.shared.open(URL(fileURLWithPath: path))
     }
 
@@ -323,7 +327,15 @@ struct AppRow: View {
                         .background(Color.primary.opacity(0.08),
                                     in: RoundedRectangle(cornerRadius: 4))
                     Text("v\(app.latest.version)").font(.system(size: 11))
-                    Text(app.latest.sizeHuman).font(.system(size: 11))
+                    // Downloads instead of size, matching the website's cards.
+                    // Size is in the app's own page, where it is useful.
+                    let downloads = model.downloads(for: app)
+                    if downloads > 0 {
+                        Text(downloads == 1 ? "1 download" : "\(downloads) downloads")
+                            .font(.system(size: 11))
+                    } else {
+                        Text(app.latest.sizeHuman).font(.system(size: 11))
+                    }
                 }
                 .foregroundStyle(.tertiary)
                 .padding(.top, 2)

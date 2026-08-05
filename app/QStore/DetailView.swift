@@ -90,6 +90,7 @@ struct DetailView: View {
                 r.append(("Requires", "macOS \(min)+"))
             }
             if let installed = installedVersion(bundleName: app.name,
+                                                bundleId: app.bundleId,
                                                 installRoot: model.installRoot) {
                 r.append(("Installed", installed))
             }
