@@ -28,9 +28,10 @@ cd qstore
 
 Using `gh` rather than plain `git` means it reuses that sign-in.
 
-You also need the store's signing key at `keys/sparkle_ed_private_key` — ask
-whoever administers QStore. And you need push access, since publishing goes live
-immediately.
+You need push access to the repo, since publishing goes live immediately.
+
+You do **not** need the store's signing key. Releases are signed automatically
+once you push — CI holds the key, so there is only ever one copy of it.
 
 Set your git identity if you have not already. This is how the store credits
 you — there is no separate signup:

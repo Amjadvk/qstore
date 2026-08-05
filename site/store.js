@@ -350,8 +350,9 @@
         'git config --global user.email "you@qburst.com"</code></pre>' +
         '<p class="muted">This is the name shown next to your app in the store. ' +
         "There is <strong>no account to create and no password</strong> beyond " +
-        "the GitHub sign-in above. You also do <strong>not</strong> need the " +
-        "store's signing key.</p>" +
+        "the GitHub sign-in above, and you do <strong>not</strong> need the " +
+        "store's signing key &mdash; releases are signed automatically after you " +
+        "push.</p>" +
 
         '<p class="done-note">That is the setup done. Now open ' +
         '<button class="linklike" data-goto="ready">' +
@@ -382,6 +383,16 @@
         "<p>It asks two things &mdash; what the app does, and a category &mdash; " +
         "then packages, signs, credits you and publishes it. Your app is live " +
         "straight away, usually within a minute.</p>" +
+
+        '<div class="callout">' +
+          "<strong>It checks your app first.</strong> Before anything is " +
+          "published it verifies the things that quietly break a release &mdash; " +
+          "signing, the update counter, embedded frameworks, and whether the app " +
+          "actually opens from a fresh copy. If something is wrong it refuses to " +
+          "publish and tells you what to fix." +
+          '<br><span class="muted">You can run it on its own any time: ' +
+          "<code>./bin/qstore check ~/path/to/My App.app</code></span>" +
+        "</div>" +
 
         "<h3>Releasing a new version later</h3>" +
         "<p>Once an app is in the store, updating it is one command &mdash; and " +
