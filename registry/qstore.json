@@ -118,6 +118,19 @@
       "notes": "## 1.3.0\n\n### Changed\n- App details now open in the same window, with a back button, instead of a separate panel. The awkward stacked Close and Open buttons are gone; Escape or the back control returns you to the list.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.4.0",
+      "build": "2608051102",
+      "date": "2026-08-05T05:32:53+00:00",
+      "file": "qstore-1.4.0.zip",
+      "length": 705727,
+      "sha256": "ef35951ef61157fa414542967052926a280ed5641b60aff8add3ff82924b942e",
+      "edSignature": "MlC1WFZn1i3LXn55oPRVdONRHPlkl/2gnKxj+JeLBsH97675K2n0nELYCeSd+qYfHtnnyRNQ+hg92P1bumeuCg==",
+      "minimumSystemVersion": "13.0",
+      "notes": "## 1.4.0\n\n### Added\n- **Guided setup for publishing.** The Publish panel now checks what your Mac actually needs \u2014 the GitHub tool, the signing library, a GitHub sign-in, the store folder and your name \u2014 and shows which of them are missing rather than a list of instructions that may not apply.\n- One button writes a setup script covering only the missing pieces and opens it in Terminal, where the steps that need a password or a browser can work properly. Press Re-check when it finishes.\n\n### Notes\n- The store repo is private, so you also need to be added as a collaborator before the download step can succeed. The setup script says so if it fails there.\n- None of this is needed to install apps. It is only for publishing.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
