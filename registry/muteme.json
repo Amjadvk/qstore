@@ -1,0 +1,27 @@
+{
+  "id": "muteme",
+  "name": "MuteMe",
+  "tagline": "MuteMe mutes your microphone from anywhere with one keystroke, across every input device.",
+  "description": "MuteMe mutes your microphone from anywhere with one keystroke, across every input device.\n\nIt mutes at the device level rather than inside one app, so Teams, Zoom, Meet and everything else go quiet together \u2014 and it covers all your inputs, not just the current default, because apps can be pinned to a specific microphone and a mute that misses one is worse than no mute at all.\n\nTap \u2325\u2318M to toggle, or hold it to talk: the state snaps back when you let go, in both directions, so you can say one thing while muted or cover a cough while live. A brief on-screen HUD confirms every change, which matters when the menu bar icon is hidden behind the notch or a menu bar manager.\n\nThe icon tells you what is actually happening: red when muted, green when an app is genuinely listening, plain when idle. MuteMe can also mute you automatically when a call starts \u2014 restricted to real meeting apps, so dictation and voice notes don't silence you \u2014 and unmute again when it ends.\n\nNo microphone permission is ever requested: it changes the device's mute state and never opens an audio stream.",
+  "category": "Utilities",
+  "author": "Akhil Chandran",
+  "authorEmail": "akhil.chandran.thottathil@gmail.com",
+  "repository": "",
+  "bundleId": "com.akhilchandran.mute",
+  "releases": [
+    {
+      "version": "1.0.0",
+      "build": "2608052305",
+      "date": "2026-08-05T17:42:44+00:00",
+      "file": "muteme-1.0.0.zip",
+      "length": 3287036,
+      "sha256": "d813bef61f69746b68e634b7c6721dd3599adc140cf174e787486f6153e3be86",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- One-keystroke microphone mute from anywhere, via \u2325\u2318M\n- Hold the shortcut for push-to-talk; a tap latches, a hold snaps back\n- Mutes every input device at once, not just the current default\n- Menu bar icon shows red when muted and green when an app is really listening\n- On-screen HUD confirms each change, even when the icon is hidden\n- Optional auto-mute when a call starts, limited to real meeting apps, with auto-unmute when it ends\n- Names any device that refuses to be muted rather than implying it is covered\n- In-app updates through QStore",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    }
+  ],
+  "icon": "icons/muteme.png"
+}
