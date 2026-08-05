@@ -71,7 +71,7 @@ command rather than a file picker — the walkthrough, not the upload.
 `qstore ship` reads the publisher's git identity:
 
 ```bash
-git config user.name    #  ->  "Amjad K"
+git config user.name    #  ->  "Amjad VK"
 git config user.email   #  ->  "amjadk@qburst.com"
 ```
 
@@ -80,7 +80,7 @@ and records it on the release:
 ```json
 {
   "version": "1.1.0",
-  "publishedBy": "Amjad K",
+  "publishedBy": "Amjad VK",
   "publishedByEmail": "amjadk@qburst.com"
 }
 ```

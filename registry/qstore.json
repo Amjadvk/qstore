@@ -4,7 +4,7 @@
   "tagline": "The QStore client. Browse and install internal apps in one click.",
   "description": "The native QStore client for macOS.\n\nBrowse every internal app, install with one click, and see at a glance which of your apps have updates waiting.\n\nInstalling through this app avoids the Gatekeeper prompt entirely: downloads made here never carry the quarantine flag that makes macOS refuse un-notarized apps. Every download is checked against its SHA-256 before anything is written to Applications.\n\nInstall this once and every other app in the store becomes a single click from the website.",
   "category": "Internal Tools",
-  "author": "Amjad K",
+  "author": "Amjad VK",
   "authorEmail": "amjadk@qburst.com",
   "repository": "",
   "bundleId": "com.qburst.qstore",
@@ -25,7 +25,7 @@
       "edSignature": "GSPWclw6hmOaVWC6hUosaKz5ERyFW1EvODVU7b+uUsrSeBGv8ISW83StRhHkpyz4/ZSF9N6hO82hAhsGhMSiDA==",
       "minimumSystemVersion": "13.0",
       "notes": "First release. Browse, search, install and update; handles qstore:// links from the website.",
-      "publishedBy": "Amjad K",
+      "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
     },
     {
@@ -38,7 +38,7 @@
       "edSignature": "V5udXCiKoc6gSBEtWlLX/DtzOf5zY9j+NY6zo2BzXE45VENBBoTyX2Y7vbyZub2IdfLnPiZNi82LquMUit+BDQ==",
       "minimumSystemVersion": "13.0",
       "notes": "## 1.1.0\n\n### Added\n- **App details.** Click any app to see its full description, version history with release notes, and facts like size, publisher and which version you have installed. Previously the app was a list of Install buttons with no way to find out what anything did.\n- **Publishing from the app.** A Publish button opens a panel where you drag in your built `.app`, fill in what the command line would have asked, and it publishes for you. It detects whether the app is new or an update by its bundle id.\n\n### Notes\n- Publishing needs a QStore checkout on your Mac, since it builds, signs and pushes. You are asked for that folder once. Installing apps needs nothing.",
-      "publishedBy": "Amjad K",
+      "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
     },
     {
@@ -51,7 +51,7 @@
       "edSignature": "JqbfJdxrHL0H2TjE2yPRgRDvE943FElnE0M21w3uUXrXIR6P2p/6UvGQvOSWR05LgFrAhQ/cyAX0lxMpyqUHCQ==",
       "minimumSystemVersion": "13.0",
       "notes": "## 1.1.1\n\n### Fixed\n- Updating QStore from inside QStore closed the app instead of updating it. The app was quitting itself before it could finish replacing its own bundle; the swap is now handed to a helper that waits for the app to exit and then reopens it.",
-      "publishedBy": "Amjad K",
+      "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
     },
     {
@@ -64,7 +64,7 @@
       "edSignature": "x/+pCfscsWxsPofSpe/pqYWUb7AoXYCf8ArEqCEu0UkGehvLZxKuyMyLkXH1pALwp+86IYrfGEoyJ0PkB/QfCw==",
       "minimumSystemVersion": "13.0",
       "notes": "## 1.1.2\n\n### Added\n- Updating QStore now asks first, and says that the app will close and reopen, instead of the window disappearing without explanation.",
-      "publishedBy": "Amjad K",
+      "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
     },
     {
@@ -77,7 +77,7 @@
       "edSignature": "uGhoiEUnkPMcj27OxchYI0AWrat2EwN7g6GFPEf0VITIFy6TeKJbjIuUy5raZRF2pajkfHOyrT9LapB2GPLTBA==",
       "minimumSystemVersion": "13.0",
       "notes": "## 1.2.0\n\n### Added\n- **Update an app from inside QStore.** The publish panel now opens on \"Update an app\": pick one from the list, see the version it will go to, and it builds the app from source and publishes it. No building it yourself and no dragging a file in.\n- Adding a brand-new app is still there, on the second tab.\n\n### Changed\n- Stale staging folders left by an interrupted install are cleared when the app opens.",
-      "publishedBy": "Amjad K",
+      "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
     },
     {
@@ -90,7 +90,7 @@
       "edSignature": "/3AzrE8PAeaQUxrG6DWillwJKJrC/B19oEsB0jE3i6ya9cYrNrXcq1fVLWrYP12Xih0nAXSs/+XBmaaLe58/CA==",
       "minimumSystemVersion": "13.0",
       "notes": "## 1.2.1\n\n### Fixed\n- Releasing QStore from the store's own tooling built the wrong version. Its build script was reading the version from a positional argument while everything else uses the environment, so it quietly produced 1.0.0 no matter what was asked for.\n\n### Added\n- Stale staging folders are now cleared on launch. An install interrupted part-way used to leave a full copy of an app behind in temporary storage.",
-      "publishedBy": "Amjad K",
+      "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
     },
     {
@@ -103,7 +103,7 @@
       "edSignature": "mUU4k5Mht1ionFTFS9QVE6HC+zgq4wt1BZu8DoG2KiM7GzobvB4VFqStdeJKlhYXzDdNT1BPCM6bwO3HCXlAAA==",
       "minimumSystemVersion": "13.0",
       "notes": "## 1.2.2\n\n### Fixed\n- A failed release showed a log that stopped mid-build, hiding the actual error. The panel now captures the end of the output and reports the exit status.\n- Builds launched from this app are given a UTF-8 locale. Without one, a build script containing accented characters or symbols in its messages could fail with a confusing \"unbound variable\" error that never happened in Terminal.",
-      "publishedBy": "Amjad K",
+      "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
     },
     {
@@ -116,7 +116,7 @@
       "edSignature": "7agQ+gm6kIx4zN1EnExLGLVym6d9SB2J6559dhchpcljsX8aAS8eYW3W/zoNA0rSQgGoBJuYMWtizZy6kYktDQ==",
       "minimumSystemVersion": "13.0",
       "notes": "## 1.3.0\n\n### Changed\n- App details now open in the same window, with a back button, instead of a separate panel. The awkward stacked Close and Open buttons are gone; Escape or the back control returns you to the list.",
-      "publishedBy": "Amjad K",
+      "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
     }
   ]
