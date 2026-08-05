@@ -144,6 +144,19 @@
       "notes": "## 1.5.0\n\n### Added\n- **Uninstall.** Installed apps now offer Uninstall on their page, and right-clicking any row gives Show in Finder and Move to Trash. Apps go to the Trash rather than being deleted, so a mistake is recoverable and you can put one back.\n\n### Changed\n- Setup no longer tells you to sign in to GitHub when you do not need to. It now tests whether your Mac can actually reach the store repo \u2014 through git credentials you already have, or an SSH key \u2014 and skips the sign-in and the GitHub tool entirely if so. It also clones over whichever of those already works.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.6.0",
+      "build": "2608051844",
+      "date": "2026-08-05T13:15:05+00:00",
+      "file": "qstore-1.6.0.zip",
+      "length": 724943,
+      "sha256": "b6f19c6663db82eca72d48743461f92e81eca0479b7165c18b6b98a13a44dfb1",
+      "edSignature": "rfhfywgXfo9ynaufGccBEtvXXrq00+Gkljnlz4ynTr2lKT+kPMM80stNWXC/lEozQRxARiMgzN9rnL0h2guMAw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "## 1.6.0\n\n### Added\n- When publishing fails, the app now offers to copy instructions for Claude instead of leaving you with a technical log. Paste them into Claude in your app's project and it will fix what the store needs \u2014 signing, version numbers, automatic updates \u2014 then come back and publish. The log is still there under Technical details if you want it.\n\n### Changed\n- Those instructions stop short of publishing. They make your app ready; you publish it here by dragging it in, as before.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
