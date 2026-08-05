@@ -1345,8 +1345,14 @@ there is no Apple developer account involved.
 
 ## What my app needs
 
-1. **A real bundle identifier** in Info.plist, e.g. com.qburst.myapp. The store
-   uses it to tell an update from a new app.
+1. **A real bundle identifier** in Info.plist, e.g. com.qburst.myapp. It does two
+   jobs: it tells an update from a new app, and it is how the store recognises
+   an already-installed copy, which is what makes Open, Update and Uninstall
+   appear instead of Install forever. The store searches by identifier, not by
+   filename, so the built .app can be called anything.
+
+   Keep it identical in every future release. Changing it makes every installed
+   copy look like a different app that nobody has.
 
 2. **Two version numbers.** CFBundleShortVersionString is what people see, e.g.
    1.2. CFBundleVersion is a counter that MUST increase on every release — it is
