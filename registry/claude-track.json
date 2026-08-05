@@ -8,6 +8,7 @@
   "authorEmail": "akhil.chandran.thottathil@gmail.com",
   "repository": "",
   "bundleId": "com.local.claudemeter.panel",
+  "downloadSeed": 2,
   "releases": [
     {
       "version": "1.0",
@@ -16,7 +17,7 @@
       "file": "claude-track-1.0.zip",
       "length": 2329534,
       "sha256": "32d521b9b90db5914a8a39bdadc4e210718707194e4d475215a158d1af904513",
-      "edSignature": "",
+      "edSignature": "VwgJgIDQMNVngyQjC8eZbJlHSb5m3pNQ92RTNmUKM13bUMtgdBOpww2V3nAv574kZq7P+UI8QFnxFokXv01SCQ==",
       "minimumSystemVersion": "14.0",
       "notes": "First release.",
       "publishedBy": "Akhil Chandran",

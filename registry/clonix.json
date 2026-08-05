@@ -14,6 +14,7 @@
     "build": "./build.sh",
     "bundle": "Clonix.app"
   },
+  "downloadSeed": 2,
   "releases": [
     {
       "version": "1.0",

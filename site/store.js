@@ -92,10 +92,13 @@
               ? '<span class="tag tag-start">Start here</span>'
               : '<span class="tag">' + escapeHtml(app.category) + "</span>") +
             "<span>v" + escapeHtml(app.latest.version) + "</span>" +
-            "<span>" + escapeHtml(app.latest.sizeHuman || "") + "</span>" +
+            // Downloads rather than size. The row wraps at four items and looked
+            // broken, and on an internal store where everything is a few MB the
+            // byte count is the least interesting thing here - it stays in
+            // Details. No icon: a download glyph on a card reads as a button.
             (downloadsFor(app)
               ? "<span>" + downloadLabel(downloadsFor(app)) + "</span>"
-              : "") +
+              : "<span>" + escapeHtml(app.latest.sizeHuman || "") + "</span>") +
           "</p>" +
         "</div>" +
       "</button>";
@@ -213,19 +216,18 @@
         }).join("") + "</dl>" +
       "</div>" +
 
-      '<div class="detail-section">' +
-        '<div class="row">' +
-          '<a class="btn btn-primary btn-download" href="' + escapeHtml(latest.url) +
-            '" download>Download .zip</a>' +
-          (app.repository ? '<a class="btn" href="' + escapeHtml(app.repository) +
-            '" target="_blank" rel="noopener">Source</a>' : "") +
-          (app.authorEmail ? '<a class="btn" href="mailto:' + escapeHtml(app.authorEmail) +
-            "?subject=" + encodeURIComponent(app.name) + '">Contact author</a>' : "") +
-        "</div>" +
-        '<p class="hint">The direct download is quarantined by your browser and will ' +
-          "need one trip through System Settings. The install command above avoids " +
-          "that.</p>" +
-      "</div>" +
+      // No raw .zip and no mailto. The zip was the one route that landed people
+      // in Privacy & Security, and offering it undercut the QStore app that
+      // exists to avoid exactly that; the author's name is already on this page
+      // and colleagues reach each other on chat, not through a store button.
+      (app.repository
+        ? '<div class="detail-section">' +
+            '<div class="row">' +
+              '<a class="btn" href="' + escapeHtml(app.repository) +
+                '" target="_blank" rel="noopener">Source</a>' +
+            "</div>" +
+          "</div>"
+        : "") +
 
       '<div class="detail-section">' +
         "<h3>Version history</h3>" +
@@ -245,13 +247,11 @@
       });
     }
 
-    // Both are a download in the sense that matters: the button says so and the
-    // person meant it. Copying the install command is not counted - a copy is
-    // not a download, and the QStore app counts the install it performs.
-    els.detailBody.querySelectorAll(".btn-install, .btn-download")
-      .forEach(function (btn) {
-        btn.addEventListener("click", function () { countClick(app.id); });
-      });
+    // Copying the install command is not counted - a copy is not a download,
+    // and the QStore app counts the install it actually performs.
+    els.detailBody.querySelectorAll(".btn-install").forEach(function (btn) {
+      btn.addEventListener("click", function () { countClick(app.id); });
+    });
 
     var copy = document.getElementById("copy-cmd");
     copy.addEventListener("click", function () {
@@ -603,7 +603,7 @@
     if (!el || !iso) return;
     var t = new Date(iso);
     if (isNaN(t)) return;
-    el.textContent = "built " + ago(t);
+    el.textContent = "Updated " + ago(t);
     el.title = t.toLocaleString();   // exact time on hover
     el.hidden = false;
   }

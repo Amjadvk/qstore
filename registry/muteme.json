@@ -8,6 +8,7 @@
   "authorEmail": "akhil.chandran.thottathil@gmail.com",
   "repository": "",
   "bundleId": "com.akhilchandran.mute",
+  "downloadSeed": 1,
   "releases": [
     {
       "version": "1.0.0",
@@ -16,7 +17,7 @@
       "file": "muteme-1.0.0.zip",
       "length": 3287036,
       "sha256": "d813bef61f69746b68e634b7c6721dd3599adc140cf174e787486f6153e3be86",
-      "edSignature": "",
+      "edSignature": "3BfrLUMQTrUB+2tD9XkClPF3QTZzTXxgtfTJ9OMqKtA51zzuykecgU+2Yjl0Z64/MgvD2HYbhkr3RCV+IqaxAw==",
       "minimumSystemVersion": "13.0",
       "notes": "- One-keystroke microphone mute from anywhere, via \u2325\u2318M\n- Hold the shortcut for push-to-talk; a tap latches, a hold snaps back\n- Mutes every input device at once, not just the current default\n- Menu bar icon shows red when muted and green when an app is really listening\n- On-screen HUD confirms each change, even when the icon is hidden\n- Optional auto-mute when a call starts, limited to real meeting apps, with auto-unmute when it ends\n- Names any device that refuses to be muted rather than implying it is covered\n- In-app updates through QStore",
       "publishedBy": "Akhil Chandran",

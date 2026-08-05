@@ -281,17 +281,13 @@ code { font-family: var(--mono); font-size: .92em; }
 }
 .site-footer p { margin: 0; letter-spacing: -.002em; }
 
-/* Same line as the footnote, deliberately: the footer is one line. This exists
-   so a stale page is recognisable as stale - "built 3 days ago" after a publish
-   means you are looking at a cached copy, not a broken store. */
-.stamp { color: var(--ink-3); opacity: .62; }
-.stamp::before { content: " · "; opacity: .7; }
-
-/* Too narrow for both on one line, so give it its own line deliberately
-   rather than letting the sentence break in the middle of itself. */
-@media (max-width: 480px) {
-  .stamp { display: block; }
-  .stamp::before { content: none; }
+/* Its own line under the footnote, centred with it, and quiet enough to read as
+   machinery rather than as part of the sentence. It exists so a stale page is
+   recognisable as stale - "Updated 3 days ago" right after a publish means you
+   are looking at a cached copy, not a broken store. */
+.stamp {
+  display: block; margin-top: 7px;
+  font-size: 12px; color: var(--ink-3); opacity: .38;
 }
 
 /* --------------------------------------------------------------- dialog */

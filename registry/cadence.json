@@ -8,6 +8,7 @@
   "authorEmail": "akhil.chandran.thottathil@gmail.com",
   "repository": "",
   "bundleId": "com.local.cadence",
+  "downloadSeed": 2,
   "releases": [
     {
       "version": "1.0",
