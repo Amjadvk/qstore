@@ -203,7 +203,9 @@ struct PublishView: View {
             Divider()
 
             if !PublishModel.looksLikeRepo(repoPath) {
-                repoSetup
+                SetupView(store: store) {
+                    repoPath = PublishModel.repoPath ?? ""
+                }
             } else if model.finished {
                 result
             } else {
@@ -221,46 +223,8 @@ struct PublishView: View {
         .frame(width: 540, height: 560)
     }
 
-    // MARK: - one-time repo setup
-
-    private var repoSetup: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Where is the QStore folder?")
-                .font(.system(size: 14, weight: .semibold))
-            Text("Publishing builds, signs and pushes, so it runs the qstore "
-                 + "command from your checkout. Pick that folder once and this "
-                 + "app will remember it.")
-                .font(.system(size: 12.5)).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack {
-                TextField("/path/to/QStore", text: $repoPath)
-                    .textFieldStyle(.roundedBorder)
-                Button("Choose…") { chooseRepo() }
-            }
-            if !repoPath.isEmpty && !PublishModel.looksLikeRepo(repoPath) {
-                Text("That folder has no bin/qstore in it.")
-                    .font(.system(size: 12)).foregroundStyle(.red)
-            }
-            Spacer()
-            Text("Do not have a checkout? You only need one to publish. "
-                 + "Installing apps works without it.")
-                .font(.system(size: 11.5)).foregroundStyle(.tertiary)
-        }
-        .padding(20)
-    }
-
-    private func chooseRepo() {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.prompt = "Use This Folder"
-        if panel.runModal() == .OK, let url = panel.url {
-            repoPath = url.path
-            if PublishModel.looksLikeRepo(url.path) {
-                PublishModel.repoPath = url.path
-            }
-        }
-    }
+    // Setup lives in SetupView, which verifies each prerequisite instead of
+    // asking for a path someone may not have yet.
 
     // MARK: - releasing an existing app
 

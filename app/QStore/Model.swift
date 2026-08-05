@@ -10,6 +10,8 @@ struct Catalog: Decodable {
         var tagline: String?
         var baseUrl: String
         var installRoot: String
+        /// Where publishers clone from. Used by the setup flow.
+        var repository: String?
         /// Apps with a recorded source, so the client can build and release them.
         var releasable: [String]?
     }
