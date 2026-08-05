@@ -1279,6 +1279,166 @@ def report_preflight(checks: list) -> int:
     return len(problems)
 
 
+# --------------------------------------------------------------- fix prompts
+#
+# The people publishing here built their apps with Claude. Telling them
+# "SUFeedURL is missing" is a diagnosis in a language they do not speak. What
+# actually helps is a prompt they can paste back into Claude in their own
+# project, carrying this store's real values so nothing has to be guessed.
+
+
+def build_prompt(cfg: dict, app_id: str = "", bundle: Path = None,
+                 checks: list = None) -> str:
+    repo = cfg.get("submission", {}).get("repository", "")
+    slug = repo.replace("https://github.com/", "").strip("/")
+    base = cfg["baseUrl"]
+    key = public_key_b64() if PRIVATE_KEY.exists() else \
+        os.environ.get("QSTORE_PUBLIC_KEY", "")
+    categories = ", ".join(cfg.get("categories", [])) or "Utilities"
+    ident = app_id or "<app-id>"
+    feed = f"{base}/apps/{ident}/appcast.xml"
+
+    problems = ""
+    if checks:
+        failing = [c for c in checks if c.level in ("fail", "warn")]
+        if failing:
+            lines = []
+            for c in failing:
+                mark = "MUST FIX" if c.level == "fail" else "should fix"
+                lines.append(f"- [{mark}] {c.label}: {c.detail}"
+                             + (f" — {c.fix}" if c.fix else ""))
+            problems = ("\n## What is currently wrong with my app\n\n"
+                        + "\n".join(lines) + "\n")
+
+    where = f"\nMy app is at: {bundle}\n" if bundle else ""
+
+    return f"""I need you to get my Mac app ready to publish on our internal app store,
+QStore, and then publish it. Please do the work — do not just explain it.
+{where}{problems}
+## What QStore is
+
+An internal Mac app store for my team. It hosts our own apps, signs them with
+its own key, and delivers automatic updates. It is not Apple's App Store and
+there is no Apple developer account involved.
+
+## Facts you need (do not guess these)
+
+- Store URL: {base}
+- Store repo: {repo}
+- My app's update feed: {feed}
+- The store's update signing key: {key}
+- Valid categories: {categories}
+
+## What my app needs
+
+1. **A real bundle identifier** in Info.plist, e.g. com.qburst.myapp. The store
+   uses it to tell an update from a new app.
+
+2. **Two version numbers.** CFBundleShortVersionString is what people see, e.g.
+   1.2. CFBundleVersion is a counter that MUST increase on every release — it is
+   what the updater compares, and if it does not change nobody is offered the
+   update and there is no error. Make my build read both from the environment,
+   with the counter defaulting to a timestamp so it always increases:
+
+       VERSION="${{APP_VERSION:-1.0.0}}"
+       BUILD="${{APP_BUILD:-$(date +%y%m%d%H%M)}}"
+
+3. **Sparkle, for automatic updates.** Without it every future version means
+   everyone reinstalling by hand. Add the Sparkle package (2.6.0 or newer), hold
+   an SPUStandardUpdaterController for the app's lifetime, add a "Check for
+   Updates…" menu item, and put these in Info.plist:
+
+       SUFeedURL        {feed}
+       SUPublicEDKey    {key}
+
+   Then in the build: copy Sparkle.framework into Contents/Frameworks **with
+   ditto** (cp -R breaks the symlinks inside a versioned framework), and link
+   with an rpath so it is found at run time:
+
+       -Xlinker -rpath -Xlinker @executable_path/../Frameworks
+
+4. **Signing, and one trap.** Ad-hoc sign the bundle (codesign --sign -), and
+   sign nested code inside Sparkle.framework first — its helper app and XPC
+   service each need their own signature, and --deep does not do this reliably.
+   Do **NOT** pass --options runtime. Hardened runtime turns on library
+   validation, which requires embedded frameworks to share the app's team
+   identity; an ad-hoc signature has none, so the app dies at launch with
+   "Library not loaded". This has broken a release here before.
+
+5. **An icon** (an .icns in Contents/Resources) and **LSMinimumSystemVersion**.
+
+6. **Two optional files** next to the app, which save retyping every release:
+   - STORE.md — what the app does. Its first sentence becomes the one-liner on
+     the store card.
+   - CHANGELOG.md — with a `## <version>` section per release. The release notes
+     are read from the section matching the version being published.
+
+## How to publish
+
+The store's tooling lives in a checkout of {repo}. If it is not already on this
+Mac, clone it (I may need to be granted access first — ask me if the clone
+fails with "Repository not found", which is what GitHub says when you have no
+access rather than when the URL is wrong).
+
+Then, from that checkout:
+
+    ./bin/qstore check /path/to/MyApp.app
+
+Fix everything it reports and run it again until it passes. It checks the things
+above, and crucially it zips the app, extracts it elsewhere and opens it — the
+build folder is not what users receive. Then:
+
+    ./bin/qstore ship /path/to/MyApp.app
+
+It will ask what the app does and which category, package it, credit me, and
+publish. I do not need the store's signing key; releases are signed
+automatically after the push.
+
+For later versions, from the same checkout:
+
+    ./bin/qstore release
+
+## Rules
+
+- Never commit the store's signing key, and never add --options runtime.
+- Always raise CFBundleVersion for a new release.
+- Do not change my app's behaviour or design. Only what is needed to publish.
+- When you are done, tell me the version you published and the store URL.
+"""
+
+
+def cmd_prompt(args) -> None:
+    """Emit a paste-into-Claude prompt for getting an app store-ready."""
+    cfg = load_config()
+    bundle = None
+    checks = None
+    app_id = args.app or ""
+
+    if args.bundle:
+        bundle = Path(args.bundle).expanduser().resolve()
+        if not bundle.is_dir() or bundle.suffix != ".app":
+            raise Fail(f"Expected a built .app bundle, got: {bundle}")
+        info = read_bundle_info(bundle)
+        if not app_id:
+            for existing in load_registry():
+                if existing.get("bundleId") == info.get("CFBundleIdentifier"):
+                    app_id = existing["id"]
+                    break
+            else:
+                app_id = slugify(info.get("CFBundleDisplayName")
+                                 or info.get("CFBundleName") or bundle.stem)
+        # Include the real findings so Claude fixes what is actually wrong.
+        checks = preflight(cfg, bundle, app_id, launch=False)
+
+    text = build_prompt(cfg, app_id, bundle, checks)
+    if args.copy and shutil.which("pbcopy"):
+        subprocess.run(["/usr/bin/pbcopy"], input=text, text=True)
+        step("Prompt copied to your clipboard")
+        say("Paste it into Claude in your app's project and let it work.")
+    else:
+        print(text)
+
+
 def cmd_check(args) -> None:
     """Preflight an app before publishing it."""
     cfg = load_config()
@@ -1303,6 +1463,11 @@ def cmd_check(args) -> None:
     print()
     failures = report_preflight(
         preflight(cfg, bundle, app_id, launch=not args.no_launch))
+    print()
+    step("Rather than fixing this by hand")
+    say("Claude built this app, so let it do the fixing. Run:")
+    say(f"  ./bin/qstore prompt \"{bundle}\" --copy")
+    say("then paste into Claude in your app's project.")
     sys.stdout.flush()
     if failures:
         raise Fail(f"{failures} thing(s) must be fixed before this will work "
@@ -2478,6 +2643,11 @@ def build_dist(cfg: dict) -> None:
     write_theme(cfg)
     ok("theme.css")
 
+    # The paste-into-Claude prompt, with this store's real values baked in.
+    # Published as a file so the site can offer it without a terminal.
+    (DIST / "setup-prompt.txt").write_text(build_prompt(cfg))
+    ok("setup-prompt.txt")
+
     catalog = {
         "store": {
             "name": cfg["storeName"],
@@ -2819,6 +2989,13 @@ def main() -> int:
     p.add_argument("--no-launch", action="store_true",
                    help="preflight without opening the app")
     p.set_defaults(func=cmd_release)
+
+    p = sub.add_parser(
+        "prompt", help="print a paste-into-Claude prompt to make an app publishable")
+    p.add_argument("bundle", nargs="?", help="path to the built .app (optional)")
+    p.add_argument("--app", help="registry id")
+    p.add_argument("--copy", action="store_true", help="copy to the clipboard")
+    p.set_defaults(func=cmd_prompt)
 
     p = sub.add_parser("check", help="check an app is ready for the store")
     p.add_argument("bundle", help="path to the built .app")

@@ -317,7 +317,18 @@
           "&ldquo;no access&rdquo;, so it looks like a typo when it is not.</span>" +
         "</div>" +
 
-        "<p>Then do these four once on this Mac. You never repeat them.</p>" +
+        '<div class="callout callout-hero">' +
+          "<strong>Did you build your app with Claude?</strong> Then let Claude " +
+          "do this part too. Copy the prompt below, paste it into Claude in your " +
+          "app's project, and it will make the app publishable and publish it." +
+          '<br><br><button class="btn btn-primary" id="copy-prompt">' +
+            "Copy the prompt for Claude</button>" +
+          '<span class="prompt-status" id="prompt-status"></span>' +
+          '<br><span class="muted">It carries this store\u2019s real settings, so ' +
+          "nothing has to be guessed. You still need repo access below.</span>" +
+        "</div>" +
+
+        "<p>Prefer to do it yourself? These four, once on this Mac.</p>" +
 
         '<h3 class="step-head"><span class="step-num">1</span>' +
           "Install two tools</h3>" +
@@ -408,6 +419,12 @@
           "approval step.</strong> That is the whole update process." +
         "</div>" +
 
+        '<p class="muted">If anything goes wrong, do not read the terminal ' +
+        "output &mdash; copy it, and paste it into Claude in your app's project " +
+        "along with " +
+        '<button class="linklike" id="copy-prompt-2">this prompt</button>. ' +
+        "It knows how this store works and will fix the app.</p>" +
+
         '<p class="muted">Release notes come from a <code>CHANGELOG.md</code> next ' +
         "to your app if you keep one; otherwise it asks. Store copy comes from a " +
         "<code>STORE.md</code> the same way.</p>" +
@@ -427,6 +444,29 @@
       .addEventListener("click", function () { selectTab("new"); });
     document.getElementById("tab-ready")
       .addEventListener("click", function () { selectTab("ready"); });
+    ["copy-prompt", "copy-prompt-2"].forEach(function (id) {
+      var button = document.getElementById(id);
+      if (!button) return;
+      button.addEventListener("click", function () {
+        // Fetched rather than embedded: it is generated at build time with the
+        // store's real repo, key and appcast URL in it.
+        fetch("setup-prompt.txt?t=" + Date.now())
+          .then(function (r) { return r.text(); })
+          .then(function (text) { return navigator.clipboard.writeText(text); })
+          .then(function () {
+            var status = document.getElementById("prompt-status");
+            if (status) { status.textContent = "Copied"; }
+            var was = button.textContent;
+            button.textContent = "Copied \u2014 paste it into Claude";
+            setTimeout(function () { button.textContent = was; }, 2600);
+          })
+          .catch(function () {
+            var status = document.getElementById("prompt-status");
+            if (status) { status.textContent = "Could not copy"; }
+          });
+      });
+    });
+
     var goto = document.querySelector("[data-goto]");
     if (goto) {
       goto.addEventListener("click", function () { selectTab("ready"); });
