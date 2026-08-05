@@ -22,6 +22,34 @@ final class SetupModel: ObservableObject {
     @Published var steps: [SetupStep] = []
     @Published var checking = false
     @Published var openedTerminal = false
+    @Published var access: RepoAccess = .none
+
+    /// How this Mac can reach the repo, if at all.
+    enum RepoAccess: Equatable {
+        case https      // git already has GitHub credentials
+        case ssh        // an SSH key works
+        case none
+
+        var detail: String {
+            switch self {
+            case .https: return "already signed in to git — nothing to do"
+            case .ssh:   return "via your SSH key — nothing to do"
+            case .none:  return "cannot reach it yet"
+            }
+        }
+    }
+
+    static func repoAccess(slug: String) -> RepoAccess {
+        guard !slug.isEmpty else { return .none }
+        if run("/bin/bash", ["-lc",
+               "GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/\(slug).git -h HEAD"]
+        ).status == 0 { return .https }
+        if run("/bin/bash", ["-lc",
+               "GIT_SSH_COMMAND='ssh -o BatchMode=yes -o ConnectTimeout=5' "
+               + "git ls-remote git@github.com:\(slug).git -h HEAD"]
+        ).status == 0 { return .ssh }
+        return .none
+    }
 
     var repoSlug: String = ""
     /// Default clone location. Predictable so the app can find it again.
@@ -40,7 +68,11 @@ final class SetupModel: ObservableObject {
         let hasGH = ghPath != nil
         let hasCrypto = Self.run("/usr/bin/python3",
                                  ["-c", "import cryptography"]).status == 0
-        let signedIn = hasGH && Self.run(ghPath!, ["auth", "status"]).status == 0
+        // Test whether the repo is actually reachable rather than whether a
+        // particular tool has been logged into. Anyone whose git already has
+        // GitHub credentials - an osxkeychain entry, or an SSH key - needs no
+        // sign-in at all, and being told to run `gh auth login` anyway is busywork.
+        access = Self.repoAccess(slug: repoSlug)
 
         let existing = PublishModel.repoPath ?? destination
         let cloned = PublishModel.looksLikeRepo(existing)
@@ -49,18 +81,22 @@ final class SetupModel: ObservableObject {
         let name = Self.gitConfig("user.name")
         let email = Self.gitConfig("user.email")
 
-        steps = [
-            SetupStep(id: "gh", label: "GitHub command line tool",
-                      detail: hasGH ? "installed" : "not installed",
-                      done: hasGH),
+        var built: [SetupStep] = [
             SetupStep(id: "crypto", label: "Signing library",
                       detail: hasCrypto ? "installed" : "not installed",
                       done: hasCrypto),
-            SetupStep(id: "auth", label: "Signed in to GitHub",
-                      detail: signedIn ? "signed in"
-                                       : (hasGH ? "not signed in"
-                                                : "needs the tool above first"),
-                      done: signedIn),
+            SetupStep(id: "access", label: "Access to the store repo",
+                      detail: access.detail, done: access != .none),
+        ]
+        // gh is only worth installing when it is the way in. If git can already
+        // reach the repo, it is not needed for anything.
+        if access == .none && !hasGH {
+            built.insert(
+                SetupStep(id: "gh", label: "GitHub command line tool",
+                          detail: "needed to sign in", done: false),
+                at: 1)
+        }
+        built += [
             SetupStep(id: "clone", label: "Store folder on this Mac",
                       detail: cloned ? existing : "not downloaded yet",
                       done: cloned),
@@ -69,6 +105,7 @@ final class SetupModel: ObservableObject {
                                            : "\(name) <\(email.isEmpty ? "no email" : email)>",
                       done: !name.isEmpty && !email.isEmpty),
         ]
+        steps = built
     }
 
     /// Write a script covering only what is missing, and open it in Terminal.
@@ -82,6 +119,18 @@ final class SetupModel: ObservableObject {
             "echo",
         ]
         let ids = Set(missing.map(\.id))
+        // Clone over whatever already works, so someone with SSH keys is not
+        // pushed through an HTTPS sign-in they do not need.
+        let cloneCommand: String = {
+            switch access {
+            case .ssh:
+                return "git clone git@github.com:\(repoSlug).git '\(destination)'"
+            case .https:
+                return "git clone https://github.com/\(repoSlug).git '\(destination)'"
+            case .none:
+                return "gh repo clone \(repoSlug) '\(destination)'"
+            }
+        }()
 
         if ids.contains("gh") {
             lines += [
@@ -108,13 +157,14 @@ final class SetupModel: ObservableObject {
                 "git config --global user.email '\(safeEmail)'",
             ]
         }
-        if ids.contains("auth") {
+        if ids.contains("access") {
             lines += [
                 "echo",
                 "echo '▸ Signing in to GitHub. Choose GitHub.com, then HTTPS,'",
                 "echo '  and authenticate in the browser when it opens.'",
                 "echo",
                 "gh auth login || exit 1",
+                "gh auth setup-git || true",
             ]
         }
         if ids.contains("clone") {
@@ -124,7 +174,7 @@ final class SetupModel: ObservableObject {
                 "if [ -d '\(destination)/.git' ]; then",
                 "  git -C '\(destination)' pull --ff-only || true",
                 "else",
-                "  gh repo clone \(repoSlug) '\(destination)' || {",
+                "  \(cloneCommand) || {",
                 "    echo",
                 "    echo 'Could not download it. The store repo is private, so ask the'",
                 "    echo 'maintainer to add you as a collaborator, accept the email invite,'",

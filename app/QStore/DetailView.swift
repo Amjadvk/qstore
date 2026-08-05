@@ -61,9 +61,19 @@ struct DetailView: View {
         case .notInstalled:
             Button("Install") { model.install(app) }.buttonStyle(.borderedProminent)
         case .updateAvailable:
-            Button("Update") { model.install(app) }.buttonStyle(.borderedProminent)
+            HStack(spacing: 6) {
+                Button("Uninstall") { model.uninstall(app) }
+                    .buttonStyle(.bordered)
+                Button("Update") { model.install(app) }
+                    .buttonStyle(.borderedProminent)
+            }
         case .upToDate:
-            Button("Open") { model.reveal(app) }.buttonStyle(.bordered)
+            HStack(spacing: 6) {
+                Button("Uninstall") { model.uninstall(app) }
+                    .buttonStyle(.bordered)
+                Button("Open") { model.reveal(app) }
+                    .buttonStyle(.borderedProminent)
+            }
         case .failed:
             Button("Retry") { model.install(app) }.buttonStyle(.bordered)
         }

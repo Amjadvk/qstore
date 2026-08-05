@@ -150,6 +150,54 @@ final class StoreModel: ObservableObject {
         }
     }
 
+    /// Move an installed app to the Trash.
+    ///
+    /// Trash rather than delete: an app can hold documents or licence state, and
+    /// there is no undo for rm. This way a mistake is recoverable.
+    func uninstall(_ app: StoreApp) {
+        let path = (installRoot as NSString).appendingPathComponent("\(app.name).app")
+        let url = URL(fileURLWithPath: path)
+        guard FileManager.default.fileExists(atPath: path) else {
+            states[app.id] = .notInstalled
+            return
+        }
+
+        let alert = NSAlert()
+        alert.messageText = "Move \(app.name) to the Trash?"
+        alert.informativeText =
+            "It will be removed from \(installRoot). Its settings and any "
+            + "documents it created are left alone, and you can put it back from "
+            + "the Trash or reinstall it here."
+        alert.addButton(withTitle: "Move to Trash")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+
+        if app.bundleId == Bundle.main.bundleIdentifier {
+            let refuse = NSAlert()
+            refuse.messageText = "QStore cannot remove itself"
+            refuse.informativeText =
+                "Quit QStore and drag it from your Applications folder to the "
+                + "Trash instead."
+            refuse.runModal()
+            return
+        }
+
+        states[app.id] = .working("Removing…")
+        // A running app cannot be moved cleanly out from under itself.
+        if let bundleId = app.bundleId, !bundleId.isEmpty {
+            _ = try? Process.run(URL(fileURLWithPath: "/usr/bin/osascript"),
+                                 arguments: ["-e", "quit app id \"\(bundleId)\""])
+            Thread.sleep(forTimeInterval: 1.2)
+        }
+        do {
+            var trashed: NSURL?
+            try FileManager.default.trashItem(at: url, resultingItemURL: &trashed)
+            states[app.id] = .notInstalled
+        } catch {
+            states[app.id] = .failed("Could not remove it: \(error.localizedDescription)")
+        }
+    }
+
     func reveal(_ app: StoreApp) {
         let path = (installRoot as NSString).appendingPathComponent("\(app.name).app")
         NSWorkspace.shared.open(URL(fileURLWithPath: path))
@@ -253,6 +301,13 @@ struct AppRow: View {
         // The whole row opens details; the action button keeps its own hit area.
         .contentShape(Rectangle())
         .onTapGesture { onOpen() }
+        .contextMenu {
+            if case .notInstalled = state {} else {
+                Button("Show in Finder") { model.reveal(app) }
+                Divider()
+                Button("Move to Trash…") { model.uninstall(app) }
+            }
+        }
     }
 
     @ViewBuilder private var action: some View {
