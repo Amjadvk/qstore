@@ -171,6 +171,19 @@
       "notes": "Shows how many times each app has been downloaded, on the card and on the app's page. Installing counts; updating does not.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.8.0",
+      "build": "2608060053",
+      "date": "2026-08-05T19:23:34+00:00",
+      "file": "qstore-1.8.0.zip",
+      "length": 730546,
+      "sha256": "45825e9de7aa99440b6413626a5f4890b3f0579899a1948b0ce7baf4bf350591",
+      "edSignature": "x7i7gLOSuxcBZEYmbxLV/ppbbzK+CS5ebHe/iuzxzZFc/vOSC4fv/fMXE+uaQh1qH89NYyhWH0mS9jYeUhcbDw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Fixes installed apps showing as not installed when the app's filename differs from its store name - they now offer Update and Uninstall correctly. Download counts also show in the list.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
