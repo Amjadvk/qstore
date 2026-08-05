@@ -1312,8 +1312,11 @@ def build_prompt(cfg: dict, app_id: str = "", bundle: Path = None,
 
     where = f"\nMy app is at: {bundle}\n" if bundle else ""
 
-    return f"""I need you to get my Mac app ready to publish on our internal app store,
-QStore, and then publish it. Please do the work — do not just explain it.
+    return f"""I need you to make my Mac app compatible with our internal app store,
+QStore. Please do the work — do not just explain it.
+
+Do NOT publish it. I publish from the QStore app myself, by dragging the built
+app in. Your job is only to make the app ready so that publishing succeeds.
 {where}{problems}
 ## What QStore is
 
@@ -1373,37 +1376,37 @@ there is no Apple developer account involved.
    - CHANGELOG.md — with a `## <version>` section per release. The release notes
      are read from the section matching the version being published.
 
-## How to publish
+## How to check your work
 
-The store's tooling lives in a checkout of {repo}. If it is not already on this
-Mac, clone it (I may need to be granted access first — ask me if the clone
-fails with "Repository not found", which is what GitHub says when you have no
-access rather than when the URL is wrong).
-
-Then, from that checkout:
+The store ships a checker. It lives in a checkout of {repo} — if that is already
+on this Mac, use it; if not, ask me where it is rather than cloning it yourself.
 
     ./bin/qstore check /path/to/MyApp.app
 
-Fix everything it reports and run it again until it passes. It checks the things
-above, and crucially it zips the app, extracts it elsewhere and opens it — the
-build folder is not what users receive. Then:
+Fix everything it reports and run it again until it passes. It verifies all of
+the above, and it zips the app, extracts it elsewhere and opens it — because the
+build folder is not what users receive, and an app can run there while being
+broken for everyone else.
 
-    ./bin/qstore ship /path/to/MyApp.app
+If you cannot reach the checker, build the app and confirm by hand that it opens
+from a fresh copy: zip it with ditto, extract it to another folder, clear
+extended attributes, and launch that copy.
 
-It will ask what the app does and which category, package it, credit me, and
-publish. I do not need the store's signing key; releases are signed
-automatically after the push.
+## Do not publish
 
-For later versions, from the same checkout:
+Stop once the app builds cleanly and passes the check. Then tell me:
 
-    ./bin/qstore release
+- the version and build number you set
+- where the built .app is
+- anything you changed in my project
+
+I will publish it myself from the QStore app.
 
 ## Rules
 
 - Never commit the store's signing key, and never add --options runtime.
 - Always raise CFBundleVersion for a new release.
 - Do not change my app's behaviour or design. Only what is needed to publish.
-- When you are done, tell me the version you published and the store URL.
 """
 
 

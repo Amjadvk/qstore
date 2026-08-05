@@ -30,6 +30,42 @@ final class PublishModel: ObservableObject {
     @Published var running = false
     @Published var finished = false
     @Published var succeeded = false
+    @Published var promptCopied = false
+
+    /// Put a paste-into-Claude prompt on the clipboard, describing what this
+    /// store needs and what is wrong with this app. The person publishing is
+    /// very likely the person who built the app with Claude, so the fix belongs
+    /// there rather than in a log they cannot act on.
+    func copyFixPrompt() {
+        guard let repo = Self.repoPath else { return }
+        var args = ["prompt"]
+        if !bundlePath.isEmpty { args.append(bundlePath) }
+        if !releaseAppId.isEmpty { args += ["--app", releaseAppId] }
+
+        Task { [self] in
+            let text = await Self.capture(repo: repo, args: args)
+            await MainActor.run {
+                guard !text.isEmpty else { return }
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(text, forType: .string)
+                promptCopied = true
+            }
+        }
+    }
+
+    private static func capture(repo: String, args: [String]) async -> String {
+        let quoted = args.map { "'" + $0.replacingOccurrences(of: "'", with: "'\\''") + "'" }
+            .joined(separator: " ")
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/bash")
+        process.arguments = ["-lc", "cd '\(repo)' && ./bin/qstore \(quoted) 2>/dev/null"]
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        do { try process.run() } catch { return "" }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        return String(data: data, encoding: .utf8) ?? ""
+    }
 
     let categories = ["Productivity", "Developer Tools", "Utilities",
                       "Design", "Internal Tools", "Experiments"]
@@ -456,7 +492,41 @@ struct PublishView: View {
                         : "Publishing did not finish"))
                     .font(.system(size: 14, weight: .semibold))
             }
-            logView
+            if model.succeeded {
+                logView
+            } else {
+                // A failed publish is almost always the app not being ready.
+                // Offer the fix rather than a log full of terms.
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Built this app with Claude?")
+                        .font(.system(size: 13, weight: .semibold))
+                    Text("Then let it fix this. Copy the instructions below and "
+                         + "paste them into Claude in your app's project — they "
+                         + "say what this store needs and what is wrong with your "
+                         + "app right now. Then come back and publish again.")
+                        .font(.system(size: 12)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 8) {
+                        Button(model.promptCopied
+                               ? "Copied — paste it into Claude"
+                               : "Copy instructions for Claude") {
+                            model.copyFixPrompt()
+                        }
+                        .buttonStyle(.borderedProminent)
+                        if model.promptCopied {
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundStyle(.green)
+                        }
+                    }
+                }
+                .padding(12)
+                .background(Color.accentColor.opacity(0.10),
+                            in: RoundedRectangle(cornerRadius: 9))
+
+                DisclosureGroup("Technical details") { logView }
+                    .font(.system(size: 12))
+            }
+
             HStack {
                 Button("Do another") {
                     model.finished = false
@@ -464,6 +534,7 @@ struct PublishView: View {
                     model.bundlePath = ""
                     model.notes = ""
                     model.releaseVersion = ""
+                    model.promptCopied = false
                 }
                 Spacer()
                 Button("Done") {
