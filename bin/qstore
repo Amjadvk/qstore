@@ -714,7 +714,8 @@ def cmd_publish(args) -> None:
         ok("EdDSA-signed for Sparkle")
     else:
         signature = ""
-        ok("no signing key here - a maintainer signs this on merge")
+        warn("No signing key on this Mac, so this release cannot be signed here.")
+        warn("It will NOT appear in the store until someone signs it.")
 
     # 4. Icon, best effort.
     icon_rel = app.get("icon") or ""
@@ -1294,8 +1295,11 @@ def go_live(cfg: dict, app_id: str) -> None:
     artifact = ROOT / "artifacts" / latest["file"]
 
     step("Publishing to the store")
-    run(["/usr/bin/git", "add", str(registry_path(app_id)), str(artifact)],
-        cwd=str(ROOT))
+    to_stage = [str(registry_path(app_id)), str(artifact)]
+    icon = ROOT / "assets" / "icons" / f"{app_id}.png"
+    if icon.exists():
+        to_stage.append(str(icon))
+    run(["/usr/bin/git", "add"] + to_stage, cwd=str(ROOT))
     if git("diff", "--cached", "--name-only"):
         run(["/usr/bin/git", "commit", "-m",
              f"{app.get('name', app_id)} {latest['version']}"], cwd=str(ROOT))
@@ -1335,6 +1339,23 @@ def go_live(cfg: dict, app_id: str) -> None:
         else:
             warn("Local deploy did not run (not logged in to Cloudflare?).")
             warn("CI will deploy from the push if its secrets are configured.")
+
+    unsigned = not latest.get("edSignature")
+    if unsigned:
+        print()
+        step(f"{app.get('name', app_id)} {latest['version']} is published, but NOT "
+             "in the store yet")
+        say("")
+        say("It has no signature, and the store deliberately leaves unsigned")
+        say("releases out - an app that cannot verify its own updates should not")
+        say("be installable. Your push is safe; nothing is lost.")
+        say("")
+        say("Ask whoever holds the signing key to run:")
+        say("  ./bin/qstore sign && ./bin/qstore deploy")
+        say("")
+        say("If that happens often, the key belongs in CI instead - see")
+        say("docs/SUBMITTING.md.")
+        return
 
     print()
     if deployed:
@@ -1522,7 +1543,11 @@ def cmd_submit(args) -> None:
             run(["/usr/bin/git", "checkout", "-b", branch], cwd=str(ROOT))
     ok(f"branch {branch}")
 
-    run(["/usr/bin/git", "add", str(reg_path), str(artifact)], cwd=str(ROOT))
+    staged = [str(reg_path), str(artifact)]
+    icon_path = ROOT / "assets" / "icons" / f"{args.app}.png"
+    if icon_path.exists():
+        staged.append(str(icon_path))
+    run(["/usr/bin/git", "add"] + staged, cwd=str(ROOT))
     if not git("diff", "--cached", "--name-only"):
         raise Fail("Nothing staged - this release looks already committed.")
 
