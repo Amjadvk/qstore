@@ -1,0 +1,27 @@
+{
+  "id": "cadence",
+  "name": "Cadence",
+  "tagline": "Cadence is a floating, always-on-top widget that puts your Mac's music controls one glance away.",
+  "description": "Cadence is a floating, always-on-top widget that puts your Mac's music controls one glance away. It mirrors whatever's playing in Apple Music or Spotify \u2014 title, artist, album art, and a live audio-reactive waveform \u2014 with play/pause, skip, shuffle, and favorite built right in. Flip on Claude FM for background lo-fi radio (with a station picker, or paste your own YouTube stream), and watch an animated companion mascot that reflects your Claude desktop app's status, nudging you the moment it needs your input. Pick from 8 skins \u2014 cassette, vinyl, voice memo, tube compressor, Hi-Fi player, and more \u2014 collapse it into a slim pill when you need the space back, and drive it all with global hotkeys. Everything, including the live waveform and idle auto-dim, is switchable from one Settings screen.",
+  "category": "Utilities",
+  "author": "Akhil Chandran",
+  "authorEmail": "akhil.chandran.thottathil@gmail.com",
+  "repository": "",
+  "bundleId": "com.local.cadence",
+  "releases": [
+    {
+      "version": "1.0",
+      "build": "1.0",
+      "date": "2026-08-05T06:58:59+00:00",
+      "file": "cadence-1.0.zip",
+      "length": 2973471,
+      "sha256": "2f5f52d7c7ebc9843cf7deca06e281e8db7673a2172ed334c2454383f86176ee",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "Initial release.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    }
+  ],
+  "icon": "icons/cadence.png"
+}
