@@ -1315,8 +1315,19 @@ def build_prompt(cfg: dict, app_id: str = "", bundle: Path = None,
     return f"""I need you to make my Mac app compatible with our internal app store,
 QStore. Please do the work — do not just explain it.
 
-Do NOT publish it. I publish from the QStore app myself, by dragging the built
-app in. Your job is only to make the app ready so that publishing succeeds.
+## Who does what
+
+You do all of this, on this Mac, without me:
+
+- change my project, build it, run the checker below, fix what it reports
+- repeat until the checker passes
+
+I do exactly one thing, afterwards:
+
+- drag the built app into the QStore app to publish it
+
+So do not ask me to run commands, read logs or paste output back to you — run
+them yourself. And do not publish; that is the one part that is mine.
 {where}{problems}
 ## What QStore is
 
@@ -1378,17 +1389,23 @@ there is no Apple developer account involved.
 
 ## How to check your work
 
-The store ships a checker. It lives in a checkout of {repo} — if that is already
-on this Mac, use it; if not, ask me where it is rather than cloning it yourself.
+The store ships a checker, inside a checkout of the store repo listed above. That
+checkout is already on this Mac — the QStore app needs it in order to publish.
+Locate it yourself; do not ask me where it is, and do not clone it:
 
-    ./bin/qstore check /path/to/MyApp.app
+    find ~ -maxdepth 6 -type f -path '*/bin/qstore' -not -path '*/Library/*'
+
+That prints the checker's path. Its parent's parent is the checkout — cd there
+and run it, quoting the paths, since either may contain spaces:
+
+    ./bin/qstore check "/path/to/MyApp.app"
 
 Fix everything it reports and run it again until it passes. It verifies all of
 the above, and it zips the app, extracts it elsewhere and opens it — because the
 build folder is not what users receive, and an app can run there while being
 broken for everyone else.
 
-If you cannot reach the checker, build the app and confirm by hand that it opens
+If the find turns up nothing, build the app and confirm by hand that it opens
 from a fresh copy: zip it with ditto, extract it to another folder, clear
 extended attributes, and launch that copy.
 
