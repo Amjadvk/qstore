@@ -198,6 +198,7 @@ signed by *Apple*, which is what the $99/year buys.
 
 | Symptom | Cause |
 |---|---|
+| `Repository not found` on clone | The repo is private and you have no access, or you have not run `gh auth login`. It is not a typo. |
 | `already published` | Bump `CFBundleVersion`, or pass `--force` to replace |
 | App missing from the store | It was published unsigned — run `./bin/qstore sign` then `deploy` |
 | `Set your git identity first` | Run the two `git config` commands above |
