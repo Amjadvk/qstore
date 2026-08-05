@@ -43,6 +43,39 @@ git config --global user.email "you@qburst.com"
 `ship` refuses to run without a name, and warns without an email (colleagues
 would have no way to contact you from the store page).
 
+## Check before you publish
+
+```bash
+./bin/qstore check ~/path/to/My\ App.app
+```
+
+It inspects the built app and tells you what would stop it working, with the fix
+for each. Every check exists because it has broken a real release here.
+
+It runs automatically as part of `ship` and `release`, and refuses to publish if
+anything would fail — so you cannot forget it. `--skip-checks` overrides that,
+and `--no-launch` skips the slowest check.
+
+What it looks at:
+
+| | |
+|---|---|
+| Identity | bundle id, name, version present |
+| Update counter | `CFBundleVersion` higher than the last release — the one that fails silently |
+| Signing | valid, and **not** ad-hoc + hardened runtime with an embedded framework |
+| Architecture | an arm64 slice |
+| Frameworks | the `@executable_path/../Frameworks` rpath, or the app dies at launch |
+| Updates | `SUFeedURL` right for this app, `SUPublicEDKey` matching the store, Sparkle embedded |
+| Presentation | an icon, and `LSMinimumSystemVersion` |
+| This machine | your git identity, and whether you hold the signing key |
+| Size | under the host's per-file limit |
+| **Launch** | zips the app, extracts it, and opens it |
+
+That last one is the important one. The build folder is not what users get: it
+zips the app, extracts it elsewhere, strips quarantine and opens it — and reads
+the crash report if it does not start. Clonix 1.1 shipped broken to everyone and
+this check would have caught it in eight seconds.
+
 ## Adding an app for the first time
 
 Point `ship` at a `.app` you have already built:

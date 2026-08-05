@@ -25,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -606,6 +607,24 @@ def cmd_publish(args) -> None:
     app = read_json(reg_path)
     app.setdefault("releases", [])
 
+    # Preflight first. Every check here corresponds to something that has
+    # actually broken a release, and finding out before publishing is the point.
+    if not getattr(args, "skip_checks", False):
+        step("Preflight")
+        if not getattr(args, "no_launch", False):
+            say("Opens the app once, from a copy, to prove it starts.")
+        print()
+        failures = report_preflight(preflight(
+            cfg, bundle, app_id, launch=not getattr(args, "no_launch", False)))
+        sys.stdout.flush()
+        if failures:
+            raise Fail(
+                f"{failures} thing(s) would stop this working in the store, so "
+                "nothing was published.\nFix them and run again, or pass "
+                "--skip-checks to publish anyway."
+            )
+        print()
+
     info = read_bundle_info(bundle)
     version = args.version or info.get("CFBundleShortVersionString")
     build = args.build or info.get("CFBundleVersion")
@@ -990,6 +1009,307 @@ def next_version(current: str) -> str:
     return current + ".1"
 
 
+# ------------------------------------------------------------------ preflight
+#
+# Every check here exists because it has actually broken a release in this
+# store. The launch test in particular: Clonix 1.1 shipped, crashed on every
+# machine, and would have been caught by extracting the archive and opening it
+# once.
+
+
+class Check:
+    """One preflight result. `fix` is what to do about it, not what is wrong."""
+
+    def __init__(self, level: str, label: str, detail: str = "", fix: str = ""):
+        self.level = level          # fail | warn | pass
+        self.label = label
+        self.detail = detail
+        self.fix = fix
+
+
+def codesign_flags(bundle: Path) -> str:
+    proc = subprocess.run(["/usr/bin/codesign", "-d", "--verbose=2", str(bundle)],
+                          capture_output=True, text=True)
+    for line in proc.stderr.splitlines():
+        if "flags=" in line:
+            return line.split("flags=")[1].split()[0]
+    return ""
+
+
+def launches_from_archive(bundle: Path) -> tuple:
+    """Zip, extract and open the app, the way a user receives it.
+
+    The build directory is not what gets installed. A signature that only works
+    in place, or a framework the archive loses, shows up here and nowhere else.
+    """
+    work = Path(tempfile.mkdtemp(prefix="qstore-preflight-"))
+    try:
+        archive = work / "app.zip"
+        run(["/usr/bin/ditto", "-c", "-k", "--sequesterRsrc", "--keepParent",
+             str(bundle), str(archive)])
+        out = work / "out"
+        run(["/usr/bin/ditto", "-x", "-k", str(archive), str(out)])
+        extracted = next((p for p in out.rglob("*.app")), None)
+        if extracted is None:
+            return False, "no .app inside the archive"
+
+        verify = subprocess.run(
+            ["/usr/bin/codesign", "--verify", "--deep", "--strict", str(extracted)],
+            capture_output=True, text=True)
+        if verify.returncode != 0:
+            return False, "signature does not survive archiving: " + \
+                verify.stderr.strip().splitlines()[0][:120]
+
+        subprocess.run(["/usr/bin/xattr", "-cr", str(extracted)],
+                       capture_output=True)
+        subprocess.run(["/usr/bin/open", str(extracted)], capture_output=True)
+
+        needle = f"{extracted.name}/Contents/MacOS"
+        import time
+        for _ in range(16):
+            time.sleep(0.5)
+            if subprocess.run(["/usr/bin/pgrep", "-f", needle],
+                              capture_output=True).returncode == 0:
+                subprocess.run(["/usr/bin/pkill", "-f", needle], capture_output=True)
+                return True, "launched"
+        # Not running: read the reason out of the crash report if there is one.
+        reports = sorted(
+            Path.home().glob("Library/Logs/DiagnosticReports/"
+                             + extracted.stem.replace(" ", "*") + "*"),
+            key=lambda p: p.stat().st_mtime, reverse=True)
+        reason = ""
+        if reports:
+            try:
+                raw = reports[0].read_text(errors="replace")
+                body = json.loads(raw.split("\n", 1)[1])
+                reason = str(body.get("termination", {}).get("reasons", ""))[:200]
+            except Exception:
+                pass
+        return False, reason or "did not start (no crash report found)"
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def preflight(cfg: dict, bundle: Path, app_id: str = "", launch: bool = True) -> list:
+    checks = []
+    add = checks.append
+
+    info = read_bundle_info(bundle)
+    name = info.get("CFBundleDisplayName") or info.get("CFBundleName") or ""
+    version = str(info.get("CFBundleShortVersionString", ""))
+    build = str(info.get("CFBundleVersion", ""))
+    bundle_id = str(info.get("CFBundleIdentifier", ""))
+    frameworks = bundle / "Contents" / "Frameworks"
+    has_frameworks = frameworks.exists() and any(frameworks.iterdir())
+
+    # --- identity ---------------------------------------------------------
+    if bundle_id and "." in bundle_id:
+        add(Check("pass", "Bundle identifier", bundle_id))
+    else:
+        add(Check("fail", "Bundle identifier", bundle_id or "missing",
+                  "Set CFBundleIdentifier in Info.plist, e.g. com.qburst.myapp. "
+                  "The store uses it to tell an update from a new app."))
+    add(Check("pass" if name else "fail", "App name", name or "missing",
+              "" if name else "Set CFBundleName in Info.plist."))
+    add(Check("pass" if version else "fail", "Version", version or "missing",
+              "" if version else "Set CFBundleShortVersionString in Info.plist."))
+
+    # --- the update counter ----------------------------------------------
+    reg = registry_path(app_id) if app_id else None
+    published = sorted_releases(read_json(reg)) if reg and reg.exists() else []
+    if not build:
+        add(Check("fail", "Update counter", "CFBundleVersion missing",
+                  "Sparkle compares CFBundleVersion. Without it no update is "
+                  "ever offered."))
+    elif published:
+        last = published[0]
+        if version == last["version"] and build == str(last["build"]):
+            add(Check("fail", "Update counter",
+                      f"{version} ({build}) is already published",
+                      "Raise CFBundleVersion. Deriving it from the clock never "
+                      'needs tracking: APP_BUILD="${APP_BUILD:-$(date +%y%m%d%H%M)}"'))
+        elif version_key({"version": version, "build": build}) <= version_key(last):
+            add(Check("fail", "Update counter",
+                      f"{version} ({build}) is not newer than "
+                      f"{last['version']} ({last['build']})",
+                      "Sparkle compares CFBundleVersion, so it must increase or "
+                      "nobody is offered the update - with no error."))
+        else:
+            add(Check("pass", "Update counter", f"{build}, higher than "
+                      f"{last['build']}"))
+    else:
+        add(Check("pass", "Update counter", build + " (first release)"))
+
+    # --- signing ----------------------------------------------------------
+    flags = codesign_flags(bundle)
+    if not flags:
+        add(Check("fail", "Code signature", "not signed",
+                  "arm64 code must carry a signature to run at all. `ship` "
+                  "ad-hoc signs for you, so this usually means the bundle is "
+                  "malformed."))
+    elif has_frameworks and "runtime" in flags and "adhoc" in flags:
+        add(Check("fail", "Code signature", f"flags={flags} with an embedded framework",
+                  "Hardened runtime plus an ad-hoc signature means library "
+                  "validation rejects your framework and the app dies at launch. "
+                  "Drop --options runtime from your build's codesign call."))
+    else:
+        add(Check("pass", "Code signature", f"flags={flags}"))
+
+    # --- architecture -----------------------------------------------------
+    exe = bundle / "Contents" / "MacOS" / str(info.get("CFBundleExecutable", ""))
+    if exe.is_file():
+        archs = subprocess.run(["/usr/bin/lipo", "-archs", str(exe)],
+                               capture_output=True, text=True).stdout.split()
+        if "arm64" in archs:
+            add(Check("pass", "Architecture", " ".join(archs)))
+        else:
+            add(Check("warn", "Architecture", " ".join(archs) or "unknown",
+                      "No arm64 slice, so this runs under Rosetta on Apple "
+                      "Silicon Macs."))
+    else:
+        add(Check("fail", "Executable", "CFBundleExecutable does not exist",
+                  "Contents/MacOS is missing the binary named in Info.plist."))
+
+    # --- frameworks and rpath --------------------------------------------
+    if has_frameworks and exe.is_file():
+        rpaths = subprocess.run(["/usr/bin/otool", "-l", str(exe)],
+                                capture_output=True, text=True).stdout
+        if "@executable_path/../Frameworks" in rpaths:
+            add(Check("pass", "Framework search path", "@executable_path/../Frameworks"))
+        else:
+            add(Check("fail", "Framework search path", "not set",
+                      "An embedded framework cannot be found at run time. Add: "
+                      '-Xlinker -rpath -Xlinker @executable_path/../Frameworks'))
+
+    # --- updates ----------------------------------------------------------
+    feed = str(info.get("SUFeedURL", ""))
+    pubkey = str(info.get("SUPublicEDKey", ""))
+    store_key = public_key_b64() if PRIVATE_KEY.exists() else ""
+    if not feed:
+        add(Check("warn", "In-app updates", "no SUFeedURL",
+                  "Without Sparkle, every future version needs everyone to "
+                  "reinstall by hand. See docs/SPARKLE.md - about ten lines."))
+    else:
+        expected = f"{cfg['baseUrl']}/apps/{app_id}/appcast.xml" if app_id else ""
+        if expected and feed.rstrip("/") != expected:
+            add(Check("warn", "Update feed", feed,
+                      f"Expected {expected}. A wrong feed means updates are "
+                      "never found."))
+        else:
+            add(Check("pass", "Update feed", feed))
+        if store_key and pubkey != store_key:
+            add(Check("fail", "Update signing key",
+                      pubkey[:16] + "…" if pubkey else "missing",
+                      "SUPublicEDKey must match this store's key or every update "
+                      f"is rejected as improperly signed. Use: {store_key}"))
+        elif pubkey:
+            add(Check("pass", "Update signing key", "matches the store"))
+        if not (bundle / "Contents" / "Frameworks" / "Sparkle.framework").exists():
+            add(Check("fail", "Sparkle framework", "not embedded",
+                      "SUFeedURL is set but Sparkle.framework is not in "
+                      "Contents/Frameworks, so the app cannot check for updates."))
+
+    # --- store presentation ----------------------------------------------
+    resources = bundle / "Contents" / "Resources"
+    if resources.exists() and any(resources.glob("*.icns")):
+        add(Check("pass", "Icon", "found in the bundle"))
+    else:
+        add(Check("warn", "Icon", "none",
+                  "Without one your app shows coloured initials, which look "
+                  "like a placeholder."))
+    if not info.get("LSMinimumSystemVersion"):
+        add(Check("warn", "Minimum macOS", "not set",
+                  "Set LSMinimumSystemVersion so the store can say what it "
+                  "needs and updates are not offered to Macs that cannot run it."))
+    else:
+        add(Check("pass", "Minimum macOS", str(info["LSMinimumSystemVersion"])))
+
+    # --- things about this machine, not the app --------------------------
+    who = git_identity()
+    if who["name"] and who["email"]:
+        add(Check("pass", "Your git identity", f"{who['name']} <{who['email']}>"))
+    else:
+        add(Check("fail", "Your git identity", "incomplete",
+                  'git config --global user.name "Your Name" and user.email'))
+    if PRIVATE_KEY.exists():
+        add(Check("pass", "Signing key", "present, so releases go live directly"))
+    else:
+        add(Check("warn", "Signing key", "not on this Mac",
+                  "Your release will be published but held out of the store "
+                  "until a maintainer runs `qstore sign && qstore deploy`."))
+
+    # --- size -------------------------------------------------------------
+    total = sum(f.stat().st_size for f in bundle.rglob("*") if f.is_file())
+    if total > SITE_HOST_FILE_LIMIT and not resolve_artifact_base(cfg):
+        add(Check("warn", "Size", human_size(total),
+                  f"Over the {human_size(SITE_HOST_FILE_LIMIT)} per-file limit on "
+                  "Cloudflare Pages. See docs/STORAGE.md."))
+    else:
+        add(Check("pass", "Size", human_size(total)))
+
+    # --- the one that matters most ---------------------------------------
+    if launch:
+        good, detail = launches_from_archive(bundle)
+        add(Check("pass" if good else "fail", "Launches from a fresh archive", detail,
+                  "" if good else "This is what a user gets. It failing here "
+                  "means the app will not open for anyone, even though it runs "
+                  "from your build folder."))
+    return checks
+
+
+def report_preflight(checks: list) -> int:
+    """Print results, return the number of failures."""
+    marks = {"pass": "\033[32m*\033[0m", "warn": "\033[33m!\033[0m",
+             "fail": "\033[31mx\033[0m"}
+    width = max(len(c.label) for c in checks)
+    for c in checks:
+        print(f"  {marks[c.level]} {c.label.ljust(width)}  {c.detail}")
+    problems = [c for c in checks if c.level == "fail"]
+    advice = [c for c in checks if c.level == "warn" and c.fix]
+    if problems or advice:
+        print()
+    for c in problems + advice:
+        if not c.fix:
+            continue
+        head = "MUST FIX" if c.level == "fail" else "worth fixing"
+        print(f"  {head}: {c.label}")
+        for line in textwrap.wrap(c.fix, 74):
+            print(f"      {line}")
+        print()
+    return len(problems)
+
+
+def cmd_check(args) -> None:
+    """Preflight an app before publishing it."""
+    cfg = load_config()
+    bundle = Path(args.bundle).expanduser().resolve()
+    if not bundle.is_dir() or bundle.suffix != ".app":
+        raise Fail(f"Expected a built .app bundle, got: {bundle}")
+
+    app_id = args.app or ""
+    if not app_id:
+        info = read_bundle_info(bundle)
+        for existing in load_registry():
+            if existing.get("bundleId") and existing["bundleId"] == info.get("CFBundleIdentifier"):
+                app_id = existing["id"]
+                break
+        else:
+            app_id = slugify(info.get("CFBundleDisplayName")
+                             or info.get("CFBundleName") or bundle.stem)
+
+    step(f"Checking {bundle.name} for '{app_id}'")
+    if not args.no_launch:
+        say("This opens the app once, from a copy, to prove it starts.")
+    print()
+    failures = report_preflight(
+        preflight(cfg, bundle, app_id, launch=not args.no_launch))
+    sys.stdout.flush()
+    if failures:
+        raise Fail(f"{failures} thing(s) must be fixed before this will work "
+                   "in the store.")
+    step("Ready to publish.")
+
+
 def cmd_release(args) -> None:
     """Build an app from source and publish it, in one step.
 
@@ -1106,7 +1426,7 @@ def cmd_release(args) -> None:
         bundle=str(bundle), app=app_id, tagline=None, description=None,
         category=None, repository=None, notes=args.notes, version=None,
         build=None, min_os=None, pr=False, no_submit=args.no_submit,
-        force=False,
+        force=False, skip_checks=args.skip_checks, no_launch=args.no_launch,
     ))
 
 
@@ -1252,6 +1572,7 @@ def cmd_ship(args) -> None:
     publish_args = argparse.Namespace(
         app=app_id, bundle=str(bundle), version=args.version, build=args.build,
         notes=notes, min_os=args.min_os, resign=False, force=args.force,
+        skip_checks=args.skip_checks, no_launch=args.no_launch,
     )
     cmd_publish(publish_args)
 
@@ -2393,6 +2714,10 @@ def main() -> int:
     p.add_argument("--build", help="override CFBundleVersion")
     p.add_argument("--notes", help="release notes: inline HTML or a file path")
     p.add_argument("--min-os", help="minimum macOS version, e.g. 13.0")
+    p.add_argument("--skip-checks", action="store_true",
+                   help="publish without the preflight checks")
+    p.add_argument("--no-launch", action="store_true",
+                   help="preflight without opening the app")
     p.add_argument("--resign", action="store_true",
                    help="ad-hoc re-sign even if already signed")
     p.add_argument("--force", action="store_true", help="replace an existing release")
@@ -2410,6 +2735,10 @@ def main() -> int:
     p.add_argument("--version", help="override CFBundleShortVersionString")
     p.add_argument("--build", help="override CFBundleVersion")
     p.add_argument("--min-os", help="minimum macOS version, e.g. 13.0")
+    p.add_argument("--skip-checks", action="store_true",
+                   help="publish without the preflight checks")
+    p.add_argument("--no-launch", action="store_true",
+                   help="preflight without opening the app")
     p.add_argument("--pr", action="store_true",
                    help="open a pull request for review instead of publishing now")
     p.add_argument("--no-submit", action="store_true",
@@ -2426,7 +2755,18 @@ def main() -> int:
     p.add_argument("--notes", help="release notes: inline text or a file path")
     p.add_argument("--no-submit", action="store_true",
                    help="build and register locally; publish nothing")
+    p.add_argument("--skip-checks", action="store_true",
+                   help="publish without the preflight checks")
+    p.add_argument("--no-launch", action="store_true",
+                   help="preflight without opening the app")
     p.set_defaults(func=cmd_release)
+
+    p = sub.add_parser("check", help="check an app is ready for the store")
+    p.add_argument("bundle", help="path to the built .app")
+    p.add_argument("--app", help="registry id (inferred if omitted)")
+    p.add_argument("--no-launch", action="store_true",
+                   help="skip opening the app to prove it starts")
+    p.set_defaults(func=cmd_check)
 
     p = sub.add_parser("describe", help="update store copy without a new release")
     p.add_argument("--app", required=True, help="registry id")
