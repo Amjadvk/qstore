@@ -1,6 +1,10 @@
 import SwiftUI
 import AppKit
 
+private func squashed(_ s: String) -> String {
+    s.replacingOccurrences(of: " ", with: "").lowercased()
+}
+
 /// Everything needed to work out why the store behaves differently on one Mac:
 /// what it looked for, where it looked, and what it found.
 @MainActor
@@ -53,8 +57,11 @@ func diagnosticsReport() -> String {
             guard let d = NSDictionary(contentsOfFile: plist),
                   let id = d["CFBundleIdentifier"] as? String,
                   storeAppsForDiagnostics().contains(where: {
-                      $0.name.compare(entry.replacingOccurrences(of: ".app", with: ""),
-                                      options: .caseInsensitive) == .orderedSame
+                      // Compare with spaces removed. "Claude Track" ships as
+                      // ClaudeTrack.app, and an exact match left the one bundle
+                      // the report existed to show out of the report.
+                      squashed($0.name) == squashed(entry
+                          .replacingOccurrences(of: ".app", with: ""))
                       || $0.bundleId == id
                   }) else { continue }
             out.append("  \(entry) | \(id) | v\(d["CFBundleShortVersionString"] as? String ?? "?")")

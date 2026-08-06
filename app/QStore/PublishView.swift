@@ -63,6 +63,28 @@ final class PublishModel: ObservableObject {
         }
     }
 
+    /// Bring the checkout up to date before using it.
+    ///
+    /// The app updates itself through the store; bin/qstore only moves on a git
+    /// pull. So the tools the app drives can be months older than the app driving
+    /// them, and the failure looks like a bug in the app: 'claude-track' has no
+    /// source recorded, from a CLI too old to know where sources are recorded.
+    /// Publishing already pushes to this repo, so pulling first is in keeping.
+    static func syncCheckout(repo: String) async -> (ok: Bool, output: String) {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+        p.arguments = ["-C", repo, "pull", "--rebase", "--autostash",
+                       "origin", "main"]
+        let pipe = Pipe()
+        p.standardOutput = pipe
+        p.standardError = pipe
+        do { try p.run() } catch { return (false, "could not run git: \(error)") }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        p.waitUntilExit()
+        let text = String(data: data, encoding: .utf8) ?? ""
+        return (p.terminationStatus == 0, text)
+    }
+
     private static func capture(repo: String, args: [String]) async -> String {
         let quoted = args.map { "'" + $0.replacingOccurrences(of: "'", with: "'\\''") + "'" }
             .joined(separator: " ")
@@ -242,6 +264,17 @@ final class PublishModel: ObservableObject {
         }
 
         Task { [self] in
+            // Update the tools before driving them, and show it, so an old
+            // checkout is visible as an old checkout rather than as a puzzling
+            // error from the command it runs next.
+            let sync = await Self.syncCheckout(repo: repo)
+            log += "Updating store tools…\n" + sync.output
+            if !sync.ok {
+                log += "\nCould not update the store tools. Continuing with what "
+                    + "is here, which may be out of date.\nIf this fails, run in "
+                    + "Terminal:\n  cd \"\(repo)\" && git pull --rebase "
+                    + "--autostash origin main\n\n"
+            }
             let result = await Self.run(repo: repo, args: args) { line in
                 Task { @MainActor in self.log += line }
             }
@@ -275,6 +308,17 @@ final class PublishModel: ObservableObject {
         // `weak self` here means capturing a var across a concurrency boundary,
         // which is an error under Swift 6.
         Task { [self] in
+            // Update the tools before driving them, and show it, so an old
+            // checkout is visible as an old checkout rather than as a puzzling
+            // error from the command it runs next.
+            let sync = await Self.syncCheckout(repo: repo)
+            log += "Updating store tools…\n" + sync.output
+            if !sync.ok {
+                log += "\nCould not update the store tools. Continuing with what "
+                    + "is here, which may be out of date.\nIf this fails, run in "
+                    + "Terminal:\n  cd \"\(repo)\" && git pull --rebase "
+                    + "--autostash origin main\n\n"
+            }
             let result = await Self.run(repo: repo, args: args) { line in
                 Task { @MainActor in self.log += line }
             }
