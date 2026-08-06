@@ -1,0 +1,27 @@
+{
+  "id": "perfy",
+  "name": "Perfy",
+  "tagline": "Press one shortcut and Perfy rewrites the text in any field into better writing.",
+  "description": "Press one shortcut and Perfy rewrites the text in any field into better writing.\n\nSelect what you typed in any app, press your shortcut, and it's replaced in place \u2014 clearer and more natural, not just grammar-corrected. Bring your own API key (Gemini, Groq, NVIDIA, OpenRouter, and more, several with free tiers). Five editable tone presets. Menu-bar only, keys stay on your Mac.",
+  "category": "Productivity",
+  "author": "Amjad VK",
+  "authorEmail": "amjadk@qburst.com",
+  "repository": "",
+  "bundleId": "com.perfy.app",
+  "releases": [
+    {
+      "version": "1.0",
+      "build": "1",
+      "date": "2026-08-06T18:52:27+00:00",
+      "file": "perfy-1.0.zip",
+      "length": 1160423,
+      "sha256": "8272f203fae4952841831967cc40e252f4f9e51b99399196464eda0e7ce77215",
+      "edSignature": "zjEuQHJV1C98S88ueMG1fchwPcmOI7DRZfe0ZNauk79AeA1J+Wo3xfYzLvMaH+XZhOT83+yCR94DAQbEVdK1CQ==",
+      "minimumSystemVersion": "13.0",
+      "notes": "First release.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
+    }
+  ],
+  "icon": "icons/perfy.png"
+}
