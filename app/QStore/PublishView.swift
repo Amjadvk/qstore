@@ -30,6 +30,9 @@ final class PublishModel: ObservableObject {
     @Published var version = ""
     @Published var bundleId = ""
     @Published var isNewApp = true
+    /// Set when the dropped app matched an existing one by name but not by
+    /// identifier. Holds the identifier the store has on record.
+    @Published var renamedFrom: String?
     @Published var descriptionText = ""
     @Published var category = ""
     @Published var notes = ""
@@ -144,15 +147,30 @@ final class PublishModel: ObservableObject {
         bundleId = (info?["CFBundleIdentifier"] as? String) ?? ""
         // Match on bundle id, the same way the CLI decides new vs existing.
         let incoming = bundleId
+        renamedFrom = nil
         if !incoming.isEmpty,
            let match = existing.first(where: { $0.bundleId == incoming }) {
-            isNewApp = false
-            appName = match.name
-            descriptionText = match.description
-            category = match.category
+            adopt(match)
+        } else if let sameName = existing.first(where: {
+            $0.name.compare(appName, options: .caseInsensitive) == .orderedSame
+        }) {
+            // Same name, different identifier. Almost always one app whose id
+            // changed between builds - publishing it as new would put a second
+            // copy in the store under a near-identical name, which is far harder
+            // to unpick than asking. Default to updating the app that is here.
+            adopt(sameName)
+            renamedFrom = sameName.bundleId ?? ""
         } else {
             isNewApp = true
         }
+    }
+
+    private func adopt(_ match: StoreApp) {
+        isNewApp = false
+        releaseAppId = match.id
+        appName = match.name
+        descriptionText = match.description
+        category = match.category
     }
 
     var canPublish: Bool {
@@ -200,6 +218,11 @@ final class PublishModel: ObservableObject {
         if isNewApp {
             args += ["--description", descriptionText, "--category", category]
             args += ["--tagline", firstSentence(descriptionText)]
+        } else if !releaseAppId.isEmpty {
+            // Name the app explicitly. Without this, ship re-derives it from the
+            // bundle identifier, and an app whose id changed lands in the store
+            // twice under near-identical names.
+            args += ["--app", releaseAppId]
         }
         if !notes.trimmingCharacters(in: .whitespaces).isEmpty {
             args += ["--notes", notes]
@@ -446,6 +469,30 @@ struct PublishView: View {
                                         in: Capsule())
                         Text("\(model.appName) \(model.version)")
                             .font(.system(size: 13, weight: .medium))
+                    }
+
+                    if let was = model.renamedFrom {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("This app's identifier changed")
+                                .font(.system(size: 12.5, weight: .semibold))
+                            Text("The store has \(model.appName) as "
+                                 + "\(was.isEmpty ? "no identifier" : was), and this "
+                                 + "build is \(model.bundleId). Publishing as an "
+                                 + "update keeps one app and fixes the mismatch. "
+                                 + "Publishing as new would put a second "
+                                 + "\(model.appName) in the store.")
+                                .font(.system(size: 12)).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Button("Publish as a new app instead") {
+                                model.isNewApp = true
+                                model.renamedFrom = nil
+                                model.releaseAppId = ""
+                            }
+                            .font(.system(size: 11.5))
+                        }
+                        .padding(10)
+                        .background(Color.orange.opacity(0.12),
+                                    in: RoundedRectangle(cornerRadius: 8))
                     }
 
                     if model.isNewApp {
