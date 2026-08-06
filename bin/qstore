@@ -1501,9 +1501,29 @@ def cmd_check(args) -> None:
     step("Ready to publish.")
 
 
+LOCAL_SOURCES = ROOT / "local-sources.json"
+
+
+def local_sources() -> dict:
+    """Per-machine source folders: {"<app-id>": {"path": ..., "build": ...}}.
+
+    Deliberately not committed. A source path is true on exactly one Mac, so
+    putting it in the shared registry showed everyone apps whose folder belongs
+    to a colleague. This file is gitignored, so each person records their own.
+    """
+    if not LOCAL_SOURCES.exists():
+        return {}
+    try:
+        data = json.loads(LOCAL_SOURCES.read_text())
+        return data if isinstance(data, dict) else {}
+    except (ValueError, OSError):
+        return {}
+
+
 def source_dir(app: dict):
     """Where this app's source is on *this* machine, or None."""
-    source = app.get("source") or {}
+    source = dict(app.get("source") or {})
+    source.update(local_sources().get(app.get("id"), {}))
     if not source.get("path") or not source.get("build"):
         return None
     project = Path(source["path"]).expanduser()
@@ -1590,13 +1610,19 @@ def cmd_release(args) -> None:
         raise Fail(f"No app called '{app_id}'. Known apps: {known}")
 
     app = read_json(reg_path)
-    source = app.get("source") or {}
+    # The registry's block, with this machine's own entry taking precedence.
+    source = dict(app.get("source") or {})
+    source.update(local_sources().get(app_id, {}))
     if not source.get("path") or not source.get("build"):
         raise Fail(
-            f"'{app_id}' has no source recorded, so it cannot be built from "
-            "here.\nAdd a \"source\" block to "
-            f"registry/{app_id}.json with path, build and bundle,\n"
-            "or build it yourself and use:  ./bin/qstore ship <bundle>"
+            f"'{app_id}' has no source folder recorded on this Mac, so it cannot "
+            "be built from here.\n\n"
+            "Record one in QStore: Publish -> Build it for me -> Add source "
+            "folder.\nOr add it yourself to local-sources.json in this repo:\n"
+            f'  {{"{app_id}": {{"path": "/path/to/project", '
+            '"build": "./build.sh", "bundle": "MyApp.app"}}\n\n'
+            "Either way it stays on this Mac. To publish without it, build the "
+            "app and run:\n  ./bin/qstore ship <path to .app>"
         )
 
     project = Path(source["path"]).expanduser()

@@ -23,6 +23,7 @@ final class PublishModel: ObservableObject {
     /// Ids this Mac can build from source, from `qstore releasable`.
     @Published var localReleasable: [String] = []
     @Published var askedLocalReleasable = false
+    @Published var sourceProblem: String?
     @Published var releaseAppId = ""
     @Published var releaseVersion = ""
     @Published var bundlePath: String = ""
@@ -90,8 +91,20 @@ final class PublishModel: ObservableObject {
         let fm = FileManager.default
         let registry = (repo as NSString).appendingPathComponent("registry")
         let files = (try? fm.contentsOfDirectory(atPath: registry)) ?? []
+        let mine = LocalSources.load(repo: repo)
 
         var ids: [String] = []
+
+        // Folders recorded on this Mac come first: they are the ones the person
+        // using this app actually has.
+        for (id, entry) in mine {
+            guard let folder = entry["path"] else { continue }
+            var isDir: ObjCBool = false
+            if fm.fileExists(atPath: folder, isDirectory: &isDir), isDir.boolValue {
+                ids.append(id)
+            }
+        }
+
         for file in files where file.hasSuffix(".json") {
             let path = (registry as NSString).appendingPathComponent(file)
             guard let data = fm.contents(atPath: path),
@@ -109,7 +122,8 @@ final class PublishModel: ObservableObject {
                 project = (repo as NSString).appendingPathComponent(project)
             }
             var isDir: ObjCBool = false
-            if fm.fileExists(atPath: project, isDirectory: &isDir), isDir.boolValue {
+            if fm.fileExists(atPath: project, isDirectory: &isDir), isDir.boolValue,
+               !ids.contains(id) {
                 ids.append(id)
             }
         }
@@ -300,12 +314,24 @@ struct PublishView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var repoPath = PublishModel.repoPath ?? ""
     @State private var dropTargeted = false
+    @State private var diagnosticsCopied = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text("Publish an app").font(.system(size: 16, weight: .semibold))
                 Spacer()
+                // Here because this panel is where publishing goes wrong, and
+                // describing the symptoms over chat has repeatedly pointed at the
+                // wrong cause. One click, paste, and the answer is in the text.
+                Button("Copy diagnostics") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(diagnosticsReport(), forType: .string)
+                    diagnosticsCopied = true
+                }
+                .buttonStyle(.borderless)
+                .font(.system(size: 11.5))
+                .foregroundStyle(diagnosticsCopied ? .green : .secondary)
                 Button("Close") { dismiss() }.buttonStyle(.borderless)
             }
             .padding(16)
@@ -347,6 +373,66 @@ struct PublishView: View {
         return (store.catalog?.apps ?? []).filter { ids.contains($0.id) }
     }
 
+    /// Apps in the store that this Mac cannot build yet. Without this, an app
+    /// published by dragging a bundle in can never appear above - nothing records
+    /// where its project lives - and the list looks broken rather than unset.
+    private var notSetUp: [StoreApp] {
+        (store.catalog?.apps ?? []).filter { !model.localReleasable.contains($0.id) }
+    }
+
+    @ViewBuilder private var setupSection: some View {
+        if !notSetUp.isEmpty {
+            VStack(alignment: .leading, spacing: 7) {
+                Text("Set up one-step builds")
+                    .font(.system(size: 12, weight: .semibold))
+                Text("Point QStore at an app's project folder and it can build and "
+                     + "publish it from here. Stays on this Mac.")
+                    .font(.system(size: 11.5)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                ForEach(notSetUp) { app in
+                    HStack(spacing: 8) {
+                        Text(app.name).font(.system(size: 12))
+                        Spacer(minLength: 6)
+                        Button("Add folder…") { addSource(for: app) }
+                            .font(.system(size: 11.5))
+                    }
+                }
+
+                if let problem = model.sourceProblem {
+                    Text(problem).font(.system(size: 11.5))
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.top, 4)
+        }
+    }
+
+    private func addSource(for app: StoreApp) {
+        guard let repo = PublishModel.repoPath else { return }
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.prompt = "Use Folder"
+        panel.message = "Choose the project folder for \(app.name) — "
+            + "the one holding its build script."
+        guard panel.runModal() == .OK, let folder = panel.url?.path else { return }
+
+        if let build = LocalSources.add(repo: repo, appId: app.id, folder: folder) {
+            model.sourceProblem = nil
+            model.askedLocalReleasable = false
+            model.loadLocalReleasable()
+            model.releaseAppId = app.id
+            model.mode = .update
+            _ = build
+        } else {
+            model.sourceProblem = "No build.sh or Package.swift in that folder, so "
+                + "QStore would not know how to build \(app.name). Pick the folder "
+                + "holding the build script."
+        }
+    }
+
     private var updateForm: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -363,6 +449,7 @@ struct PublishView: View {
                         Button("Publish a build") { model.mode = .newApp }
                             .padding(.top, 2)
                     }
+                    setupSection
                 } else {
                     Text("Pick an app. It gets built from source and published — "
                          + "no need to build it yourself first.")
@@ -378,14 +465,7 @@ struct PublishView: View {
                     .background(Color.primary.opacity(0.045),
                                 in: RoundedRectangle(cornerRadius: 11))
 
-                    // The list is honest but incomplete-looking: it can only ever
-                    // hold apps whose source is on this Mac, so anyone else's app
-                    // is missing with no explanation. Say where it went.
-                    Text("Not seeing your app? Only apps whose source folder is on "
-                         + "this Mac can be built here. Build yours and use "
-                         + "Publish a build — that publishes updates too.")
-                        .font(.system(size: 11.5)).foregroundStyle(.tertiary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    setupSection
 
                     if let picked = releasable.first(where: { $0.id == model.releaseAppId }) {
                         field("Version",

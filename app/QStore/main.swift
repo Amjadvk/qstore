@@ -499,6 +499,7 @@ struct RootView: View {
         }
         .frame(minWidth: 520, minHeight: 460)
         .task {
+            registerForDiagnostics(model)
             // An install killed part-way through leaves a full app copy in temp.
             Installer.clearStaleStaging()
             await model.load()

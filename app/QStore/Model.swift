@@ -60,6 +60,46 @@ enum InstallState: Equatable {
     case failed(String)
 }
 
+/// Source folders recorded on this Mac, in local-sources.json in the checkout.
+///
+/// Not in the registry and not committed: a source path is true on exactly one
+/// machine, and putting it in the shared registry is what showed everyone apps
+/// whose folder belongs to a colleague.
+enum LocalSources {
+    static func path(repo: String) -> String {
+        (repo as NSString).appendingPathComponent("local-sources.json")
+    }
+
+    static func load(repo: String) -> [String: [String: String]] {
+        guard let data = FileManager.default.contents(atPath: path(repo: repo)),
+              let raw = try? JSONSerialization.jsonObject(with: data)
+                as? [String: [String: String]] else { return [:] }
+        return raw
+    }
+
+    /// Records a folder, keeping anything already there. Returns the build
+    /// command it settled on, or nil if the folder has nothing to build with.
+    static func add(repo: String, appId: String, folder: String) -> String? {
+        let fm = FileManager.default
+        let build: String
+        if fm.fileExists(atPath: (folder as NSString).appendingPathComponent("build.sh")) {
+            build = "./build.sh"
+        } else if fm.fileExists(atPath: (folder as NSString)
+                                    .appendingPathComponent("Package.swift")) {
+            build = "swift build -c release"
+        } else {
+            return nil
+        }
+
+        var all = load(repo: repo)
+        all[appId] = ["path": folder, "build": build]
+        guard let data = try? JSONSerialization.data(withJSONObject: all,
+                                                    options: [.prettyPrinted]) else { return nil }
+        try? data.write(to: URL(fileURLWithPath: path(repo: repo)))
+        return build
+    }
+}
+
 /// Where QStore put an app, remembered at install time.
 ///
 /// Exact, so it beats any amount of searching: no identifier to match and no
