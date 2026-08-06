@@ -8,14 +8,21 @@ import AppKit
 /// pushes. Only people who have one see it, which is also the right gate: it is
 /// the same permission boundary as push access to the repo.
 enum PublishMode: String, CaseIterable, Identifiable {
-    case update = "Update an app"
-    case newApp = "Add a new app"
+    case update = "Build it for me"
+    // Named for what it does, not for who it is for. It publishes a new app and
+    // a new version of an existing one identically, and calling it "Add a new
+    // app" hid the only update route available to anyone whose source folder is
+    // not on this Mac - which is everyone but the app's author.
+    case newApp = "Publish a build"
     var id: String { rawValue }
 }
 
 @MainActor
 final class PublishModel: ObservableObject {
     @Published var mode: PublishMode = .update
+    /// Ids this Mac can build from source, from `qstore releasable`.
+    @Published var localReleasable: [String] = []
+    @Published var askedLocalReleasable = false
     @Published var releaseAppId = ""
     @Published var releaseVersion = ""
     @Published var bundlePath: String = ""
@@ -65,6 +72,24 @@ final class PublishModel: ObservableObject {
         let data = pipe.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
         return String(data: data, encoding: .utf8) ?? ""
+    }
+
+    /// Ask this Mac what it can build, and open on the tab that will work. Landing
+    /// on "Build it for me" with nothing to pick is a dead end for exactly the
+    /// person who did not set the store up.
+    func loadLocalReleasable() {
+        guard !askedLocalReleasable, let repo = Self.repoPath else { return }
+        askedLocalReleasable = true
+        Task { [self] in
+            let out = await Self.capture(repo: repo, args: ["releasable"])
+            struct Row: Decodable { let id: String }
+            let ids = (try? JSONDecoder().decode([Row].self,
+                                                 from: Data(out.utf8)))?.map(\.id) ?? []
+            await MainActor.run {
+                localReleasable = ids
+                if ids.isEmpty { mode = .newApp }
+            }
+        }
     }
 
     let categories = ["Productivity", "Developer Tools", "Utilities",
@@ -257,6 +282,7 @@ struct PublishView: View {
             }
         }
         .frame(width: 540, height: 560)
+        .onAppear { model.loadLocalReleasable() }
     }
 
     // Setup lives in SetupView, which verifies each prerequisite instead of
@@ -264,8 +290,12 @@ struct PublishView: View {
 
     // MARK: - releasing an existing app
 
+    /// Asked of this Mac, not of the catalog. A source block is shared with every
+    /// colleague but the path inside it exists on one machine, so the catalog's
+    /// list offered everyone apps whose folder belongs to someone else and whose
+    /// build could only fail.
     private var releasable: [StoreApp] {
-        let ids = store.catalog?.store.releasable ?? []
+        let ids = model.localReleasable
         return (store.catalog?.apps ?? []).filter { ids.contains($0.id) }
     }
 
@@ -274,13 +304,16 @@ struct PublishView: View {
             VStack(alignment: .leading, spacing: 16) {
                 if releasable.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Nothing set up for one-step updates yet")
+                        Text("No app on this Mac can be built from here")
                             .font(.system(size: 13, weight: .semibold))
-                        Text("An app can be built and released from here once its "
-                             + "source folder is recorded in the store. Until then, "
-                             + "build it yourself and use Add a new app.")
+                        Text("This tab only works for apps whose source folder is "
+                             + "on this Mac. To publish your own app — new, or a "
+                             + "new version of one already in the store — build it "
+                             + "and use Publish a build.")
                             .font(.system(size: 12.5)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
+                        Button("Publish a build") { model.mode = .newApp }
+                            .padding(.top, 2)
                     }
                 } else {
                     Text("Pick an app. It gets built from source and published — "
@@ -296,6 +329,15 @@ struct PublishView: View {
                     }
                     .background(Color.primary.opacity(0.045),
                                 in: RoundedRectangle(cornerRadius: 11))
+
+                    // The list is honest but incomplete-looking: it can only ever
+                    // hold apps whose source is on this Mac, so anyone else's app
+                    // is missing with no explanation. Say where it went.
+                    Text("Not seeing your app? Only apps whose source folder is on "
+                         + "this Mac can be built here. Build yours and use "
+                         + "Publish a build — that publishes updates too.")
+                        .font(.system(size: 11.5)).foregroundStyle(.tertiary)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     if let picked = releasable.first(where: { $0.id == model.releaseAppId }) {
                         field("Version",
@@ -360,6 +402,13 @@ struct PublishView: View {
     private var form: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                // Said before the drop, because which one it is decides whether
+                // anyone has to fill anything in.
+                Text("Works for a new app and for a new version of one already "
+                     + "here — it tells which from the app's bundle identifier.")
+                    .font(.system(size: 12.5)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
                 dropZone
 
                 if !model.bundlePath.isEmpty {

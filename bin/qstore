@@ -1501,6 +1501,43 @@ def cmd_check(args) -> None:
     step("Ready to publish.")
 
 
+def source_dir(app: dict):
+    """Where this app's source is on *this* machine, or None."""
+    source = app.get("source") or {}
+    if not source.get("path") or not source.get("build"):
+        return None
+    project = Path(source["path"]).expanduser()
+    if not project.is_absolute():
+        project = ROOT / project
+    return project if project.is_dir() else None
+
+
+def releasable_here() -> list:
+    """Apps this machine can actually build and release.
+
+    A source block is recorded in the registry, which every colleague shares, but
+    the path in it only exists on the machine that added it. Listing by the block
+    alone offered everyone else apps whose folder is on someone else's Mac - the
+    build could only fail. Publishing a built bundle still works for anyone.
+    """
+    return [a for a in load_registry() if source_dir(a)]
+
+
+def cmd_releasable(args) -> None:
+    """Machine-local answer to 'what can I release from here?', for the app."""
+    out = []
+    for a in releasable_here():
+        rel = sorted_releases(a)
+        now = rel[0]["version"] if rel else ""
+        out.append({
+            "id": a["id"],
+            "name": a.get("name", a["id"]),
+            "current": now,
+            "next": next_version(now) if now else "1.0.0",
+        })
+    print(json.dumps(out))
+
+
 def cmd_release(args) -> None:
     """Build an app from source and publish it, in one step.
 
@@ -1513,11 +1550,16 @@ def cmd_release(args) -> None:
     # than making anyone guess an id they have never seen.
     app_id = args.app
     if not app_id:
-        choices = [a for a in load_registry() if (a.get("source") or {}).get("build")]
+        choices = releasable_here()
         if not choices:
             raise Fail(
-                "No apps are set up for one-step release yet.\n"
-                "Publish one first with:  ./bin/qstore ship <path to .app>"
+                "No apps on this Mac are set up for one-step release.\n"
+                "That needs the app's source folder here, recorded in its "
+                "registry entry.\n\n"
+                "To publish an update without that, build the app and run:\n"
+                "  ./bin/qstore ship <path to .app>\n"
+                "which works for a new app and for a new version of an existing "
+                "one."
             )
         if len(choices) == 1:
             app_id = choices[0]["id"]
@@ -3019,6 +3061,10 @@ def main() -> int:
     p.add_argument("--no-launch", action="store_true",
                    help="preflight without opening the app")
     p.set_defaults(func=cmd_release)
+
+    p = sub.add_parser(
+        "releasable", help="apps this machine can build and release, as JSON")
+    p.set_defaults(func=cmd_releasable)
 
     p = sub.add_parser(
         "prompt", help="print a paste-into-Claude prompt to make an app publishable")
