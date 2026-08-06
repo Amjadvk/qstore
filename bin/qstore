@@ -1617,8 +1617,10 @@ def cmd_release(args) -> None:
         raise Fail(
             f"'{app_id}' has no source folder recorded on this Mac, so it cannot "
             "be built from here.\n\n"
-            "Record one in QStore: Publish -> Build it for me -> Add source "
-            "folder.\nOr add it yourself to local-sources.json in this repo:\n"
+            "Nothing to set up: publish it once from the QStore app by dragging "
+            "the built\napp in, and the folder it was built in is remembered. "
+            "After that this works.\n\n"
+            "Or record it by hand in local-sources.json in this repo:\n"
             f'  {{"{app_id}": {{"path": "/path/to/project", '
             '"build": "./build.sh", "bundle": "MyApp.app"}}\n\n'
             "Either way it stays on this Mac. To publish without it, build the "

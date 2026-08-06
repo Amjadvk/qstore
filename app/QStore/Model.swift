@@ -80,26 +80,43 @@ enum LocalSources {
         return raw
     }
 
-    /// Records a folder, keeping anything already there. Returns the build
-    /// command it settled on, or nil if the folder has nothing to build with.
-    static func add(repo: String, appId: String, folder: String) -> String? {
+    /// Work out an app's project folder from the bundle someone just published,
+    /// and remember it. Nobody is asked anything.
+    ///
+    /// The path already says where the project is: a bundle at
+    /// ~/My Apps/Cadence/build/Cadence.app was built by ~/My Apps/Cadence. So the
+    /// act of publishing teaches the store what a folder picker was asking for -
+    /// and a picker does not scale, because it makes every person answer, for
+    /// every app, a question their own filesystem already answered.
+    ///
+    /// Only records when a build.sh is found, because that is what can rebuild the
+    /// app later. That also rules out the paths that are not projects: dragging
+    /// from /Applications or Xcode's DerivedData finds no build script and teaches
+    /// nothing, which is the correct outcome rather than a special case.
+    @discardableResult
+    static func learn(repo: String, appId: String, bundlePath: String) -> Bool {
         let fm = FileManager.default
-        let build: String
-        if fm.fileExists(atPath: (folder as NSString).appendingPathComponent("build.sh")) {
-            build = "./build.sh"
-        } else if fm.fileExists(atPath: (folder as NSString)
-                                    .appendingPathComponent("Package.swift")) {
-            build = "swift build -c release"
-        } else {
-            return nil
-        }
+        var folder = (bundlePath as NSString).deletingLastPathComponent
 
-        var all = load(repo: repo)
-        all[appId] = ["path": folder, "build": build]
-        guard let data = try? JSONSerialization.data(withJSONObject: all,
-                                                    options: [.prettyPrinted]) else { return nil }
-        try? data.write(to: URL(fileURLWithPath: path(repo: repo)))
-        return build
+        // Up a few levels at most: build/, .build/release/, dist/ and similar. Any
+        // further and a stray build.sh in a parent folder starts looking like this
+        // app's project.
+        for _ in 0..<4 {
+            if fm.fileExists(atPath: (folder as NSString)
+                                .appendingPathComponent("build.sh")) {
+                var all = load(repo: repo)
+                all[appId] = ["path": folder, "build": "./build.sh"]
+                guard let data = try? JSONSerialization.data(withJSONObject: all,
+                                                            options: [.prettyPrinted])
+                else { return false }
+                try? data.write(to: URL(fileURLWithPath: path(repo: repo)))
+                return true
+            }
+            let up = (folder as NSString).deletingLastPathComponent
+            if up == folder || up == "/" { break }
+            folder = up
+        }
+        return false
     }
 }
 

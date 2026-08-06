@@ -112,15 +112,22 @@ version if you want a bigger jump than the next one:
 
 That is the whole update process. Live in about a minute.
 
-For this to work the app needs a `source` block in `registry/<id>.json` saying
-where it lives and how to build it:
+This works from your second release onwards, with nothing to set up. When you
+publish by dragging a built app into QStore, it notes the folder that app was
+built in — `~/My Apps/Clonix/build/Clonix.app` means the project is
+`~/My Apps/Clonix` — and from then on it can do the building too.
+
+That folder is recorded in `local-sources.json`, which is **gitignored**. A source
+path is true on exactly one Mac, so it is never shared: colleagues are never
+offered a build of a folder they do not have.
+
+It is learned only when the project has a `build.sh`, since that is what rebuilds
+the app. Dragging in a copy from `/Applications` teaches nothing, correctly.
+
+You can also write it by hand:
 
 ```json
-"source": {
-  "path": "/Users/you/My Apps/Clonix",
-  "build": "./build.sh",
-  "bundle": "Clonix.app"
-}
+{ "clonix": { "path": "/Users/you/My Apps/Clonix", "build": "./build.sh" } }
 ```
 
 ## Two files worth keeping next to your app
