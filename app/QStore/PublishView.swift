@@ -134,6 +134,36 @@ final class PublishModel: ObservableObject {
         if ids.isEmpty { mode = .newApp }
     }
 
+    /// This Mac's git identity, which is how the store credits a publisher. Read
+    /// from git itself rather than a qstore subcommand, so it cannot go missing
+    /// when the checkout is older than the app.
+    private(set) lazy var gitIdentity: (name: String, email: String) = {
+        func config(_ key: String) -> String {
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+            p.arguments = ["config", "--get", key]
+            let pipe = Pipe()
+            p.standardOutput = pipe
+            p.standardError = FileHandle.nullDevice
+            do { try p.run() } catch { return "" }
+            let data = pipe.fileHandleForReading.readDataToEndOfFile()
+            p.waitUntilExit()
+            return (String(data: data, encoding: .utf8) ?? "")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return (config("user.name"), config("user.email"))
+    }()
+
+    func isMine(_ app: StoreApp) -> Bool {
+        let id = gitIdentity
+        if !id.email.isEmpty, let mail = app.authorEmail, !mail.isEmpty,
+           mail.compare(id.email, options: .caseInsensitive) == .orderedSame {
+            return true
+        }
+        return !id.name.isEmpty && !app.author.isEmpty
+            && app.author.compare(id.name, options: .caseInsensitive) == .orderedSame
+    }
+
     let categories = ["Productivity", "Developer Tools", "Utilities",
                       "Design", "Internal Tools", "Experiments"]
 
@@ -376,8 +406,17 @@ struct PublishView: View {
     /// Apps in the store that this Mac cannot build yet. Without this, an app
     /// published by dragging a bundle in can never appear above - nothing records
     /// where its project lives - and the list looks broken rather than unset.
+    ///
+    /// Narrowed to the apps you published, matched on the git identity that
+    /// credited them. Offering a colleague's app here invites someone to hunt for
+    /// a project folder that was never on their Mac.
     private var notSetUp: [StoreApp] {
-        (store.catalog?.apps ?? []).filter { !model.localReleasable.contains($0.id) }
+        let missing = (store.catalog?.apps ?? [])
+            .filter { !model.localReleasable.contains($0.id) }
+        let mine = missing.filter { model.isMine($0) }
+        // No identity match at all - a colleague with git set up differently, or
+        // an older catalog - so show everything rather than an empty section.
+        return mine.isEmpty ? missing : mine
     }
 
     @ViewBuilder private var setupSection: some View {

@@ -26,6 +26,9 @@ struct StoreApp: Decodable, Identifiable {
     var description: String
     var category: String
     var author: String
+    /// Used to tell whose apps these are, so the publish panel offers you your
+    /// own rather than a colleague's, whose project folder you do not have.
+    var authorEmail: String?
     /// Used to tell a new app from an update when publishing, the same way the
     /// CLI does. Optional because older catalogs may not carry it.
     var bundleId: String?
