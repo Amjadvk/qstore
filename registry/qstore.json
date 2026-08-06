@@ -262,6 +262,19 @@
       "notes": "Publishing now remembers the folder your app was built in, so building and publishing in one step starts working by itself. The folder picker is gone.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.11.1",
+      "build": "2608062227",
+      "date": "2026-08-06T16:57:37+00:00",
+      "file": "qstore-1.11.1.zip",
+      "length": 757109,
+      "sha256": "37e5b2c1eb75e7edf496cabd67ba1d6a48b307cbee039ae965a4b6c5a7b62d7b",
+      "edSignature": "wODYnlNL9iYribyeQdsaDPQwd9eNtkKM2LNKvZwlF/hQWE7fbLzUbjap/ZQ4/zkDtCMd/wGzYcOWojvmy7lKDg==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Publishing now updates the store tools first, so a checkout older than the app no longer fails with a confusing error.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
