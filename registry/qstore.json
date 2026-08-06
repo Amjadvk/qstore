@@ -236,6 +236,19 @@
       "notes": "Adds Copy diagnostics to the publish panel, so a problem on one Mac can be reported precisely. You can also point QStore at an app's project folder to build and publish it in one step.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.10.1",
+      "build": "2608061654",
+      "date": "2026-08-06T11:24:21+00:00",
+      "file": "qstore-1.10.1.zip",
+      "length": 761597,
+      "sha256": "4b69f6833f4a23cf391991e46603cfb121d2d2222ab31a9a31da6842e93afe9c",
+      "edSignature": "h+3qtMr2TDq2KiVeotjdgGGQKn0+yV8pJWVRtmjGxXEdTVGESwK7mkahj7l7qHHUdYNW/8c2uxoG7afFcBwPDQ==",
+      "minimumSystemVersion": "13.0",
+      "notes": "The publish panel now offers to set up one-step builds only for the apps you published.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
