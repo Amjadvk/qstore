@@ -60,7 +60,7 @@ final class StoreModel: ObservableObject {
     }
 
     private func state(for app: StoreApp) -> InstallState {
-        guard let current = installedVersion(bundleName: app.name,
+        guard let current = installedVersion(appId: app.id, bundleName: app.name,
                                             bundleId: app.bundleId,
                                             installRoot: installRoot) else {
             return .notInstalled
@@ -182,6 +182,9 @@ final class StoreModel: ObservableObject {
                     status: { [weak self] text in
                         Task { @MainActor in self?.states[app.id] = .working(text) }
                     })
+                // Remember exactly where it went, so recognising it later
+                // needs no searching and no assumption about its filename.
+                InstallRecord.remember(app.id, path: path)
                 states[app.id] = .upToDate(app.latest.version)
                 progress[app.id] = nil
                 NSWorkspace.shared.open(URL(fileURLWithPath: path))
@@ -199,9 +202,11 @@ final class StoreModel: ObservableObject {
     func uninstall(_ app: StoreApp) {
         // By identifier, not by display name: the bundle on disk is free to be
         // called something else, and removing the wrong path is unforgiving.
-        guard let path = installedBundle(named: app.name, bundleId: app.bundleId,
+        guard let path = installedBundle(appId: app.id, named: app.name,
+                                         bundleId: app.bundleId,
                                          installRoot: installRoot) else {
             states[app.id] = .notInstalled
+            InstallRecord.forget(app.id)
             return
         }
         let url = URL(fileURLWithPath: path)
@@ -236,6 +241,7 @@ final class StoreModel: ObservableObject {
         do {
             var trashed: NSURL?
             try FileManager.default.trashItem(at: url, resultingItemURL: &trashed)
+            InstallRecord.forget(app.id)
             states[app.id] = .notInstalled
         } catch {
             states[app.id] = .failed("Could not remove it: \(error.localizedDescription)")
@@ -243,7 +249,8 @@ final class StoreModel: ObservableObject {
     }
 
     func reveal(_ app: StoreApp) {
-        guard let path = installedBundle(named: app.name, bundleId: app.bundleId,
+        guard let path = installedBundle(appId: app.id, named: app.name,
+                                         bundleId: app.bundleId,
                                          installRoot: installRoot) else { return }
         NSWorkspace.shared.open(URL(fileURLWithPath: path))
     }

@@ -60,6 +60,31 @@ enum InstallState: Equatable {
     case failed(String)
 }
 
+/// Where QStore put an app, remembered at install time.
+///
+/// Exact, so it beats any amount of searching: no identifier to match and no
+/// filename to guess. Only covers apps installed through QStore, which is why
+/// the search below still exists.
+enum InstallRecord {
+    private static func key(_ appId: String) -> String { "QStoreInstalledPath.\(appId)" }
+
+    static func remember(_ appId: String, path: String) {
+        UserDefaults.standard.set(path, forKey: key(appId))
+    }
+
+    static func forget(_ appId: String) {
+        UserDefaults.standard.removeObject(forKey: key(appId))
+    }
+
+    /// The remembered path, if it is still there. A user can move or delete an
+    /// app behind our back, so this is a hint and never the last word.
+    static func path(_ appId: String) -> String? {
+        guard let path = UserDefaults.standard.string(forKey: key(appId)),
+              FileManager.default.fileExists(atPath: path) else { return nil }
+        return path
+    }
+}
+
 /// Where an app is installed, if it is. Matches on bundle identifier and only
 /// falls back to the display name.
 ///
@@ -67,33 +92,69 @@ enum InstallState: Equatable {
 /// as ClaudeTrack.app, so the store never saw it, offered Install forever and
 /// showed no way to remove it. Nothing obliges a bundle's filename to match the
 /// name shown in the store, so the identifier is the only reliable key.
-func installedBundle(named bundleName: String, bundleId: String?,
-                     installRoot: String) -> String? {
+func installedBundle(appId: String? = nil, named bundleName: String,
+                     bundleId: String?, installRoot: String) -> String? {
     let fm = FileManager.default
 
-    if let wanted = bundleId, !wanted.isEmpty,
-       let entries = try? fm.contentsOfDirectory(atPath: installRoot) {
-        for entry in entries where entry.hasSuffix(".app") {
-            let path = (installRoot as NSString).appendingPathComponent(entry)
-            let plist = (path as NSString).appendingPathComponent("Contents/Info.plist")
-            guard let dict = NSDictionary(contentsOfFile: plist),
-                  let found = dict["CFBundleIdentifier"] as? String,
-                  found == wanted else { continue }
-            return path
+    // 1. What we recorded when we installed it. Exact.
+    if let appId, let remembered = InstallRecord.path(appId) { return remembered }
+
+    // 2. Search by identifier. Covers apps installed before we recorded paths,
+    //    installed by the terminal command, or moved by the user.
+    if let wanted = bundleId, !wanted.isEmpty {
+        for root in searchRoots(installRoot: installRoot) {
+            guard let entries = try? fm.contentsOfDirectory(atPath: root) else { continue }
+            for entry in entries where entry.hasSuffix(".app") {
+                let path = (root as NSString).appendingPathComponent(entry)
+                let plist = (path as NSString).appendingPathComponent("Contents/Info.plist")
+                guard let dict = NSDictionary(contentsOfFile: plist),
+                      let found = dict["CFBundleIdentifier"] as? String,
+                      found == wanted else { continue }
+                return path
+            }
         }
     }
 
-    // Older catalogs carry no bundleId, and an app can be installed under its
-    // display name, so keep the original lookup as a fallback.
-    let path = (installRoot as NSString).appendingPathComponent("\(bundleName).app")
-    return fm.fileExists(atPath: path) ? path : nil
+    // 3. Last resort, for a registry entry with no bundleId at all.
+    for root in searchRoots(installRoot: installRoot) {
+        let path = (root as NSString).appendingPathComponent("\(bundleName).app")
+        if fm.fileExists(atPath: path) { return path }
+    }
+    return nil
+}
+
+/// Where to look for an installed app: the store's own folder first, then the
+/// per-user Applications folder, then one level down inside each - apps get
+/// tidied into /Applications/Utilities and similar, and an app filed away is
+/// still installed.
+private func searchRoots(installRoot: String) -> [String] {
+    let fm = FileManager.default
+    var roots = [installRoot]
+    let home = (NSHomeDirectory() as NSString).appendingPathComponent("Applications")
+    if home != installRoot { roots.append(home) }
+
+    // Snapshot first: the loop appends to `roots`, and descending into folders it
+    // just added would walk the whole disk.
+    for root in roots.map({ $0 }) {
+        guard let entries = try? fm.contentsOfDirectory(atPath: root) else { continue }
+        for entry in entries where !entry.hasSuffix(".app") && !entry.hasPrefix(".") {
+            let sub = (root as NSString).appendingPathComponent(entry)
+            var isDir: ObjCBool = false
+            if fm.fileExists(atPath: sub, isDirectory: &isDir), isDir.boolValue {
+                roots.append(sub)
+            }
+        }
+    }
+    return roots
 }
 
 /// Reads the version of an already-installed copy, so the button can say
 /// Install / Update / Open rather than always saying Install.
-func installedVersion(bundleName: String, bundleId: String? = nil,
+func installedVersion(appId: String? = nil, bundleName: String,
+                      bundleId: String? = nil,
                       installRoot: String) -> String? {
-    guard let path = installedBundle(named: bundleName, bundleId: bundleId,
+    guard let path = installedBundle(appId: appId, named: bundleName,
+                                     bundleId: bundleId,
                                      installRoot: installRoot) else { return nil }
     let plist = (path as NSString).appendingPathComponent("Contents/Info.plist")
     guard let dict = NSDictionary(contentsOfFile: plist) else { return nil }

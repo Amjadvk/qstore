@@ -74,22 +74,47 @@ final class PublishModel: ObservableObject {
         return String(data: data, encoding: .utf8) ?? ""
     }
 
-    /// Ask this Mac what it can build, and open on the tab that will work. Landing
-    /// on "Build it for me" with nothing to pick is a dead end for exactly the
-    /// person who did not set the store up.
+    /// Which apps this Mac can build, read from the registry directly.
+    ///
+    /// This deliberately does not shell out to bin/qstore. The app updates itself
+    /// through the store while the checkout only moves on a git pull, so anything
+    /// the app needs from a *new* CLI subcommand is missing on every Mac but the
+    /// one it was written on - which emptied this list for everyone.
     func loadLocalReleasable() {
         guard !askedLocalReleasable, let repo = Self.repoPath else { return }
         askedLocalReleasable = true
-        Task { [self] in
-            let out = await Self.capture(repo: repo, args: ["releasable"])
-            struct Row: Decodable { let id: String }
-            let ids = (try? JSONDecoder().decode([Row].self,
-                                                 from: Data(out.utf8)))?.map(\.id) ?? []
-            await MainActor.run {
-                localReleasable = ids
-                if ids.isEmpty { mode = .newApp }
+
+        let fm = FileManager.default
+        let registry = (repo as NSString).appendingPathComponent("registry")
+        let files = (try? fm.contentsOfDirectory(atPath: registry)) ?? []
+
+        var ids: [String] = []
+        for file in files where file.hasSuffix(".json") {
+            let path = (registry as NSString).appendingPathComponent(file)
+            guard let data = fm.contents(atPath: path),
+                  let entry = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let id = entry["id"] as? String,
+                  let source = entry["source"] as? [String: Any],
+                  let build = source["build"] as? String, !build.isEmpty,
+                  let sourcePath = source["path"] as? String, !sourcePath.isEmpty
+            else { continue }
+
+            // A relative path is relative to the checkout; that is how the client
+            // itself is recorded, so it resolves on every colleague's Mac.
+            var project = (sourcePath as NSString).expandingTildeInPath
+            if !(project as NSString).isAbsolutePath {
+                project = (repo as NSString).appendingPathComponent(project)
+            }
+            var isDir: ObjCBool = false
+            if fm.fileExists(atPath: project, isDirectory: &isDir), isDir.boolValue {
+                ids.append(id)
             }
         }
+
+        localReleasable = ids
+        // Landing on "Build it for me" with nothing to pick is a dead end for
+        // exactly the person who did not set the store up.
+        if ids.isEmpty { mode = .newApp }
     }
 
     let categories = ["Productivity", "Developer Tools", "Utilities",
