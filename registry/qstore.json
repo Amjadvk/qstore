@@ -197,6 +197,19 @@
       "notes": "Publishing now offers to build only apps whose source is on this Mac, and the drag-in tab is clearer that it publishes updates as well as new apps.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.9.1",
+      "build": "2608061437",
+      "date": "2026-08-06T09:07:13+00:00",
+      "file": "qstore-1.9.1.zip",
+      "length": 737974,
+      "sha256": "5516cdb177b86e23015f76cf12fc181d848cf371a1e8e5de35be3bb6ff39670b",
+      "edSignature": "Ifxym8QGx/YIn4PLA1DemPQnbEMmWh0xXX2wAb8iGuCOCSKa6RcR/TEAe9htiBuvXP+1xczfQevjXGJCuAGSBw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Fixes an empty list in Publish, and makes installed apps recognised reliably - QStore now remembers where it put each app.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
