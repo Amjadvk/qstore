@@ -249,6 +249,19 @@
       "notes": "The publish panel now offers to set up one-step builds only for the apps you published.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.11.0",
+      "build": "2608062203",
+      "date": "2026-08-06T16:33:31+00:00",
+      "file": "qstore-1.11.0.zip",
+      "length": 755429,
+      "sha256": "6315dc86b9943438e547ef11a5589a0976d47449c3e19428a275eef0b96a9d64",
+      "edSignature": "kBKwT2i7PNXVqREL/HKMaOrYJjTioqSrb56GM5YA2HOB35Zm8hfvqQxHm9UuYcaPe4ZuHYITgkVub19bR6Q9Dw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Publishing now remembers the folder your app was built in, so building and publishing in one step starts working by itself. The folder picker is gone.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
