@@ -223,6 +223,19 @@
       "notes": "Publishing recognises an app whose bundle identifier changed between builds, instead of treating it as a brand new app.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.10.0",
+      "build": "2608061633",
+      "date": "2026-08-06T11:03:55+00:00",
+      "file": "qstore-1.10.0.zip",
+      "length": 759823,
+      "sha256": "740aa648ecd2b355bcc3cd26fa1efcc509f054a4c2369f11ba967874562000f4",
+      "edSignature": "sXCrNmODwZR/VPy9R3poXRsYyy9ktY8KUIm++AC4FCuRwWi2ttXn0UcD41BoW+s1b7gwitGN7gPUIm/60LcqCw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Adds Copy diagnostics to the publish panel, so a problem on one Mac can be reported precisely. You can also point QStore at an app's project folder to build and publish it in one step.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
