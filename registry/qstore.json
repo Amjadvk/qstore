@@ -184,6 +184,19 @@
       "notes": "Fixes installed apps showing as not installed when the app's filename differs from its store name - they now offer Update and Uninstall correctly. Download counts also show in the list.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.9.0",
+      "build": "2608061204",
+      "date": "2026-08-06T06:34:24+00:00",
+      "file": "qstore-1.9.0.zip",
+      "length": 741188,
+      "sha256": "2af211653612b9013483e11ceb6876de99edd254c49f514e68e98cf519a69ace",
+      "edSignature": "NC+3UsyZVXcG+nSCBSho0FavHMxysp/AT1QzU4/SfiLk8/fSsQAnAso4oXBEpFFk0DiaoJ5GBcWTgInFKyXJDw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Publishing now offers to build only apps whose source is on this Mac, and the drag-in tab is clearer that it publishes updates as well as new apps.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
