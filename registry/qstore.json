@@ -210,6 +210,19 @@
       "notes": "Fixes an empty list in Publish, and makes installed apps recognised reliably - QStore now remembers where it put each app.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.9.2",
+      "build": "2608061501",
+      "date": "2026-08-06T09:32:00+00:00",
+      "file": "qstore-1.9.2.zip",
+      "length": 743072,
+      "sha256": "840cf117e7eeb68c30e2b2a220325ec896f0290f622c27e19b93e689312988a1",
+      "edSignature": "Y34on3azgLcZKS+kGN34g0Sem1/Q5/3kOeBe6TCTVw/SWY8uBbQS/Xeo8g77O3t4uAGbGNbiZg+aAuCFs6Y5BA==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Publishing recognises an app whose bundle identifier changed between builds, instead of treating it as a brand new app.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
