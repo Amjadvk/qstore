@@ -275,6 +275,19 @@
       "notes": "Publishing now updates the store tools first, so a checkout older than the app no longer fails with a confusing error.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.11.2",
+      "build": "2608091220",
+      "date": "2026-08-09T06:50:32+00:00",
+      "file": "qstore-1.11.2.zip",
+      "length": 760554,
+      "sha256": "37595881a1b22a7b2ca7103acea7d43bbe195f8b43e150040cc4f8384261819c",
+      "edSignature": "jG9QuLxr0KOcZStVgRubrFhVU0UF1Cj46dbUOrDR40qWTfjt8MuW1kSly32flujXPj4kHlpWv5bOisRTU8WYCA==",
+      "minimumSystemVersion": "13.0",
+      "notes": "About QStore now credits Amjad VK, Product Designer, as the person behind this initiative.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
