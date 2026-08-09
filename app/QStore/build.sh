@@ -52,6 +52,11 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>LSMinimumSystemVersion</key>    <string>13.0</string>
     <key>NSHighResolutionCapable</key>   <true/>
 
+    <!-- The line under the version in the standard About panel. AppKit reads
+         this key by itself, so there is no About screen of our own. -->
+    <key>NSHumanReadableCopyright</key>
+    <string>An initiative by Amjad VK, Product Designer at QBurst</string>
+
     <!-- Which store this client talks to. -->
     <key>QStoreBaseURL</key>             <string>${STORE_URL}</string>
 

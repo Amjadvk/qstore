@@ -8,10 +8,15 @@
     <key>CFBundleIdentifier</key>        <string>com.qburst.qstore</string>
     <key>CFBundlePackageType</key>       <string>APPL</string>
     <key>CFBundleShortVersionString</key><string>1.0.0</string>
-    <key>CFBundleVersion</key>           <string>2608062226</string>
+    <key>CFBundleVersion</key>           <string>2608091218</string>
     <key>CFBundleIconFile</key>          <string>QStore</string>
     <key>LSMinimumSystemVersion</key>    <string>13.0</string>
     <key>NSHighResolutionCapable</key>   <true/>
+
+    <!-- The line under the version in the standard About panel. AppKit reads
+         this key by itself, so there is no About screen of our own. -->
+    <key>NSHumanReadableCopyright</key>
+    <string>An initiative by Amjad VK, Product Designer at QBurst</string>
 
     <!-- Which store this client talks to. -->
     <key>QStoreBaseURL</key>             <string>https://qstore.pages.dev</string>
