@@ -1,0 +1,27 @@
+{
+  "id": "qlog",
+  "name": "QLog",
+  "tagline": "Log your daily status to Space from the menu bar, without opening the portal.",
+  "description": "Log your daily status to Space from the menu bar, without opening the portal.\n\nQLog reminds you at 5 PM or your custom time, fills in your usual project, activity and hours, and posts straight to Space. It flags weekdays you haven't logged in the last 8 days, so nothing quietly slips past the reporting window.\n\nSign in once with Google. Your recent descriptions are offered for one-tap reuse, because most days look like the last one.\n\n",
+  "category": "Productivity",
+  "author": "Amjad VK",
+  "authorEmail": "amjadk@qburst.com",
+  "repository": "",
+  "bundleId": "com.qburst.qlog",
+  "releases": [
+    {
+      "version": "1.0",
+      "build": "1",
+      "date": "2026-08-09T11:50:37+00:00",
+      "file": "qlog-1.0.zip",
+      "length": 4030867,
+      "sha256": "44d0bf4056ee9d82588b130c0931f2b7d8e2f0a0e63036a7175d2e2632dfa8cb",
+      "edSignature": "AO17NJZhnB5bdvc+SKWW/mwIqsKrhkkxyebHAW5RzuMnqNpEITlHFLHng1hKVylpUQP5xE6nCAY5thYPI23CCw==",
+      "minimumSystemVersion": "14.0",
+      "notes": "Initial release.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
+    }
+  ],
+  "icon": "icons/qlog.png"
+}
