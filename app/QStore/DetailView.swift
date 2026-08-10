@@ -1,5 +1,61 @@
 import SwiftUI
 
+/// Passing an app to a colleague: a link to its page in the store.
+///
+/// A link rather than the .zip itself. The page is the thing that keeps working -
+/// it always offers the current version, installs without the quarantine detour,
+/// and a file mailed around goes stale the moment the author ships again.
+///
+/// Copy Link sits above Share because the answer is nearly always "paste it into
+/// a chat", and macOS share sheets do not offer Copy for a URL.
+struct ShareControl: View {
+    let app: StoreApp
+    @State private var anchor: NSView?
+    @State private var copied = false
+
+    private var link: URL? { URL(string: "\(storeBaseURL)/#\(app.id)") }
+
+    var body: some View {
+        Menu {
+            Button(copied ? "Copied" : "Copy Link") { copy() }
+            Button("Share…") { present() }
+        } label: {
+            Image(systemName: copied ? "checkmark" : "square.and.arrow.up")
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Share \(app.name)")
+        .background(ViewAnchor { anchor = $0 })
+    }
+
+    private func copy() {
+        guard let link else { return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(link.absoluteString, forType: .string)
+        copied = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { copied = false }
+    }
+
+    private func present() {
+        guard let link, let anchor else { return }
+        let picker = NSSharingServicePicker(items: [link])
+        picker.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
+    }
+}
+
+/// Gives AppKit a view to hang the share sheet off. NSSharingServicePicker needs
+/// a real NSView to point at, and SwiftUI does not hand one out.
+private struct ViewAnchor: NSViewRepresentable {
+    let onMake: (NSView) -> Void
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        DispatchQueue.main.async { onMake(view) }
+        return view
+    }
+    func updateNSView(_ nsView: NSView, context: Context) {}
+}
+
 /// Everything the web store shows on an app's page: description, facts and the
 /// full release history with notes. Without this the app was a list of Install
 /// buttons with no way to find out what anything does.
@@ -45,6 +101,7 @@ struct DetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
+            ShareControl(app: app)
             action
         }
         .padding(20)
