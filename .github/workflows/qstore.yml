@@ -55,6 +55,9 @@ jobs:
 
   deploy:
     needs: verify
+    # Needed to push the signatures back. The default token is read-only.
+    permissions:
+      contents: write
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: macos-latest
     env:
@@ -82,9 +85,33 @@ jobs:
           chmod 600 keys/sparkle_ed_private_key
 
       - name: Sign anything newly merged
-        # Ed25519 signatures are deterministic, so re-signing an already-signed
-        # release is a no-op and nothing needs committing back to the repo.
+        # Contributors cannot sign - the key only exists here - so a newly
+        # published release always arrives unsigned.
         run: ./bin/qstore sign
+
+      - name: Commit the signatures back
+        # Without this the signature lives only in this throwaway workspace. The
+        # store looked right because CI happened to deploy last, but the registry
+        # in git stayed unsigned forever - so anyone running a local deploy
+        # republished the store without that app, since the build deliberately
+        # leaves unsigned releases out. That is how Cadence, and later Claude
+        # Track, vanished from a store they had been correctly published to.
+        #
+        # [skip ci] because this push would otherwise trigger a run whose only
+        # work is to re-sign what is already signed.
+        run: |
+          if git diff --quiet -- registry; then
+            echo "Nothing newly signed."
+            exit 0
+          fi
+          git config user.name "QStore CI"
+          git config user.email "actions@github.com"
+          git add registry
+          git commit -m "Sign newly published releases [skip ci]"
+          # Someone may have pushed while this ran; rebase rather than fail and
+          # leave the signature stranded in a workspace about to be deleted.
+          git push origin HEAD:main \
+            || (git pull --rebase origin main && git push origin HEAD:main)
 
       - name: Build
         env:
