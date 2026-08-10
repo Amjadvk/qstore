@@ -288,6 +288,19 @@
       "notes": "About QStore now credits Amjad VK, Product Designer, as the person behind this initiative.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.12.0",
+      "build": "2608101044",
+      "date": "2026-08-10T05:14:09+00:00",
+      "file": "qstore-1.12.0.zip",
+      "length": 767567,
+      "sha256": "7e1c5fd93e9e9094522a650c996f7b54357b695231500a9dceefd40362349d43",
+      "edSignature": "ZXfZpYQqIRWRA7iZ9zs45C0uK6HY9iIItKgVsM5UpbLJSz6vXPyf/Lj1SN3F1+G0zRV15qLCmYFcVnJ/WePgDA==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Adds a share button to each app's page, for passing a link to a colleague.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
