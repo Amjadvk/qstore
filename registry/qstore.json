@@ -301,6 +301,19 @@
       "notes": "Adds a share button to each app's page, for passing a link to a colleague.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.13.0",
+      "build": "2608112039",
+      "date": "2026-08-11T15:09:48+00:00",
+      "file": "qstore-1.13.0.zip",
+      "length": 787106,
+      "sha256": "625680748a883fd929896516772dbe7aa4a436cec1595651bf128c74a8dfefb5",
+      "edSignature": "DmXPgcbgMRJT8O9gZbUwHJFm6C09uYK7SThrjt//XV8FXdpZYL6bTB4PT7I95RDpNYuQRKpD7Kbg/HhSWdPRAg==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Fixes a failure when releasing an app whose project folder QStore learned. Publishing now shows who the release is credited to, and lets you change it.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
