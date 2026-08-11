@@ -791,6 +791,12 @@ def cmd_publish(args) -> None:
     write_json(reg_path, app)
     ok(f"registered in registry/{app_id}.json")
 
+    # Remember where this was built, so the next version can be built and
+    # published in one step. Only when nothing is recorded already, so a source
+    # block someone set deliberately is never quietly replaced.
+    if not source_dir(app) and learn_source(app_id, bundle):
+        ok(f"remembered where {app_id} is built, for one-step releases")
+
     build_dist(cfg)
     print()
     step("Published")
@@ -1503,6 +1509,53 @@ def cmd_check(args) -> None:
 
 LOCAL_SOURCES = ROOT / "local-sources.json"
 
+# What counts as "this project can rebuild itself". Not just build.sh: QLog's is
+# build-app.sh, and hardcoding one name meant that project could never be
+# recorded, so it never appeared under one-step builds and there was no way to
+# say why.
+BUILD_SCRIPTS = ("build.sh", "build-app.sh", "make.sh", "release.sh")
+
+
+def find_build_script(project: Path):
+    """The command that rebuilds this project, or None."""
+    for name in BUILD_SCRIPTS:
+        if (project / name).is_file():
+            return f"./{name}"
+    for candidate in sorted(project.glob("build*.sh")):
+        return f"./{candidate.name}"
+    return None
+
+
+def learn_source(app_id: str, bundle: Path) -> bool:
+    """Record where an app was built, worked out from the bundle just published.
+
+    The path already says it: a bundle at ~/Apps/Cadence/build/Cadence.app was
+    built by ~/Apps/Cadence. Doing this here rather than in the app means it
+    happens however someone publishes - the app drives this same command, but the
+    terminal is a first-class way in and used to teach the store nothing.
+
+    Per-machine, in a gitignored file: a source path is true on one Mac only.
+    """
+    folder = bundle.parent.resolve()
+    for _ in range(4):
+        build = find_build_script(folder)
+        if build:
+            data = local_sources()
+            entry = {"path": str(folder), "build": build}
+            try:
+                # Where the bundle sits relative to the project, so releasing it
+                # never has to guess by globbing for *.app.
+                entry["bundle"] = str(bundle.resolve().relative_to(folder))
+            except ValueError:
+                pass
+            data[app_id] = entry
+            LOCAL_SOURCES.write_text(json.dumps(data, indent=2) + "\n")
+            return True
+        if folder.parent == folder:
+            break
+        folder = folder.parent
+    return False
+
 
 def local_sources() -> dict:
     """Per-machine source folders: {"<app-id>": {"path": ..., "build": ...}}.
@@ -1541,6 +1594,148 @@ def releasable_here() -> list:
     build could only fail. Publishing a built bundle still works for anyone.
     """
     return [a for a in load_registry() if source_dir(a)]
+
+
+SKIP_DIRS = {"Library", ".Trash", "node_modules", ".git", ".build", "Applications",
+             "Pictures", "Music", "Movies", ".venv", "venv", "Pods"}
+
+
+def project_bundle_id(project: Path):
+    """The bundle id this project builds, read from whatever it has lying about."""
+    for pattern in ("*.app/Contents/Info.plist", "*/*.app/Contents/Info.plist",
+                    "Info.plist"):
+        for plist in sorted(project.glob(pattern))[:4]:
+            try:
+                with plist.open("rb") as fh:
+                    data = plistlib.load(fh)
+            except Exception:
+                continue
+            found = data.get("CFBundleIdentifier")
+            if found:
+                return str(found), plist
+    return None, None
+
+
+def closest_to_release(candidates: list, registry: list, app_id: str):
+    """Pick the copy that was being worked on when the app was published.
+
+    Two folders holding the same project is ordinary. The release date is the
+    tie-break: the copy whose build script was last touched nearest that moment is
+    the one it was built from. Requires a clear winner - a day's separation - so a
+    genuine coin-flip still refuses rather than picking the stale copy silently.
+    """
+    app = next((a for a in registry if a["id"] == app_id), None)
+    releases = sorted_releases(app) if app else []
+    if not releases:
+        return None
+    published = releases[0].get("date", "")
+    try:
+        when = datetime.fromisoformat(published.replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+    scored = []
+    for project in candidates:
+        script = find_build_script(project)
+        if not script:
+            continue
+        try:
+            mtime = (project / script.lstrip("./")).stat().st_mtime
+        except OSError:
+            continue
+        scored.append((abs(mtime - when), project))
+    if len(scored) < 2:
+        return scored[0][1] if scored else None
+    scored.sort()
+    best, runner_up = scored[0], scored[1]
+    return best[1] if runner_up[0] - best[0] > 86400 else None
+
+
+def cmd_discover(args) -> None:
+    """Find the project folders for apps that have no source recorded.
+
+    Learning happens at publish time, so anything published before that existed -
+    or from a terminal, which used to record nothing - has no folder and cannot be
+    built in one step. Rather than asking someone to point at a folder per app,
+    which does not scale past a handful, this matches projects to apps by bundle
+    identifier: the one thing that is the same on both sides.
+    """
+    cfg = load_config()
+    registry = load_registry()
+    who = git_identity()
+
+    wanted = {}
+    for app in registry:
+        if source_dir(app):
+            continue
+        if not app.get("bundleId"):
+            continue
+        # Only your own apps. A colleague's project folder is not on this Mac.
+        mine = (app.get("authorEmail", "").lower() == (who.get("email") or "").lower()
+                or app.get("author", "") == who.get("name"))
+        if mine or args.all:
+            wanted[app["bundleId"]] = app["id"]
+
+    if not wanted:
+        say("Every app of yours already has a project folder recorded.")
+        return
+
+    step(f"Looking for {len(wanted)} project folder(s)")
+    for bundle_id, app_id in sorted(wanted.items(), key=lambda kv: kv[1]):
+        say(f"  {app_id}  ({bundle_id})")
+    print()
+
+    roots = [Path.home()]
+    matches = {}
+    for root in roots:
+        for dirpath, dirnames, filenames in os.walk(root):
+            here = Path(dirpath)
+            depth = len(here.relative_to(root).parts)
+            if depth >= 4:
+                dirnames[:] = []
+                continue
+            dirnames[:] = [d for d in dirnames
+                           if d not in SKIP_DIRS and not d.startswith(".")]
+            if not find_build_script(here):
+                continue
+            found_id, where = project_bundle_id(here)
+            if found_id and found_id in wanted:
+                matches.setdefault(wanted[found_id], []).append(here)
+
+    recorded = 0
+    for app_id in sorted(wanted.values()):
+        candidates = matches.get(app_id, [])
+        if not candidates:
+            warn(f"{app_id}: no project found on this Mac")
+            continue
+        if len(candidates) > 1:
+            # Two copies of the same project, which is normal - a folder gets
+            # duplicated and worked on in one of them. Rather than give up, use
+            # the release itself as evidence: whichever copy was being edited
+            # around the time the app was published is the one it came from.
+            picked = closest_to_release(candidates, registry, app_id)
+            if picked is None:
+                warn(f"{app_id}: {len(candidates)} possible folders and no way to "
+                     "tell them apart, so none recorded:")
+                for c in candidates:
+                    say(f"    {c}")
+                say("  Publish from the right one once and it will be remembered.")
+                continue
+            candidates = [picked]
+        project = candidates[0]
+        build = find_build_script(project)
+        data = local_sources()
+        data[app_id] = {"path": str(project), "build": build}
+        LOCAL_SOURCES.write_text(json.dumps(data, indent=2) + "\n")
+        ok(f"{app_id}: {project}  ({build})")
+        recorded += 1
+
+    print()
+    if recorded:
+        step(f"Recorded {recorded} folder(s) in local-sources.json")
+        say("This file stays on this Mac; it is never committed.")
+    else:
+        say("Nothing recorded.")
 
 
 def cmd_releasable(args) -> None:
@@ -3101,6 +3296,12 @@ def main() -> int:
     p = sub.add_parser(
         "releasable", help="apps this machine can build and release, as JSON")
     p.set_defaults(func=cmd_releasable)
+
+    p = sub.add_parser(
+        "discover", help="find project folders for your apps that have none")
+    p.add_argument("--all", action="store_true",
+                   help="include apps published by other people")
+    p.set_defaults(func=cmd_discover)
 
     p = sub.add_parser(
         "prompt", help="print a paste-into-Claude prompt to make an app publishable")

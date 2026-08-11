@@ -79,53 +79,6 @@ enum LocalSources {
                 as? [String: [String: String]] else { return [:] }
         return raw
     }
-
-    /// Work out an app's project folder from the bundle someone just published,
-    /// and remember it. Nobody is asked anything.
-    ///
-    /// The path already says where the project is: a bundle at
-    /// ~/My Apps/Cadence/build/Cadence.app was built by ~/My Apps/Cadence. So the
-    /// act of publishing teaches the store what a folder picker was asking for -
-    /// and a picker does not scale, because it makes every person answer, for
-    /// every app, a question their own filesystem already answered.
-    ///
-    /// Only records when a build.sh is found, because that is what can rebuild the
-    /// app later. That also rules out the paths that are not projects: dragging
-    /// from /Applications or Xcode's DerivedData finds no build script and teaches
-    /// nothing, which is the correct outcome rather than a special case.
-    @discardableResult
-    static func learn(repo: String, appId: String, bundlePath: String) -> Bool {
-        let fm = FileManager.default
-        var folder = (bundlePath as NSString).deletingLastPathComponent
-
-        // Up a few levels at most: build/, .build/release/, dist/ and similar. Any
-        // further and a stray build.sh in a parent folder starts looking like this
-        // app's project.
-        for _ in 0..<4 {
-            if fm.fileExists(atPath: (folder as NSString)
-                                .appendingPathComponent("build.sh")) {
-                var all = load(repo: repo)
-                // Record where the bundle sits relative to the project, not just
-                // the project. Without it the CLI has to guess by globbing for
-                // *.app and takes the first alphabetically, which is the wrong
-                // one as soon as a project builds more than one bundle.
-                var entry = ["path": folder, "build": "./build.sh"]
-                if bundlePath.hasPrefix(folder + "/") {
-                    entry["bundle"] = String(bundlePath.dropFirst(folder.count + 1))
-                }
-                all[appId] = entry
-                guard let data = try? JSONSerialization.data(withJSONObject: all,
-                                                            options: [.prettyPrinted])
-                else { return false }
-                try? data.write(to: URL(fileURLWithPath: path(repo: repo)))
-                return true
-            }
-            let up = (folder as NSString).deletingLastPathComponent
-            if up == folder || up == "/" { break }
-            folder = up
-        }
-        return false
-    }
 }
 
 /// Where QStore put an app, remembered at install time.

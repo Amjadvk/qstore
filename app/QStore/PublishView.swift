@@ -23,6 +23,7 @@ final class PublishModel: ObservableObject {
     /// Ids this Mac can build from source, from `qstore releasable`.
     @Published var localReleasable: [String] = []
     @Published var askedLocalReleasable = false
+    @Published var discovering = false
     @Published var releaseAppId = ""
     @Published var releaseVersion = ""
     @Published var bundlePath: String = ""
@@ -174,6 +175,25 @@ final class PublishModel: ObservableObject {
         }
         return (config("user.name"), config("user.email"))
     }()
+
+    /// Ask the store tools to find project folders for apps that have none.
+    ///
+    /// Syncs the checkout first, because this leans on a command the tools only
+    /// gained recently - the app updates itself while the checkout waits for a
+    /// pull, and that gap has produced two confusing failures already.
+    func discoverProjects() {
+        guard let repo = Self.repoPath, !discovering else { return }
+        discovering = true
+        Task { [self] in
+            _ = await Self.syncCheckout(repo: repo)
+            _ = await Self.capture(repo: repo, args: ["discover"])
+            await MainActor.run {
+                discovering = false
+                askedLocalReleasable = false
+                loadLocalReleasable()
+            }
+        }
+    }
 
     /// Record how this person is credited. Writes git's global identity, since
     /// that is what `ship` reads when it stamps a publisher on a release -
@@ -346,15 +366,11 @@ final class PublishModel: ObservableObject {
             finished = true
             succeeded = result
 
-            // Publishing is the one moment we know both the app and the folder it
-            // was built in, so learn it here instead of asking. From now on this
-            // app can be built and published in one step, and no setup step is
-            // ever shown to anyone.
-            if result, !bundlePath.isEmpty,
-               let id = releaseAppId.isEmpty
-                    ? Self.publishedId(repo: repo, bundlePath: bundlePath)
-                    : releaseAppId {
-                LocalSources.learn(repo: repo, appId: id, bundlePath: bundlePath)
+            // `ship` records where this was built, so one-step releases start
+            // working by themselves. Deliberately not duplicated here: two
+            // implementations of the same rule is how the app came to look for
+            // build.sh while a project used build-app.sh.
+            if result {
                 askedLocalReleasable = false
                 loadLocalReleasable()
             }
@@ -508,6 +524,25 @@ struct PublishView: View {
         return (store.catalog?.apps ?? []).filter { ids.contains($0.id) }
     }
 
+    /// Your apps that this Mac cannot build yet.
+    private var missingOwnApps: Int {
+        (store.catalog?.apps ?? []).filter {
+            model.isMine($0) && !model.localReleasable.contains($0.id)
+        }.count
+    }
+
+    /// One button for all of them, rather than a folder picker per app - which is
+    /// the shape this took first, and does not survive a store with twenty apps.
+    /// It matches projects to apps by bundle identifier, so nobody is asked to
+    /// point at anything.
+    @ViewBuilder private var findProjectsButton: some View {
+        Button(model.discovering ? "Looking…" : "Find my projects") {
+            model.discoverProjects()
+        }
+        .font(.system(size: 11.5))
+        .disabled(model.discovering)
+    }
+
     /// Who this release will be credited to, and a way to correct it.
     ///
     /// Setup asks for this, but setup only appears before the store folder
@@ -573,8 +608,11 @@ struct PublishView: View {
                              + "built it, so next time it can do the building too.")
                             .font(.system(size: 12.5)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        Button("Publish a build") { model.mode = .newApp }
-                            .padding(.top, 2)
+                        HStack(spacing: 8) {
+                            Button("Publish a build") { model.mode = .newApp }
+                            findProjectsButton
+                        }
+                        .padding(.top, 2)
                     }
                 } else {
                     Text("Pick an app. It gets built from source and published — "
@@ -590,6 +628,15 @@ struct PublishView: View {
                     }
                     .background(Color.primary.opacity(0.045),
                                 in: RoundedRectangle(cornerRadius: 11))
+
+                    if missingOwnApps > 0 {
+                        HStack(spacing: 8) {
+                            Text("\(missingOwnApps) of your apps "
+                                 + "\(missingOwnApps == 1 ? "is" : "are") missing here.")
+                                .font(.system(size: 11.5)).foregroundStyle(.tertiary)
+                            findProjectsButton
+                        }
+                    }
 
 
                     if let picked = releasable.first(where: { $0.id == model.releaseAppId }) {
