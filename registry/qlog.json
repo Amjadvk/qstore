@@ -21,6 +21,19 @@
       "notes": "Initial release.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.0.1",
+      "build": "3",
+      "date": "2026-08-11T16:17:23+00:00",
+      "file": "qlog-1.0.1.zip",
+      "length": 4051822,
+      "sha256": "2cd5cb134e20c39f4fd27b90854b73b56f83012fcf2aec44fd3efb000b276824",
+      "edSignature": "wi62y9d4ZxZ+GMcQM4Ui+tZS0Kz2C4Aj9cqU3QmxGhOU8wamNqEZxgspDop/105QmDzQcL65y9pBmee+UNVdAg==",
+      "minimumSystemVersion": "14.0",
+      "notes": "-Fixed a blank screen on launch; QLog now shows a connecting state and remembers you're signed in.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ],
   "icon": "icons/qlog.png"
