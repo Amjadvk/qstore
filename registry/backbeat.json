@@ -1,0 +1,27 @@
+{
+  "id": "backbeat",
+  "name": "Backbeat",
+  "tagline": "Now Playing (Apple Music & Spotify) \u2014 live title/artist/art, smooth elapsed time, play/pause/next/prev/shuffle/favorite, with a fallback so a chat ding never blanks it 8 skins + collapsed mode \u2014 Modern, Retro Cassette, Glass Vinyl, Mixtape, Retro Modern, Voice Memo, Tube Compressor, Hi-Fi; consistent controls and menus across all Live audio waveform \u2014 real system-audio spectrum; toggleable off (frees the menu-bar recording indicator), with a per-track animated fallback that can also be turned fully still Claude FM \u2014 background lo-fi radio, in-place pause/resume, click-anywhere play/pause, station picker + custom YouTube URLs Claude companion \u2014 animated status mascot + a \"needs input\" nudge (toggleable) Also \u2014 optional frosted translucent background, global hotkeys, auto-dim when idle, volume/mute, and automatic updates via Sparkle",
+  "description": "Now Playing (Apple Music & Spotify) \u2014 live title/artist/art, smooth elapsed time, play/pause/next/prev/shuffle/favorite, with a fallback so a chat ding never blanks it\n8 skins + collapsed mode \u2014 Modern, Retro Cassette, Glass Vinyl, Mixtape, Retro Modern, Voice Memo, Tube Compressor, Hi-Fi; consistent controls and menus across all\nLive audio waveform \u2014 real system-audio spectrum; toggleable off (frees the menu-bar recording indicator), with a per-track animated fallback that can also be turned fully still\nClaude FM \u2014 background lo-fi radio, in-place pause/resume, click-anywhere play/pause, station picker + custom YouTube URLs\nClaude companion \u2014 animated status mascot + a \"needs input\" nudge (toggleable)\nAlso \u2014 optional frosted translucent background, global hotkeys, auto-dim when idle, volume/mute, and automatic updates via Sparkle",
+  "category": "Utilities",
+  "author": "Akhil Chandran",
+  "authorEmail": "akhil.chandran.thottathil@gmail.com",
+  "repository": "",
+  "bundleId": "com.qburst.backbeat",
+  "releases": [
+    {
+      "version": "1.1",
+      "build": "2608111238",
+      "date": "2026-08-11T07:09:56+00:00",
+      "file": "backbeat-1.1.zip",
+      "length": 3990517,
+      "sha256": "44b46ecaa7ba5649319a0b744166c58b5d917dbe241bbd66eb9ab00e32733b42",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "Initial release",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    }
+  ],
+  "icon": "icons/backbeat.png"
+}
