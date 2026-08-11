@@ -4,7 +4,7 @@
   "tagline": "A miniature Claude Code in your menu bar and the macOS widget gallery: pick a model, pick a reasoning effort, dictate a prompt, and watch your real usage limits.",
   "description": "A miniature Claude Code in your menu bar and the macOS widget gallery: pick a model, pick a reasoning effort, dictate a prompt, and watch your real usage limits.",
   "category": "Utilities",
-  "author": "abu-thahir1989",
+  "author": "Abu Thahir",
   "authorEmail": "166374234+abu-thahir1989@users.noreply.github.com",
   "repository": "",
   "bundleId": "com.qburst.claudecoderemote",
@@ -19,7 +19,7 @@
       "edSignature": "xdRcMf+qvZnKXIbKVmnmWxRCnuTE8mvMSRBql4A0Lc/9/BQA5QTW0RQoDEr1Mpf5ggpcpToVtMjaC6RsZUe1BQ==",
       "minimumSystemVersion": "14.0",
       "notes": "Version 1",
-      "publishedBy": "abu-thahir1989",
+      "publishedBy": "Abu Thahir",
       "publishedByEmail": "166374234+abu-thahir1989@users.noreply.github.com"
     }
   ],
