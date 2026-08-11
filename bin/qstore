@@ -1657,8 +1657,16 @@ def cmd_release(args) -> None:
     if proc.returncode != 0:
         raise Fail(f"Build failed in {project} (exit {proc.returncode}).")
 
-    bundle = project / source.get("bundle", "")
-    if not bundle.is_dir():
+    # An empty "bundle" must never be treated as "the project folder itself is
+    # the bundle" - project / "" is just project, which is always a directory,
+    # so that check would trivially pass and hand back the project folder
+    # instead of searching for the built .app. That is exactly what happened
+    # to a source learned automatically (see LocalSources.learn in the app),
+    # which records path and build but not bundle: it silently "built" the
+    # project folder, then failed with a plist error naming the folder itself.
+    bundle_name = source.get("bundle") or ""
+    bundle = (project / bundle_name) if bundle_name else None
+    if bundle is None or not bundle.is_dir():
         found = sorted(project.glob("*.app")) or sorted(project.glob("*/*.app"))
         if not found:
             raise Fail(f"Built, but no .app found under {project}.")

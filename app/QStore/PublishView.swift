@@ -158,7 +158,7 @@ final class PublishModel: ObservableObject {
     /// This Mac's git identity, which is how the store credits a publisher. Read
     /// from git itself rather than a qstore subcommand, so it cannot go missing
     /// when the checkout is older than the app.
-    private(set) lazy var gitIdentity: (name: String, email: String) = {
+    lazy var gitIdentity: (name: String, email: String) = {
         func config(_ key: String) -> String {
             let p = Process()
             p.executableURL = URL(fileURLWithPath: "/usr/bin/git")
@@ -174,6 +174,26 @@ final class PublishModel: ObservableObject {
         }
         return (config("user.name"), config("user.email"))
     }()
+
+    /// Record how this person is credited. Writes git's global identity, since
+    /// that is what `ship` reads when it stamps a publisher on a release -
+    /// a QStore-only name would just disagree with it.
+    func saveIdentity(name: String, email: String) {
+        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let e = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !n.isEmpty else { return }
+        func set(_ key: String, _ value: String) {
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+            p.arguments = ["config", "--global", key, value]
+            try? p.run()
+            p.waitUntilExit()
+        }
+        set("user.name", n)
+        if !e.isEmpty { set("user.email", e) }
+        gitIdentity = (n, e.isEmpty ? gitIdentity.email : e)
+        objectWillChange.send()
+    }
 
     func isMine(_ app: StoreApp) -> Bool {
         let id = gitIdentity
@@ -425,6 +445,9 @@ struct PublishView: View {
     @State private var repoPath = PublishModel.repoPath ?? ""
     @State private var dropTargeted = false
     @State private var diagnosticsCopied = false
+    @State private var editingCredit = false
+    @State private var creditName = ""
+    @State private var creditEmail = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -462,6 +485,8 @@ struct PublishView: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 14)
 
+                creditLine
+
                 if model.mode == .update { updateForm } else { form }
             }
         }
@@ -481,6 +506,58 @@ struct PublishView: View {
     private var releasable: [StoreApp] {
         let ids = model.localReleasable
         return (store.catalog?.apps ?? []).filter { ids.contains($0.id) }
+    }
+
+    /// Who this release will be credited to, and a way to correct it.
+    ///
+    /// Setup asks for this, but setup only appears before the store folder
+    /// exists - so anyone whose git name was already set got credited silently
+    /// and had nowhere to change it afterwards. Shown on every publish because
+    /// this is the moment it gets written into the store.
+    private var creditLine: some View {
+        HStack(spacing: 6) {
+            Text("Publishing as")
+                .font(.system(size: 11.5)).foregroundStyle(.tertiary)
+            Text(model.gitIdentity.name.isEmpty ? "nobody — set a name"
+                                                : model.gitIdentity.name)
+                .font(.system(size: 11.5, weight: .medium))
+                .foregroundStyle(model.gitIdentity.name.isEmpty ? .orange : .secondary)
+            Button("Change…") { editingCredit = true }
+                .buttonStyle(.borderless)
+                .font(.system(size: 11.5))
+            Spacer()
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+        .popover(isPresented: $editingCredit, arrowEdge: .bottom) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("How should your apps be credited?")
+                    .font(.system(size: 12.5, weight: .medium))
+                Text("This name appears on every app you publish.")
+                    .font(.system(size: 11)).foregroundStyle(.tertiary)
+                TextField("Your name", text: $creditName).textFieldStyle(.roundedBorder)
+                TextField("you@qburst.com", text: $creditEmail)
+                    .textFieldStyle(.roundedBorder)
+                HStack {
+                    Button("Save") {
+                        model.saveIdentity(name: creditName, email: creditEmail)
+                        editingCredit = false
+                    }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(creditName.trimmingCharacters(in: .whitespaces).isEmpty)
+                    Button("Cancel") { editingCredit = false }
+                }
+            }
+            .padding(14)
+            .frame(width: 260)
+        }
+        // Single-argument onChange: the two-argument form is macOS 14, and this
+        // app targets 13.
+        .onChange(of: editingCredit) { opening in
+            guard opening else { return }
+            creditName = model.gitIdentity.name
+            creditEmail = model.gitIdentity.email
+        }
     }
 
     private var updateForm: some View {

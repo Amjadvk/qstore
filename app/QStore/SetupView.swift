@@ -23,6 +23,12 @@ final class SetupModel: ObservableObject {
     @Published var checking = false
     @Published var openedTerminal = false
     @Published var access: RepoAccess = .none
+    /// What git currently reports, so the credit fields start filled in rather
+    /// than blank. Someone who already has a git name never saw this panel ask,
+    /// and got credited with whatever that name happened to be.
+    @Published var gitName = ""
+    @Published var gitEmail = ""
+    @Published var savedIdentity = false
 
     /// How this Mac can reach the repo, if at all.
     enum RepoAccess: Equatable {
@@ -80,6 +86,8 @@ final class SetupModel: ObservableObject {
 
         let name = Self.gitConfig("user.name")
         let email = Self.gitConfig("user.email")
+        gitName = name
+        gitEmail = email
 
         var built: [SetupStep] = [
             SetupStep(id: "crypto", label: "Signing library",
@@ -218,6 +226,24 @@ final class SetupModel: ObservableObject {
             .text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// Set how this person is credited. Writes git's global identity, because
+    /// that is what the store reads when it records a publisher - keeping a
+    /// separate QStore-only name would leave the two disagreeing.
+    ///
+    /// Done here rather than in the Terminal script: it needs no password and no
+    /// browser, so sending someone to a terminal for it is busywork.
+    func saveIdentity(name: String, email: String) async {
+        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let e = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !n.isEmpty else { return }
+        Self.run("/usr/bin/git", ["config", "--global", "user.name", n])
+        if !e.isEmpty {
+            Self.run("/usr/bin/git", ["config", "--global", "user.email", e])
+        }
+        savedIdentity = true
+        await refresh()
+    }
+
     @discardableResult
     private static func run(_ launch: String, _ args: [String]) -> (status: Int32, text: String) {
         let process = Process()
@@ -240,6 +266,14 @@ struct SetupView: View {
     @StateObject private var model = SetupModel()
     @State private var name = ""
     @State private var email = ""
+
+    /// True once the fields differ from what git reports, which is when there is
+    /// something to save.
+    private var identityChanged: Bool {
+        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let e = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        return n != model.gitName || e != model.gitEmail
+    }
 
     var body: some View {
         ScrollView {
@@ -274,13 +308,29 @@ struct SetupView: View {
                 .background(Color.primary.opacity(0.045),
                             in: RoundedRectangle(cornerRadius: 9))
 
-                if model.missing.contains(where: { $0.id == "identity" }) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("How should your apps be credited?")
-                            .font(.system(size: 12.5, weight: .medium))
-                        TextField("Your name", text: $name).textFieldStyle(.roundedBorder)
-                        TextField("you@qburst.com", text: $email)
-                            .textFieldStyle(.roundedBorder)
+                // Always shown, pre-filled with git's identity. It used to appear
+                // only when git had no name at all, so anyone who already had one
+                // was credited with it silently and never got asked - which is
+                // how a publisher ends up listed under a name they did not pick.
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("How should your apps be credited?")
+                        .font(.system(size: 12.5, weight: .medium))
+                    Text("This name appears on every app you publish.")
+                        .font(.system(size: 11.5)).foregroundStyle(.tertiary)
+                    TextField("Your name", text: $name).textFieldStyle(.roundedBorder)
+                    TextField("you@qburst.com", text: $email)
+                        .textFieldStyle(.roundedBorder)
+                    if identityChanged {
+                        HStack(spacing: 8) {
+                            Button("Save name") {
+                                Task { await model.saveIdentity(name: name, email: email) }
+                            }
+                            .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                            if model.savedIdentity {
+                                Text("Saved").font(.system(size: 11.5))
+                                    .foregroundStyle(.green)
+                            }
+                        }
                     }
                 }
 
@@ -322,6 +372,10 @@ struct SetupView: View {
             model.repoSlug = (store.catalog?.store.repository ?? "")
                 .replacingOccurrences(of: "https://github.com/", with: "")
             await model.refresh()
+            // Start from whatever git already says, so the fields show the name
+            // that would actually be used rather than an empty box.
+            if name.isEmpty { name = model.gitName }
+            if email.isEmpty { email = model.gitEmail }
         }
     }
 }

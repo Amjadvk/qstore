@@ -105,7 +105,15 @@ enum LocalSources {
             if fm.fileExists(atPath: (folder as NSString)
                                 .appendingPathComponent("build.sh")) {
                 var all = load(repo: repo)
-                all[appId] = ["path": folder, "build": "./build.sh"]
+                // Record where the bundle sits relative to the project, not just
+                // the project. Without it the CLI has to guess by globbing for
+                // *.app and takes the first alphabetically, which is the wrong
+                // one as soon as a project builds more than one bundle.
+                var entry = ["path": folder, "build": "./build.sh"]
+                if bundlePath.hasPrefix(folder + "/") {
+                    entry["bundle"] = String(bundlePath.dropFirst(folder.count + 1))
+                }
+                all[appId] = entry
                 guard let data = try? JSONSerialization.data(withJSONObject: all,
                                                             options: [.prettyPrinted])
                 else { return false }
