@@ -5,7 +5,7 @@
   "description": "A miniature Claude Code in your menu bar and the macOS widget gallery: pick a model, pick a reasoning effort, dictate a prompt, and watch your real usage limits.",
   "category": "Utilities",
   "author": "Abu Thahir",
-  "authorEmail": "166374234+abu-thahir1989@users.noreply.github.com",
+  "authorEmail": "abuthahir@qburst.com",
   "repository": "",
   "bundleId": "com.qburst.claudecoderemote",
   "releases": [
