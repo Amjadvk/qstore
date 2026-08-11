@@ -1,0 +1,27 @@
+{
+  "id": "claudopia",
+  "name": "Claudopia",
+  "tagline": "A miniature Claude Code in your menu bar and the macOS widget gallery: pick a model, pick a reasoning effort, dictate a prompt, and watch your real usage limits.",
+  "description": "A miniature Claude Code in your menu bar and the macOS widget gallery: pick a model, pick a reasoning effort, dictate a prompt, and watch your real usage limits.",
+  "category": "Utilities",
+  "author": "abu-thahir1989",
+  "authorEmail": "166374234+abu-thahir1989@users.noreply.github.com",
+  "repository": "",
+  "bundleId": "com.qburst.claudecoderemote",
+  "releases": [
+    {
+      "version": "1.1.0",
+      "build": "2608111159",
+      "date": "2026-08-11T09:17:46+00:00",
+      "file": "claudopia-1.1.0.zip",
+      "length": 2337986,
+      "sha256": "0717640016f29fcaf23ce3373d32a7f689ddb7ef66e49edff42ecf6b80fea616",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "Version 1",
+      "publishedBy": "abu-thahir1989",
+      "publishedByEmail": "166374234+abu-thahir1989@users.noreply.github.com"
+    }
+  ],
+  "icon": "icons/claudopia.png"
+}
