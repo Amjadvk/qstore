@@ -34,6 +34,19 @@
       "notes": "-Fixed a blank screen on launch; QLog now shows a connecting state and remembers you're signed in.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.1",
+      "build": "8",
+      "date": "2026-08-11T16:59:57+00:00",
+      "file": "qlog-1.1.zip",
+      "length": 4113336,
+      "sha256": "1f4a04b86a0e0d83bf1efa9f4d58302c1f063648c7200ee5d4694f7421b3f54c",
+      "edSignature": "JkFrwaUDugnKKltzM8P1CysD/6gTlYvj9AVIiUbath6W/P2c3AHSNkMpBWmM7KZiK7H8aIDRTHJ0fpAyDGmiDA==",
+      "minimumSystemVersion": "14.0",
+      "notes": "-Calendar rings \u2014 Complete days get a full green ring and a green bold number; partial days show the true fraction; empty weekdays get a hollow amber ring\n-Per-date progress under the Hours field \u2014 follows the selected date, so picking a partial day from the calendar tells you what that day still needs",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ],
   "icon": "icons/qlog.png"
