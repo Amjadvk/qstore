@@ -16,7 +16,7 @@
       "file": "dragminder-1.0.0.zip",
       "length": 2999884,
       "sha256": "98098d15cf69ec3d929b28f58a789dd212c12a7c38196840dd3f88fbf0233a9c",
-      "edSignature": "",
+      "edSignature": "VddJjwFmdirQkelzmA+q9dCFtYfb9uUQbZSk/yR7iVSy2rhby063qgfgVOZE3QNyUoJ8c8JGbzdieMUALlsLCQ==",
       "minimumSystemVersion": "13.0",
       "notes": "First release on QStore.\n\n- Drag-to-create timers from the menu bar icon, in any direction, with\n  scroll-wheel fine-tuning and an \u2325 clock mode for picking an exact end time.\n- Two-way sync with a \"Dragminder\" list in Apple Reminders, with an optional\n  Urgent flag so a timer can ring on your iPhone too.\n- Pause, resume, extend, and snooze from the notification or the reminders\n  list, plus one-click presets for your most-used durations.\n- Global quick-entry hotkey (\u2303\u2325\u2318T) that understands plain text like\n  \"15 coffee\" or \"at 3pm standup\".\n- Adaptive light/dark UI, with an optional neon accent theme.\n- In-app updates via Sparkle.",
       "publishedBy": "Akhil Chandran",
