@@ -93,6 +93,19 @@
       "notes": "-Mic icon fills with your voice level so you can see it's transmitting\n-Clear message if the microphone can't be opened\n-Other minor bug fixes",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "0.1.6",
+      "build": "2608120652",
+      "date": "2026-08-12T01:22:51+00:00",
+      "file": "workie-talkie-0.1.6.zip",
+      "length": 1587353,
+      "sha256": "038248d8cb806dad792f9b98204fbdae0b24b9062fd21b5d230c60c4c4b1c72a",
+      "edSignature": "0zuQQxZ+K10hRjGxCN0AA1dHyEnVnqMsOrWxmvqFnOGIn5dRNLU44XbDkgEp2JNrk0qHLv9QTi9A+vijKHwUCg==",
+      "minimumSystemVersion": "13.0",
+      "notes": "- \u201c\ud83d\udd0a Somone is talking\" now pops up by the menu-bar\n- Added a reset button to clear the data and cache\n- Bug fixes.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
