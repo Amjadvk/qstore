@@ -3,11 +3,14 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>              <string>QStore Updater</string>
+    <!-- What macOS shows on the notification and in System Settings. The store
+         is what people know; "QStore Updater" would look like a stray process. -->
+    <key>CFBundleDisplayName</key>       <string>QStore</string>
     <key>CFBundleExecutable</key>        <string>QStore Updater</string>
     <key>CFBundleIdentifier</key>        <string>com.qburst.qstore.updater</string>
     <key>CFBundlePackageType</key>       <string>APPL</string>
     <key>CFBundleShortVersionString</key><string>1.0.0</string>
-    <key>CFBundleVersion</key>           <string>2608120637</string>
+    <key>CFBundleVersion</key>           <string>2608120647</string>
     <key>LSMinimumSystemVersion</key>    <string>13.0</string>
     <key>QStoreBaseURL</key>             <string>https://qstore.pages.dev</string>
 

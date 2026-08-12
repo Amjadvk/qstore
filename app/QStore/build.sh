@@ -95,6 +95,9 @@ cat > "$HELPER/Contents/Info.plist" <<HPLIST
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>              <string>QStore Updater</string>
+    <!-- What macOS shows on the notification and in System Settings. The store
+         is what people know; "QStore Updater" would look like a stray process. -->
+    <key>CFBundleDisplayName</key>       <string>QStore</string>
     <key>CFBundleExecutable</key>        <string>QStore Updater</string>
     <key>CFBundleIdentifier</key>        <string>com.qburst.qstore.updater</string>
     <key>CFBundlePackageType</key>       <string>APPL</string>

@@ -1,7 +1,6 @@
 import Foundation
 import SwiftUI
 import AppKit
-import UserNotifications
 import ServiceManagement
 
 /// Turning background update notifications on and off.
@@ -31,29 +30,16 @@ enum UpdateNotifications {
         guard !UserDefaults.standard.bool(forKey: key) else { return }
         UserDefaults.standard.set(true, forKey: key)
 
-        Task {
-            // The prompt appears once, here. Everything below is harmless if it
-            // is declined: the login item simply has nothing to announce.
-            _ = await requestPermission()
-            await MainActor.run {
-                enabled = true
-                setLoginItem(true)
-                launchHelperNow()
-            }
-        }
-    }
-
-    static func requestPermission() async -> Bool {
-        await withCheckedContinuation { continuation in
-            UNUserNotificationCenter.current()
-                .requestAuthorization(options: [.alert, .sound]) { granted, _ in
-                    continuation.resume(returning: granted)
-                }
-        }
+        enabled = true
+        setLoginItem(true)
     }
 
     /// Registered against the bundled helper rather than a path, so it keeps
     /// working after the store replaces itself during a self-update.
+    ///
+    /// launchd starts it at the next login. It cannot be started before then:
+    /// apps in Contents/Library/LoginItems carry a launch constraint, and macOS
+    /// kills anything that tries to start one by other means.
     @discardableResult
     static func setLoginItem(_ on: Bool) -> String? {
         let service = SMAppService.loginItem(identifier: helperId)
@@ -69,15 +55,9 @@ enum UpdateNotifications {
         }
     }
 
-    /// Start it now, so turning this on does not mean waiting for a reboot to
-    /// find out whether it works.
-    static func launchHelperNow() {
-        let helper = Bundle.main.bundleURL
-            .appendingPathComponent("Contents/Library/LoginItems/QStore Updater.app")
-        guard FileManager.default.fileExists(atPath: helper.path) else { return }
-        let config = NSWorkspace.OpenConfiguration()
-        config.activates = false
-        NSWorkspace.shared.openApplication(at: helper, configuration: config)
+    static var isHelperRunning: Bool {
+        NSWorkspace.shared.runningApplications
+            .contains { $0.bundleIdentifier == helperId }
     }
 
     static func stopHelper() {

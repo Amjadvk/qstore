@@ -86,6 +86,12 @@ final class Watcher: NSObject, NSApplicationDelegate, UNUserNotificationCenterDe
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         UNUserNotificationCenter.current().delegate = self
+
+        // Asked for here, by the process that actually posts them. Notification
+        // authorization is granted per bundle identifier, so the store asking on
+        // this helper's behalf granted permission to the wrong app.
+        UNUserNotificationCenter.current()
+            .requestAuthorization(options: [.alert, .sound]) { _, _ in }
         Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { _ in
             Task { await self.check() }
         }
