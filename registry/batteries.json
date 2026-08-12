@@ -1,0 +1,27 @@
+{
+  "id": "batteries",
+  "name": "Batteries",
+  "tagline": "Batteries shows battery levels for your Mac and every device connected to it \u2014 iPhone, iPad, Apple Watch, AirPods, and other Bluetooth accessories \u2014 right from the menu bar.",
+  "description": "Batteries shows battery levels for your Mac and every device connected to it \u2014 iPhone, iPad, Apple Watch, AirPods, and other Bluetooth accessories \u2014 right from the menu bar.\n\nIt reads your Mac's own battery via IOKit, nearby Apple devices via Bluetooth Continuity (no cable needed), and \u2014 with libimobiledevice \u2014 precise iPhone/iPad percentages over USB or Wi-Fi. Low-battery and full-charge notifications are per-device, a 24-hour history graph tracks each device, and the menu bar icon fills to your Mac's actual charge and turns red when critical.",
+  "category": "Utilities",
+  "author": "Akhil Chandran",
+  "authorEmail": "akhil.chandran.thottathil@gmail.com",
+  "repository": "",
+  "bundleId": "com.akhilchandran.batteries",
+  "releases": [
+    {
+      "version": "1.0",
+      "build": "1",
+      "date": "2026-08-12T15:56:51+00:00",
+      "file": "batteries-1.0.zip",
+      "length": 1357923,
+      "sha256": "ae6e765ae1570d803f45c303ba5a034b6932b8d1966fe08d2baaafc6deb9a634",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "First QStore release. Menu bar battery levels for your Mac, iPhone, iPad, Apple Watch, AirPods, and other Bluetooth accessories \u2014 including devices connected only via Bluetooth Continuity, no cable required. Low-battery and full-charge notifications with per-device muting, a 24-hour history graph, a proportional menu bar icon that turns red when critical, and automatic updates.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    }
+  ],
+  "icon": "icons/batteries.png"
+}
