@@ -428,6 +428,7 @@ struct RootView: View {
                         Image(systemName: "arrow.clockwise")
                     }
                     .help("Refresh the catalog")
+                    NotifyToggle()
                     Button {
                         showPublish = true
                     } label: {
@@ -521,6 +522,10 @@ extension Notification.Name {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func application(_ application: NSApplication, open urls: [URL]) {
+        // The updater hands off here by opening a qstore:// link, so this has to
+        // come forward from behind whatever the person was actually doing.
+        if #available(macOS 14.0, *) { NSApp.activate() }
+        else { NSApp.activate(ignoringOtherApps: true) }
         for url in urls {
             NotificationCenter.default.post(name: .qstoreOpenURL, object: url)
         }

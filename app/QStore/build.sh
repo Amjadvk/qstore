@@ -23,7 +23,7 @@ echo "Compiling…"
 swiftc -O -parse-as-library \
     -target arm64-apple-macos13.0 \
     -o "$APP/Contents/MacOS/QStore" \
-    Model.swift Diagnostics.swift Installer.swift DetailView.swift SetupView.swift PublishView.swift main.swift
+    Model.swift Diagnostics.swift Updates.swift Installer.swift DetailView.swift SetupView.swift PublishView.swift main.swift
 
 # The store's own logo, reused as the app icon.
 if [ -f ../../Logo/Dark.png ]; then
@@ -74,6 +74,45 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict>
 </plist>
 PLIST
+
+# The background updater, a separate app inside this one.
+#
+# Separate because the two want opposite things from macOS: the store is an
+# ordinary app with a Dock icon and a menu bar, while this must have neither.
+# Making one app switch between the two was unreliable - the store's window
+# vanished the next time focus changed - so they are two processes.
+HELPER="$APP/Contents/Library/LoginItems/QStore Updater.app"
+mkdir -p "$HELPER/Contents/MacOS"
+
+swiftc -O -parse-as-library \
+    -target arm64-apple-macos13.0 \
+    -o "$HELPER/Contents/MacOS/QStore Updater" \
+    Updater/main.swift
+
+cat > "$HELPER/Contents/Info.plist" <<HPLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>              <string>QStore Updater</string>
+    <key>CFBundleExecutable</key>        <string>QStore Updater</string>
+    <key>CFBundleIdentifier</key>        <string>com.qburst.qstore.updater</string>
+    <key>CFBundlePackageType</key>       <string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+    <key>CFBundleVersion</key>           <string>${BUILD}</string>
+    <key>LSMinimumSystemVersion</key>    <string>13.0</string>
+    <key>QStoreBaseURL</key>             <string>${STORE_URL}</string>
+
+    <!-- No Dock icon, no menu bar, nothing in the app switcher. -->
+    <key>LSUIElement</key>               <true/>
+    <key>LSBackgroundOnly</key>          <false/>
+</dict>
+</plist>
+HPLIST
+
+# Nested code is signed before the app that contains it: the outer signature
+# seals this bundle, so signing it afterwards would invalidate the outer one.
+codesign --force --sign - "$HELPER"
 
 # Sign the bundle, last, once everything is in place - a signature seals the
 # contents, so anything added afterwards invalidates it.
