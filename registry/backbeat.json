@@ -29,7 +29,7 @@
       "file": "backbeat-1.2.zip",
       "length": 4002919,
       "sha256": "b1cdbf52bb90bc53febcbca4d6edf90d08ae57caa0f0e31f0a938f8d5d87cab0",
-      "edSignature": "",
+      "edSignature": "2tgXKuargCx3ywOTEwAw0DIsj4lqai7gDBg+o65/qJBixxiM7Pde3D+CKIf5PXCawq9Uklp1a6vItmrVABW+Dw==",
       "minimumSystemVersion": "13.0",
       "notes": "Support for live audio form",
       "publishedBy": "Akhil Chandran",
