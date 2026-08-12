@@ -1,0 +1,27 @@
+{
+  "id": "powerdeck",
+  "name": "PowerDeck",
+  "tagline": "First QStore release.",
+  "description": "First QStore release. Menu bar battery levels for your Mac, iPhone, iPad, Apple Watch, AirPods, and other Bluetooth accessories \u2014 including devices connected only via Bluetooth Continuity, no cable required. Low-battery and full-charge notifications with per-device muting, a 24-hour history graph, a proportional menu bar icon that turns red when critical, and automatic updates.",
+  "category": "Utilities",
+  "author": "Akhil Chandran",
+  "authorEmail": "akhil.chandran.thottathil@gmail.com",
+  "repository": "",
+  "bundleId": "com.akhilchandran.powerdeck",
+  "releases": [
+    {
+      "version": "1.0",
+      "build": "1",
+      "date": "2026-08-12T16:37:32+00:00",
+      "file": "powerdeck-1.0.zip",
+      "length": 1252609,
+      "sha256": "b8dbb74f09948e6e02fd078e89a4a438de9f7bc7bd4dfb7e2e94a218f134df6f",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    }
+  ],
+  "icon": "icons/powerdeck.png"
+}
