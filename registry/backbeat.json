@@ -34,6 +34,19 @@
       "notes": "Support for live audio form",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.3",
+      "build": "2608121821",
+      "date": "2026-08-12T12:51:29+00:00",
+      "file": "backbeat-1.3.zip",
+      "length": 4002905,
+      "sha256": "3e9246d6f12fb795d5de11d8ca4b5c238754e99b453bec46bdc5a8de1a54fe53",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "Claude FM now loops continuously instead of stopping on YouTube's end screen, and clicking the video reliably plays and pauses it\nLive audio waveform \u2014 Screen Recording is asked for only once, and the grant now persists across launches instead of re-prompting every time\nFrosted, translucent \"blur background\" option, and equal-width controls on the Hi-Fi skin",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/backbeat.png"
