@@ -1,8 +1,8 @@
 {
   "id": "backbeat",
   "name": "Backbeat",
-  "tagline": "Now Playing (Apple Music & Spotify) \u2014 live title/artist/art, smooth elapsed time, play/pause/next/prev/shuffle/favorite, with a fallback so a chat ding never blanks it 8 skins + collapsed mode \u2014 Modern, Retro Cassette, Glass Vinyl, Mixtape, Retro Modern, Voice Memo, Tube Compressor, Hi-Fi; consistent controls and menus across all Live audio waveform \u2014 real system-audio spectrum; toggleable off (frees the menu-bar recording indicator), with a per-track animated fallback that can also be turned fully still Claude FM \u2014 background lo-fi radio, in-place pause/resume, click-anywhere play/pause, station picker + custom YouTube URLs Claude companion \u2014 animated status mascot + a \"needs input\" nudge (toggleable) Also \u2014 optional frosted translucent background, global hotkeys, auto-dim when idle, volume/mute, and automatic updates via Sparkle",
-  "description": "Now Playing (Apple Music & Spotify) \u2014 live title/artist/art, smooth elapsed time, play/pause/next/prev/shuffle/favorite, with a fallback so a chat ding never blanks it\n8 skins + collapsed mode \u2014 Modern, Retro Cassette, Glass Vinyl, Mixtape, Retro Modern, Voice Memo, Tube Compressor, Hi-Fi; consistent controls and menus across all\nLive audio waveform \u2014 real system-audio spectrum; toggleable off (frees the menu-bar recording indicator), with a per-track animated fallback that can also be turned fully still\nClaude FM \u2014 background lo-fi radio, in-place pause/resume, click-anywhere play/pause, station picker + custom YouTube URLs\nClaude companion \u2014 animated status mascot + a \"needs input\" nudge (toggleable)\nAlso \u2014 optional frosted translucent background, global hotkeys, auto-dim when idle, volume/mute, and automatic updates via Sparkle",
+  "tagline": "Backbeat is a floating, always-on-top widget that puts your Mac's music controls one glance\u2026",
+  "description": "Backbeat is a floating, always-on-top widget that puts your Mac's music controls one glance away. It mirrors whatever's playing in Apple Music or Spotify \u2014 title, artist, album art, and a live audio-reactive waveform \u2014 with play/pause, skip, shuffle, and favorite built right in. Flip on Claude FM for background lo-fi radio (with a station picker, or paste your own YouTube stream), and watch an animated companion mascot that reflects your Claude desktop app's status, nudging you the moment it needs your input. Pick from 8 skins \u2014 cassette, vinyl, voice memo, tube compressor, Hi-Fi player, and more \u2014 collapse it into a slim pill when you need the space back, and drive it all with global hotkeys. Everything, including the live waveform and idle auto-dim, is switchable from one Settings screen.",
   "category": "Utilities",
   "author": "Akhil Chandran",
   "authorEmail": "akhil.chandran.thottathil@gmail.com",
@@ -19,6 +19,19 @@
       "edSignature": "By2tyKPDLge2i8rzpg7t9b1lh53vkmlHaXs248Z+QzrlBi5X2TBza4t5ySj9QAFQzp1pHUWYrxOEgXj3rHsUCQ==",
       "minimumSystemVersion": "13.0",
       "notes": "Initial release",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.2",
+      "build": "2608120704",
+      "date": "2026-08-12T01:34:06+00:00",
+      "file": "backbeat-1.2.zip",
+      "length": 4002919,
+      "sha256": "b1cdbf52bb90bc53febcbca4d6edf90d08ae57caa0f0e31f0a938f8d5d87cab0",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "Support for live audio form",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
