@@ -1,0 +1,27 @@
+{
+  "id": "dragminder",
+  "name": "Dragminder",
+  "tagline": "A macOS menu bar timer you create with a single drag gesture.",
+  "description": "A macOS menu bar timer you create with a single drag gesture.\n\nClick and hold the menu bar icon, drag in any direction, and release \u2014 the\ntimer starts instantly, no menus or number pickers. A live line shows the\nduration as you drag, with scroll-wheel fine-tuning and an \u2325 clock mode for\npicking an exact \"at 3:05 PM\" end time instead.\n\nEvery timer is mirrored two-way to a \"Dragminder\" list in Apple Reminders, so\nit can ring on your iPhone too \u2014 with an optional Urgent flag for the ones\nthat matter. From the menu bar you get pause, resume, extend, and one-click\npresets for your most-used durations, plus a global quick-entry hotkey\n(\u2303\u2325\u2318T) that understands plain text like \"15 coffee\" or \"at 3pm standup\".\n\nThe whole UI adapts to light and dark mode, with an optional neon accent\ntheme for the drag line.",
+  "category": "Productivity",
+  "author": "Akhil Chandran",
+  "authorEmail": "akhil.chandran.thottathil@gmail.com",
+  "repository": "",
+  "bundleId": "com.akhil.dragminder",
+  "releases": [
+    {
+      "version": "1.0.0",
+      "build": "2608122035",
+      "date": "2026-08-12T15:07:38+00:00",
+      "file": "dragminder-1.0.0.zip",
+      "length": 2999884,
+      "sha256": "98098d15cf69ec3d929b28f58a789dd212c12a7c38196840dd3f88fbf0233a9c",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "First release on QStore.\n\n- Drag-to-create timers from the menu bar icon, in any direction, with\n  scroll-wheel fine-tuning and an \u2325 clock mode for picking an exact end time.\n- Two-way sync with a \"Dragminder\" list in Apple Reminders, with an optional\n  Urgent flag so a timer can ring on your iPhone too.\n- Pause, resume, extend, and snooze from the notification or the reminders\n  list, plus one-click presets for your most-used durations.\n- Global quick-entry hotkey (\u2303\u2325\u2318T) that understands plain text like\n  \"15 coffee\" or \"at 3pm standup\".\n- Adaptive light/dark UI, with an optional neon accent theme.\n- In-app updates via Sparkle.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    }
+  ],
+  "icon": "icons/dragminder.png"
+}
