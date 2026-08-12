@@ -47,6 +47,19 @@
       "notes": "-Calendar rings \u2014 Complete days get a full green ring and a green bold number; partial days show the true fraction; empty weekdays get a hollow amber ring\n-Per-date progress under the Hours field \u2014 follows the selected date, so picking a partial day from the calendar tells you what that day still needs",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.2",
+      "build": "12",
+      "date": "2026-08-12T11:59:12+00:00",
+      "file": "qlog-1.2.zip",
+      "length": 4150055,
+      "sha256": "e41401aa600d771b51fe1ebca919b2c98199c9472b59286066a075c9f2631bf1",
+      "edSignature": "aEedUzEiT1JYCpMULyCKid1tmfsZAasUzAEjlNMUWojVDtn4ONDRbd7RqEzj6re1kdpsyhPTOCijlR8weHv0DA==",
+      "minimumSystemVersion": "14.0",
+      "notes": "App no longer quits on its own \u2014 SwiftUI was terminating it when the card closed, since a menu bar app has no other window\nWindow can't resize past the screen \u2014 \nSign-in screen with a spinner instead of sitting there looking idle while it auto-logs-in\nSign out in Preferences \u2192 Account",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ],
   "icon": "icons/qlog.png"
