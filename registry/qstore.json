@@ -340,6 +340,19 @@
       "notes": "QStore can now tell you when an app you have installed gets a new version. Turn it on with the bell in the toolbar.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.16.0",
+      "build": "2608120638",
+      "date": "2026-08-12T01:08:24+00:00",
+      "file": "qstore-1.16.0.zip",
+      "length": 839151,
+      "sha256": "00bf495cd72935f1c092e4f9b81242ee47de31205908bc2ac57956852ebf346f",
+      "edSignature": "+RUAS89iq0q14I/1z8N8uHcavsyQOXAXzDNeWmI8VsufoPX08rjx4ihyo6o2yAyUc0X4VDJcpp/sPbDVm5EGAA==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Update notifications are now on by default: QStore tells you when an app you have installed gets a new version.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
