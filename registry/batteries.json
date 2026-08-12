@@ -16,7 +16,7 @@
       "file": "batteries-1.0.zip",
       "length": 1357923,
       "sha256": "ae6e765ae1570d803f45c303ba5a034b6932b8d1966fe08d2baaafc6deb9a634",
-      "edSignature": "",
+      "edSignature": "hoRiJKSmZ4bejOV6+bwTzX3YC5UJ/oMxPfhjGNTmEC8DfpBYa3oS2xvyxqvrt9ObnRRONyiwkAykkPDdf6Z/DA==",
       "minimumSystemVersion": "13.0",
       "notes": "First QStore release. Menu bar battery levels for your Mac, iPhone, iPad, Apple Watch, AirPods, and other Bluetooth accessories \u2014 including devices connected only via Bluetooth Continuity, no cable required. Low-battery and full-charge notifications with per-device muting, a 24-hour history graph, a proportional menu bar icon that turns red when critical, and automatic updates.",
       "publishedBy": "Akhil Chandran",
