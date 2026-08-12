@@ -327,6 +327,19 @@
       "notes": "Apps published from the terminal now remember where they were built, projects using build-app.sh are recognised, and Find my projects locates folders for apps published earlier.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.15.0",
+      "build": "2608120630",
+      "date": "2026-08-12T01:00:49+00:00",
+      "file": "qstore-1.15.0.zip",
+      "length": 844136,
+      "sha256": "2bd460554c762b112013e19fd4d994809cbcd4f2e03bef9131d9b766560a5057",
+      "edSignature": "bzR8SUI+1aX3eNl+6qP63pc4tvkl2nRnogKFYUr402UJmlZfthO0D20kJve5NmCnTk1U8ezKwq/TtRReoHmxCQ==",
+      "minimumSystemVersion": "13.0",
+      "notes": "QStore can now tell you when an app you have installed gets a new version. Turn it on with the bell in the toolbar.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
