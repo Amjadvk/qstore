@@ -353,6 +353,19 @@
       "notes": "Update notifications are now on by default: QStore tells you when an app you have installed gets a new version.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.16.1",
+      "build": "2608120648",
+      "date": "2026-08-12T01:18:29+00:00",
+      "file": "qstore-1.16.1.zip",
+      "length": 835286,
+      "sha256": "f42ecd6ec5d457e4d3dd66a0283c3f5ad61c0a835dbe971e17a782a5a9688c27",
+      "edSignature": "Zo5eeIaShpBEmxwPOn4J313LTU51lfnhSd31ldLqutoRgFBDzX0j9Mj8RSIKa2xPJTH+3t7sY/AGWFNksEV5Ag==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Fixes update notifications not starting. They begin working after your next login.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
