@@ -428,7 +428,6 @@ struct RootView: View {
                         Image(systemName: "arrow.clockwise")
                     }
                     .help("Refresh the catalog")
-                    NotifyToggle()
                     Button {
                         showPublish = true
                     } label: {
@@ -531,6 +530,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { true }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Update notifications are on by default. This is an internal store on
+        // company Macs, where everyone wants to know their tools moved on, and
+        // a switch nobody finds is the same as a feature nobody has.
+        UpdateNotifications.enableOnceByDefault()
+    }
 }
 
 @main

@@ -21,9 +21,28 @@ enum UpdateNotifications {
         set { UserDefaults.standard.set(newValue, forKey: "QStoreBackgroundChecks") }
     }
 
-    /// Asked for only when someone turns this on. Prompting the first time
-    /// somebody opens a store they came to browse is how an app teaches people
-    /// to press Don't Allow.
+    /// Switch it on once, by itself, the first time this version runs.
+    ///
+    /// Only once. If someone later turns the login item off in System Settings,
+    /// or denies notifications, that sticks - re-enabling it on every launch
+    /// would be an app arguing with the person using it.
+    static func enableOnceByDefault() {
+        let key = "QStoreAutoEnabled"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        UserDefaults.standard.set(true, forKey: key)
+
+        Task {
+            // The prompt appears once, here. Everything below is harmless if it
+            // is declined: the login item simply has nothing to announce.
+            _ = await requestPermission()
+            await MainActor.run {
+                enabled = true
+                setLoginItem(true)
+                launchHelperNow()
+            }
+        }
+    }
+
     static func requestPermission() async -> Bool {
         await withCheckedContinuation { continuation in
             UNUserNotificationCenter.current()
@@ -66,50 +85,5 @@ enum UpdateNotifications {
         where app.bundleIdentifier == helperId {
             app.terminate()
         }
-    }
-}
-
-/// One control: a bell in the toolbar.
-struct NotifyToggle: View {
-    @State private var on = UpdateNotifications.enabled
-    @State private var problem: String?
-
-    var body: some View {
-        Button {
-            Task { await toggle() }
-        } label: {
-            Image(systemName: on ? "bell.fill" : "bell")
-        }
-        .help(on
-              ? "Update notifications are on. QStore checks quietly in the background."
-              : "Tell me when an app I have installed has a new version")
-        .alert("Could not turn notifications on",
-               isPresented: .init(get: { problem != nil },
-                                  set: { if !$0 { problem = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: { Text(problem ?? "") }
-    }
-
-    private func toggle() async {
-        if on {
-            UpdateNotifications.enabled = false
-            UpdateNotifications.setLoginItem(false)
-            UpdateNotifications.stopHelper()
-            on = false
-            return
-        }
-
-        guard await UpdateNotifications.requestPermission() else {
-            problem = "macOS did not grant permission. You can allow it under "
-                + "System Settings › Notifications › QStore Updater, then try again."
-            return
-        }
-        if let error = UpdateNotifications.setLoginItem(true) {
-            problem = "QStore could not add its updater as a login item: \(error)"
-            return
-        }
-        UpdateNotifications.enabled = true
-        UpdateNotifications.launchHelperNow()
-        on = true
     }
 }
