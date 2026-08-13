@@ -379,6 +379,19 @@
       "notes": "You can now remove an app you published yourself, from its page in the store.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.17.1",
+      "build": "2608130657",
+      "date": "2026-08-13T01:28:10+00:00",
+      "file": "qstore-1.17.1.zip",
+      "length": 854171,
+      "sha256": "e83fb54e8735c8a105d028bd048978c0b71aba1b66431f47664fe6edad509f5b",
+      "edSignature": "Ptgd4mQVqivqCLaStQ5gxGlCDUMTdfDqRcti2Mnr41CKR1Ob21RPolH3McoS09Gqe3drgO9+bHn5pmW5oD/QAw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Fixes a crash when opening the publish panel. It is now called App Management, and lets you remove an app you published.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
