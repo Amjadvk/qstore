@@ -60,6 +60,19 @@
       "notes": "App no longer quits on its own \u2014 SwiftUI was terminating it when the card closed, since a menu bar app has no other window\nWindow can't resize past the screen \u2014 \nSign-in screen with a spinner instead of sitting there looking idle while it auto-logs-in\nSign out in Preferences \u2192 Account",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.8",
+      "build": "19",
+      "date": "2026-08-13T02:15:40+00:00",
+      "file": "qlog-1.8.zip",
+      "length": 4169767,
+      "sha256": "d768c1130d5e00c52d8e3b9950cc841d221b391ce407487a17daadf00a0916b1",
+      "edSignature": "q1sOJ/EKea6k9RTEPgQBK3z8A40wWPZhFMTgKdGmVIqxxAn7LAL7uywQgLMieRAkiKVHZkOZGj2hoRSqU75KAA==",
+      "minimumSystemVersion": "14.0",
+      "notes": "- UI enhancements\n- Fixed app crashes on certain devices\n- Resolved an issue preventing default project selection\n- Added a next-day reminder for missed logins\n- General bug fixes and performance improvements",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ],
   "icon": "icons/qlog.png"
