@@ -366,6 +366,19 @@
       "notes": "Fixes update notifications not starting. They begin working after your next login.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.17.0",
+      "build": "2608130645",
+      "date": "2026-08-13T01:15:24+00:00",
+      "file": "qstore-1.17.0.zip",
+      "length": 844333,
+      "sha256": "de22d6db2ff77b1ee2d2102980d0e2756cfd3f4e17780d9a5365bdb24efc354c",
+      "edSignature": "mtkrpoQ7eV+BmSfaFbw+SnJ0YP1dbVP7EVLJAZBswdP/u0i7Hfe5XiYz7FGcFoSat3z9cvj6vslNmiwFmtDiCw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "You can now remove an app you published yourself, from its page in the store.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
