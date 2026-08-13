@@ -29,7 +29,7 @@
       "file": "claude-track-1.1.1.zip",
       "length": 3398198,
       "sha256": "af79c9f7627f3b34eabc05b320242ac001770ad6e480f64d6c87b60f0e57321a",
-      "edSignature": "",
+      "edSignature": "0myiqk+5iQdT1KyDi9EOo+hJoLou3rlnOr1HAy1omlchXExFsnSq4yVICbARNew8QrzbdG9dVgNvoPgKjg3wAA==",
       "minimumSystemVersion": "14.0",
       "notes": "New option to stack the two numbers when showing both \u2014 session over weekly on two lines in a smaller font, so the menu-bar item stays narrow instead of spelling out \"10% \u00b7 80%\". Turn it on under Preferences \u2192 Menu bar (defaults to off).",
       "publishedBy": "Akhil Chandran",
