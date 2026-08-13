@@ -444,6 +444,19 @@
       "notes": "Short version numbers from here on, and a quicker splash.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "2.1",
+      "build": "2.1",
+      "date": "2026-08-13T19:45:23+00:00",
+      "file": "qstore-2.1.zip",
+      "length": 854793,
+      "sha256": "32efb513cede69152aee0058ebf794e53686a89c451b7a44f186c09349828997",
+      "edSignature": "woWsIkgEXnOqUBBq+bsRbsr/hXn/GIGjxZ+UIXZ6/26H3ajQ+AYU7QZ2lbFZb4HUEvYMrt5caUr9hrOto9whDw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "About now shows just the version.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
