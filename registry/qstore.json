@@ -418,6 +418,19 @@
       "notes": "App Management is now a screen in the app rather than a popup, and the tabs read Push Update, Publish New App and Remove App.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.19.0",
+      "build": "2608140101",
+      "date": "2026-08-13T19:31:14+00:00",
+      "file": "qstore-1.19.0.zip",
+      "length": 860034,
+      "sha256": "86bb751b87981508752a70f4fc8b42f3d212697e1969825875f6d269807693de",
+      "edSignature": "a+tSl5L5veXQaVUCMu5pV5JOcnPVS6l4J7uWkmYW01TJdPOUA+VUqTGLqJN+19xpASQA9MA8Vy0jM7ywrDKIBw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "The toolbar button now reads App Management, and QStore shows its logo briefly while it starts.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
