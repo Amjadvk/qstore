@@ -106,6 +106,19 @@
       "notes": "- \u201c\ud83d\udd0a Somone is talking\" now pops up by the menu-bar\n- Added a reset button to clear the data and cache\n- Bug fixes.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "0.1.7",
+      "build": "2608130819",
+      "date": "2026-08-13T02:49:20+00:00",
+      "file": "workie-talkie-0.1.7.zip",
+      "length": 1590553,
+      "sha256": "61c413d7995c5e56192cee4d7d5ee5c91cf38d59f0dce8e6422bcbf27cd480fc",
+      "edSignature": "FWH1EbsYw0yh8ZLr9j+VetHu2g5v/SXaLQaACaFSI43dC0x+DH/Ux4cITJIL3iJtbegN8+rOR5IKOVDfmpPSAg==",
+      "minimumSystemVersion": "13.0",
+      "notes": "-Bug Fixes",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
