@@ -55,7 +55,7 @@
       "file": "backbeat-1.4.zip",
       "length": 4003838,
       "sha256": "110bcb9814e639b327237f2f218ba1777f6efa27f68b2840ba6f4aa7c4e17393",
-      "edSignature": "",
+      "edSignature": "ceyLfIG+ZCjHZcxp3ITY5HQcQD91KEjMQkSHZIFfY4N2GmwXuVr/tO3MK+zQ/sFiY6CTZerghtcDm2NkWUbcDw==",
       "minimumSystemVersion": "13.0",
       "notes": "bug fixes",
       "publishedBy": "Akhil Chandran",
