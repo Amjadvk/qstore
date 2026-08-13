@@ -21,6 +21,19 @@
       "notes": "First release.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.1.1",
+      "build": "2608132108",
+      "date": "2026-08-13T15:38:33+00:00",
+      "file": "claude-track-1.1.1.zip",
+      "length": 3398198,
+      "sha256": "af79c9f7627f3b34eabc05b320242ac001770ad6e480f64d6c87b60f0e57321a",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "New option to stack the two numbers when showing both \u2014 session over weekly on two lines in a smaller font, so the menu-bar item stays narrow instead of spelling out \"10% \u00b7 80%\". Turn it on under Preferences \u2192 Menu bar (defaults to off).",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/claude-track.png"
