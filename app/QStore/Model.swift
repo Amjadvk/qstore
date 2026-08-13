@@ -223,12 +223,16 @@ enum GitIdentity {
     /// the worst a re-entrant read can do is compute the value twice.
     private static var cached: (name: String, email: String)?
 
-    static var current: (name: String, email: String) {
-        if let cached { return cached }
-        let value = load()
-        cached = value
-        return value
-    }
+    /// Never does any work. Reading this happens inside SwiftUI body evaluation,
+    /// and the previous version shelled out to `git config` there: Process's
+    /// waitUntilExit pumps the run loop, SwiftUI re-enters its own layout pass,
+    /// and the stack allocator is corrupted mid-flight - a SIGSEGV inside
+    /// StackLayout.makeChildren with no line of ours on the stack. Priming is
+    /// done once at launch instead, where nothing is being laid out.
+    static var current: (name: String, email: String) { cached ?? ("", "") }
+
+    /// Called at launch, before any view exists.
+    static func prime() { if cached == nil { cached = load() } }
 
     /// Re-read after someone changes how they are credited, so the panel shows
     /// the new name without needing a relaunch.

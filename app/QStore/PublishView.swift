@@ -16,7 +16,7 @@ enum PublishMode: String, CaseIterable, Identifiable {
     // a new version of an existing one identically, and the old "Add a new app"
     // hid the only update route available to anyone whose source folder is not
     // on this Mac - which is everyone but the app's author.
-    case newApp = "Upload a Build"
+    case newApp = "Publish New App"
     // Removing lives here rather than on the app's own page: a destructive
     // action does not belong next to Install, where the people it is not for
     // outnumber the one person it is.
@@ -437,7 +437,9 @@ final class PublishModel: ObservableObject {
 struct PublishView: View {
     @ObservedObject var store: StoreModel
     @StateObject private var model = PublishModel()
-    @Environment(\.dismiss) private var dismiss
+    /// Leaving this screen. Owned by the caller, because as a plain view
+    /// `dismiss()` closes the window rather than going back.
+    var onClose: () -> Void = {}
     @State private var repoPath = PublishModel.repoPath ?? ""
     @State private var dropTargeted = false
     @State private var diagnosticsCopied = false
@@ -447,25 +449,6 @@ struct PublishView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("App Management").font(.system(size: 16, weight: .semibold))
-                Spacer()
-                // Here because this panel is where publishing goes wrong, and
-                // describing the symptoms over chat has repeatedly pointed at the
-                // wrong cause. One click, paste, and the answer is in the text.
-                Button("Copy diagnostics") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(diagnosticsReport(), forType: .string)
-                    diagnosticsCopied = true
-                }
-                .buttonStyle(.borderless)
-                .font(.system(size: 11.5))
-                .foregroundStyle(diagnosticsCopied ? .green : .secondary)
-                Button("Close") { dismiss() }.buttonStyle(.borderless)
-            }
-            .padding(16)
-            Divider()
-
             if !PublishModel.looksLikeRepo(repoPath) {
                 SetupView(store: store) {
                     repoPath = PublishModel.repoPath ?? ""
@@ -490,7 +473,7 @@ struct PublishView: View {
                 }
             }
         }
-        .frame(width: 540, height: 560)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onAppear { model.loadLocalReleasable() }
     }
 
@@ -586,14 +569,14 @@ struct PublishView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("No app on this Mac can be built from here")
                             .font(.system(size: 13, weight: .semibold))
-                        Text("Build your app, then use Upload a Build — that covers "
+                        Text("Build your app, then use Publish New App — that covers "
                              + "a new app and a new version of one already here. "
                              + "QStore remembers where you built it, so next time "
                              + "it can do the building for you.")
                             .font(.system(size: 12.5)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 8) {
-                            Button("Upload a Build") { model.mode = .newApp }
+                            Button("Publish New App") { model.mode = .newApp }
                             findProjectsButton
                         }
                         .padding(.top, 2)
@@ -973,7 +956,7 @@ struct PublishView: View {
                 Spacer()
                 Button("Done") {
                     Task { await store.load() }
-                    dismiss()
+                    onClose()
                 }
                 .buttonStyle(.borderedProminent)
             }

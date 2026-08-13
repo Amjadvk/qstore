@@ -401,7 +401,30 @@ struct RootView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                if let app = selected {
+                if showPublish {
+                    // Same shape as the detail screen's header, so leaving works
+                    // the same way wherever you are.
+                    Button {
+                        withAnimation(.easeOut(duration: 0.16)) { showPublish = false }
+                    } label: {
+                        Label("All apps", systemImage: "chevron.left")
+                            .labelStyle(.titleAndIcon)
+                    }
+                    .buttonStyle(.borderless)
+                    .keyboardShortcut(.cancelAction)
+                    Text("App Management")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Copy diagnostics") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(diagnosticsReport(),
+                                                       forType: .string)
+                    }
+                    .buttonStyle(.borderless)
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.secondary)
+                } else if let app = selected {
                     // Back sits where a title would, so the way out is the first
                     // thing in reading order.
                     Button {
@@ -429,7 +452,10 @@ struct RootView: View {
                     }
                     .help("Refresh the catalog")
                     Button {
-                        showPublish = true
+                        withAnimation(.easeOut(duration: 0.16)) {
+                            selected = nil
+                            showPublish = true
+                        }
                     } label: {
                         Label("Publish", systemImage: "plus")
                     }
@@ -438,7 +464,7 @@ struct RootView: View {
             }
             .padding(.horizontal, 16).padding(.vertical, 11)
 
-            if selected == nil, model.categories.count > 2 {
+            if selected == nil, !showPublish, model.categories.count > 2 {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
                         ForEach(model.categories, id: \.self) { name in
@@ -459,7 +485,12 @@ struct RootView: View {
 
             Divider()
 
-            if let app = selected {
+            if showPublish {
+                PublishView(store: model) {
+                    withAnimation(.easeOut(duration: 0.16)) { showPublish = false }
+                }
+                .transition(.opacity)
+            } else if let app = selected {
                 DetailView(app: app, model: model)
                     .transition(.opacity)
             } else {
@@ -504,9 +535,6 @@ struct RootView: View {
             Installer.clearStaleStaging()
             await model.load()
         }
-        .sheet(isPresented: $showPublish) {
-            PublishView(store: model)
-        }
         .onReceive(NotificationCenter.default.publisher(for: .qstoreOpenURL)) { note in
             if let url = note.object as? URL { model.handle(url: url) }
         }
@@ -532,6 +560,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { true }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Before any view renders: working this out lazily from a view body
+        // re-enters SwiftUI's layout and corrupts it.
+        GitIdentity.prime()
+
         // Update notifications are on by default. This is an internal store on
         // company Macs, where everyone wants to know their tools moved on, and
         // a switch nobody finds is the same as a feature nobody has.
