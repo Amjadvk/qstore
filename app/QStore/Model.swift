@@ -206,3 +206,62 @@ func versionIsNewer(_ candidate: String, than current: String) -> Bool {
     }
     return false
 }
+
+
+/// This Mac's git identity, which is how the store credits whoever publishes.
+///
+/// Read from git rather than a qstore subcommand, so it cannot go missing when
+/// the checkout is older than the app.
+enum GitIdentity {
+    static var current: (name: String, email: String) = load()
+
+    /// Re-read after someone changes how they are credited, so the panel shows
+    /// the new name without needing a relaunch.
+    static func reload() { current = load() }
+
+    static func save(name: String, email: String) {
+        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let e = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !n.isEmpty else { return }
+        func set(_ key: String, _ value: String) {
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+            p.arguments = ["config", "--global", key, value]
+            try? p.run()
+            p.waitUntilExit()
+        }
+        set("user.name", n)
+        if !e.isEmpty { set("user.email", e) }
+        reload()
+    }
+
+    private static func load() -> (name: String, email: String) {
+        func config(_ key: String) -> String {
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+            p.arguments = ["config", "--get", key]
+            let pipe = Pipe()
+            p.standardOutput = pipe
+            p.standardError = FileHandle.nullDevice
+            do { try p.run() } catch { return "" }
+            let data = pipe.fileHandleForReading.readDataToEndOfFile()
+            p.waitUntilExit()
+            return (String(data: data, encoding: .utf8) ?? "")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return (config("user.name"), config("user.email"))
+    }
+}
+
+/// Whether the person at this keyboard published this app. Matched on the git
+/// identity the store credited it to - the same test the CLI makes before it
+/// will remove anything.
+func publishedByMe(_ app: StoreApp) -> Bool {
+    let me = GitIdentity.current
+    if !me.email.isEmpty, let mail = app.authorEmail, !mail.isEmpty,
+       mail.compare(me.email, options: .caseInsensitive) == .orderedSame {
+        return true
+    }
+    return !me.name.isEmpty && !app.author.isEmpty
+        && app.author.compare(me.name, options: .caseInsensitive) == .orderedSame
+}

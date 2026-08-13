@@ -8,7 +8,7 @@
     <key>CFBundleIdentifier</key>        <string>com.qburst.qstore</string>
     <key>CFBundlePackageType</key>       <string>APPL</string>
     <key>CFBundleShortVersionString</key><string>1.0.0</string>
-    <key>CFBundleVersion</key>           <string>2608120647</string>
+    <key>CFBundleVersion</key>           <string>2608130644</string>
     <key>CFBundleIconFile</key>          <string>QStore</string>
     <key>LSMinimumSystemVersion</key>    <string>13.0</string>
     <key>NSHighResolutionCapable</key>   <true/>

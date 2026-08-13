@@ -1651,6 +1651,97 @@ def closest_to_release(candidates: list, registry: list, app_id: str):
     return best[1] if runner_up[0] - best[0] > 86400 else None
 
 
+def owns(app: dict) -> bool:
+    """Whether the person at this keyboard published the app.
+
+    Matched on the git identity the store credited it to. This is a guard against
+    mistakes, not an attack: anyone who can push can edit the registry directly,
+    so the real boundary remains push access to the repo. It exists so that
+    removing an app is something its author can do, instead of a favour they have
+    to ask the maintainer for.
+    """
+    who = git_identity()
+    email = (app.get("authorEmail") or "").strip().lower()
+    name = (app.get("author") or "").strip().lower()
+    my_email = (who.get("email") or "").strip().lower()
+    my_name = (who.get("name") or "").strip().lower()
+    if email and my_email and email == my_email:
+        return True
+    return bool(name and my_name and name == my_name)
+
+
+def cmd_unpublish(args) -> None:
+    """Take an app out of the store: registry entry, archives and icon."""
+    cfg = load_config()
+    app_id = args.app
+    reg_path = registry_path(app_id)
+    if not reg_path.exists():
+        known = ", ".join(a["id"] for a in load_registry()) or "none"
+        raise Fail(f"No app called '{app_id}'. Known apps: {known}")
+
+    app = read_json(reg_path)
+    name = app.get("name", app_id)
+    who = git_identity()
+
+    if not owns(app) and not args.force:
+        raise Fail(
+            f"'{name}' was published by {app.get('author') or 'someone else'}"
+            f", and you are {who.get('name') or 'unidentified'}.\n\n"
+            "Only the person who published an app can remove it. Ask them to run "
+            "this,\nor pass --force if you look after the store."
+        )
+
+    releases = app.get("releases", [])
+    files = [ROOT / "artifacts" / r["file"] for r in releases if r.get("file")]
+    icon = app.get("icon")
+    icon_path = (ROOT / icon) if icon else None
+
+    step(f"Removing {name} from the store")
+    for r in releases:
+        say(f"  {r['version']}")
+    say("")
+    say("Anyone who already installed it keeps their copy; it stops being offered")
+    say("and stops receiving updates.")
+    print()
+
+    if not args.yes:
+        if not sys.stdin.isatty():
+            raise Fail("Refusing to remove without confirmation. Pass --yes.")
+        answer = input(f"Type the app's name to confirm ({app_id}): ").strip()
+        if answer != app_id:
+            raise Fail("Not removed.")
+
+    branch = cfg.get("submission", {}).get("defaultBranch") or "main"
+    removed = [reg_path] + files + ([icon_path] if icon_path else [])
+    for path in removed:
+        if path and path.exists():
+            run(["/usr/bin/git", "rm", "-q", "--ignore-unmatch", str(path)],
+                cwd=str(ROOT))
+            ok(f"removed {path.relative_to(ROOT)}")
+
+    run(["/usr/bin/git", "add", "-A", "registry", "artifacts", "assets"],
+        cwd=str(ROOT))
+    if git("diff", "--cached", "--name-only"):
+        run(["/usr/bin/git", "commit", "-m", f"Remove {name} from the store"],
+            cwd=str(ROOT))
+        ok("committed")
+
+    discard_conflicting_generated_files(branch)
+    pull = subprocess.run(
+        ["/usr/bin/git", "pull", "--rebase", "--autostash", "origin", branch],
+        cwd=str(ROOT), capture_output=True, text=True)
+    if pull.returncode != 0:
+        raise Fail("Could not rebase onto origin/" + branch + ":\n"
+                   + (pull.stderr or pull.stdout).strip())
+    run(["/usr/bin/git", "push", "origin", branch], cwd=str(ROOT))
+    ok(f"pushed to {branch}")
+
+    build_dist(cfg)
+    print()
+    step(f"{name} has been removed")
+    say("The store updates in a minute or so.")
+
+
 def cmd_discover(args) -> None:
     """Find the project folders for apps that have no source recorded.
 
@@ -3296,6 +3387,14 @@ def main() -> int:
     p = sub.add_parser(
         "releasable", help="apps this machine can build and release, as JSON")
     p.set_defaults(func=cmd_releasable)
+
+    p = sub.add_parser(
+        "unpublish", help="remove one of your apps from the store")
+    p.add_argument("app", help="registry id")
+    p.add_argument("--yes", action="store_true", help="skip the confirmation")
+    p.add_argument("--force", action="store_true",
+                   help="remove an app published by someone else")
+    p.set_defaults(func=cmd_unpublish)
 
     p = sub.add_parser(
         "discover", help="find project folders for your apps that have none")

@@ -86,7 +86,7 @@ final class PublishModel: ObservableObject {
         return (p.terminationStatus == 0, text)
     }
 
-    private static func capture(repo: String, args: [String]) async -> String {
+    static func capture(repo: String, args: [String]) async -> String {
         let quoted = args.map { "'" + $0.replacingOccurrences(of: "'", with: "'\\''") + "'" }
             .joined(separator: " ")
         let process = Process()
@@ -156,26 +156,6 @@ final class PublishModel: ObservableObject {
         if ids.isEmpty { mode = .newApp }
     }
 
-    /// This Mac's git identity, which is how the store credits a publisher. Read
-    /// from git itself rather than a qstore subcommand, so it cannot go missing
-    /// when the checkout is older than the app.
-    lazy var gitIdentity: (name: String, email: String) = {
-        func config(_ key: String) -> String {
-            let p = Process()
-            p.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-            p.arguments = ["config", "--get", key]
-            let pipe = Pipe()
-            p.standardOutput = pipe
-            p.standardError = FileHandle.nullDevice
-            do { try p.run() } catch { return "" }
-            let data = pipe.fileHandleForReading.readDataToEndOfFile()
-            p.waitUntilExit()
-            return (String(data: data, encoding: .utf8) ?? "")
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-        return (config("user.name"), config("user.email"))
-    }()
-
     /// Ask the store tools to find project folders for apps that have none.
     ///
     /// Syncs the checkout first, because this leans on a command the tools only
@@ -193,36 +173,6 @@ final class PublishModel: ObservableObject {
                 loadLocalReleasable()
             }
         }
-    }
-
-    /// Record how this person is credited. Writes git's global identity, since
-    /// that is what `ship` reads when it stamps a publisher on a release -
-    /// a QStore-only name would just disagree with it.
-    func saveIdentity(name: String, email: String) {
-        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let e = email.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !n.isEmpty else { return }
-        func set(_ key: String, _ value: String) {
-            let p = Process()
-            p.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-            p.arguments = ["config", "--global", key, value]
-            try? p.run()
-            p.waitUntilExit()
-        }
-        set("user.name", n)
-        if !e.isEmpty { set("user.email", e) }
-        gitIdentity = (n, e.isEmpty ? gitIdentity.email : e)
-        objectWillChange.send()
-    }
-
-    func isMine(_ app: StoreApp) -> Bool {
-        let id = gitIdentity
-        if !id.email.isEmpty, let mail = app.authorEmail, !mail.isEmpty,
-           mail.compare(id.email, options: .caseInsensitive) == .orderedSame {
-            return true
-        }
-        return !id.name.isEmpty && !app.author.isEmpty
-            && app.author.compare(id.name, options: .caseInsensitive) == .orderedSame
     }
 
     let categories = ["Productivity", "Developer Tools", "Utilities",
@@ -527,7 +477,7 @@ struct PublishView: View {
     /// Your apps that this Mac cannot build yet.
     private var missingOwnApps: Int {
         (store.catalog?.apps ?? []).filter {
-            model.isMine($0) && !model.localReleasable.contains($0.id)
+            publishedByMe($0) && !model.localReleasable.contains($0.id)
         }.count
     }
 
@@ -553,10 +503,10 @@ struct PublishView: View {
         HStack(spacing: 6) {
             Text("Publishing as")
                 .font(.system(size: 11.5)).foregroundStyle(.tertiary)
-            Text(model.gitIdentity.name.isEmpty ? "nobody — set a name"
-                                                : model.gitIdentity.name)
+            Text(GitIdentity.current.name.isEmpty ? "nobody — set a name"
+                                                : GitIdentity.current.name)
                 .font(.system(size: 11.5, weight: .medium))
-                .foregroundStyle(model.gitIdentity.name.isEmpty ? .orange : .secondary)
+                .foregroundStyle(GitIdentity.current.name.isEmpty ? .orange : .secondary)
             Button("Change…") { editingCredit = true }
                 .buttonStyle(.borderless)
                 .font(.system(size: 11.5))
@@ -575,7 +525,7 @@ struct PublishView: View {
                     .textFieldStyle(.roundedBorder)
                 HStack {
                     Button("Save") {
-                        model.saveIdentity(name: creditName, email: creditEmail)
+                        GitIdentity.save(name: creditName, email: creditEmail)
                         editingCredit = false
                     }
                     .keyboardShortcut(.defaultAction)
@@ -590,8 +540,8 @@ struct PublishView: View {
         // app targets 13.
         .onChange(of: editingCredit) { opening in
             guard opening else { return }
-            creditName = model.gitIdentity.name
-            creditEmail = model.gitIdentity.email
+            creditName = GitIdentity.current.name
+            creditEmail = GitIdentity.current.email
         }
     }
 

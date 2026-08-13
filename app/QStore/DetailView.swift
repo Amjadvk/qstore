@@ -1,5 +1,69 @@
 import SwiftUI
 
+/// What the author of an app can do to it, and nobody else can.
+///
+/// Shown only to whoever the store credited with publishing it. That is a guard
+/// against mistakes rather than an attack - anyone who can push could edit the
+/// registry by hand - but it means taking down a wrong upload is something its
+/// author does themselves in a few seconds, instead of a favour they have to ask
+/// the maintainer for.
+struct OwnerMenu: View {
+    let app: StoreApp
+    @ObservedObject var model: StoreModel
+    @State private var removing = false
+    @State private var problem: String?
+
+    var body: some View {
+        Menu {
+            Button("Remove \(app.name) from the Store…", role: .destructive) {
+                confirmAndRemove()
+            }
+        } label: {
+            Image(systemName: removing ? "hourglass" : "ellipsis.circle")
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .disabled(removing)
+        .help("You published this app")
+        .alert("Could not remove it",
+               isPresented: .init(get: { problem != nil },
+                                  set: { if !$0 { problem = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(problem ?? "") }
+    }
+
+    private func confirmAndRemove() {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "Remove \(app.name) from the store?"
+        alert.informativeText =
+            "It stops being listed and stops receiving updates. Anyone who "
+            + "already installed it keeps their copy.\n\nThe release stays in the "
+            + "repository's history, so this can be undone."
+        alert.addButton(withTitle: "Remove")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+
+        guard let repo = PublishModel.repoPath else {
+            problem = "QStore needs its checkout to remove an app, and none is "
+                + "recorded on this Mac. Open Publish to set one up."
+            return
+        }
+
+        removing = true
+        Task {
+            // Same reason publishing syncs first: the tools only move on a pull,
+            // and `unpublish` is new enough that an older checkout lacks it.
+            _ = await PublishModel.syncCheckout(repo: repo)
+            _ = await PublishModel.capture(
+                repo: repo, args: ["unpublish", app.id, "--yes"])
+            await MainActor.run { removing = false }
+            await model.load()
+        }
+    }
+}
+
 /// Passing an app to a colleague: a link to its page in the store.
 ///
 /// A link rather than the .zip itself. The page is the thing that keeps working -
@@ -101,6 +165,11 @@ struct DetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
+            // Only the person the store credited can take an app down, so nobody
+            // has to ask the maintainer to undo their own mistake.
+            if publishedByMe(app) {
+                OwnerMenu(app: app, model: model)
+            }
             ShareControl(app: app)
             action
         }
