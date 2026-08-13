@@ -581,10 +581,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { true }
 
+    /// The standard panel, minus the bracketed build number.
+    @objc func showAbout() {
+        NSApp.orderFrontStandardAboutPanel(options: [.applicationVersion: ""])
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Before any view renders: working this out lazily from a view body
         // re-enters SwiftUI's layout and corrupts it.
         GitIdentity.prime()
+
+        // Take over About. macOS appends CFBundleVersion in brackets after the
+        // version and does it even when the two are identical - "Version 2.0
+        // (2.0)". Retargeting the menu item is AppKit rather than SwiftUI's
+        // .commands, which never surfaced an item under any placement.
+        DispatchQueue.main.async { [self] in
+            if let about = NSApp.mainMenu?.items.first?.submenu?.items.first {
+                about.target = self
+                about.action = #selector(showAbout)
+            }
+        }
 
         // Update notifications are on by default. This is an internal store on
         // company Macs, where everyone wants to know their tools moved on, and
