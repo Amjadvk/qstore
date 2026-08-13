@@ -397,6 +397,7 @@ struct RootView: View {
     @StateObject var model = StoreModel()
     @State private var selected: StoreApp?
     @State private var showPublish = false
+    @State private var showingSplash = true
 
     var body: some View {
         VStack(spacing: 0) {
@@ -443,8 +444,15 @@ struct RootView: View {
                     Text(model.catalog?.store.name ?? "QStore")
                         .font(.system(size: 16, weight: .semibold))
                     Spacer()
-                    TextField("Search", text: $model.query)
-                        .textFieldStyle(.roundedBorder).frame(width: 190)
+                    // Withheld until the splash clears. SwiftUI focuses the
+                    // first text field in a new window, and AppKit draws its focus
+                    // ring above the overlay - a blue rectangle hovering over the
+                    // logo. Resigning first responder did not hold; not existing
+                    // does.
+                    if !showingSplash {
+                        TextField("Search", text: $model.query)
+                            .textFieldStyle(.roundedBorder).frame(width: 190)
+                    }
                     Button {
                         Task { await model.load() }
                     } label: {
@@ -457,9 +465,12 @@ struct RootView: View {
                             showPublish = true
                         }
                     } label: {
-                        Label("Publish", systemImage: "plus")
+                        // Not "+ Publish": the screen behind it also updates and
+                        // removes, and a plus sign promises only the first of the
+                        // three.
+                        Label("App Management", systemImage: "square.stack")
                     }
-                    .help("Publish an app to the store")
+                    .help("Publish, update or remove your apps")
                 }
             }
             .padding(.horizontal, 16).padding(.vertical, 11)
@@ -529,6 +540,17 @@ struct RootView: View {
                 .padding(.vertical, 8)
         }
         .frame(minWidth: 520, minHeight: 460)
+        // Over the top of everything, so the first thing anyone sees is the mark
+        // rather than an empty grid waiting on the catalog.
+        .overlay {
+            if showingSplash { SplashView().transition(.opacity) }
+        }
+        .task {
+            // Long enough to register, short enough not to be in the way. It
+            // covers the catalog fetch, which is most of what launch is spent on.
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            withAnimation(.easeOut(duration: 0.25)) { showingSplash = false }
+        }
         .task {
             registerForDiagnostics(model)
             // An install killed part-way through leaves a full app copy in temp.
@@ -580,5 +602,27 @@ struct QStoreApp: App {
             RootView()
         }
         .windowResizability(.contentMinSize)
+    }
+}
+
+/// The launch screen: the store's mark on the window's own background.
+///
+/// Just the logo, no text and no spinner - it is on screen for a second, which is
+/// not long enough to read anything. The icon comes from NSApp rather than being
+/// loaded from disk, so nothing touches the filesystem while a view is being laid
+/// out; doing that inside body evaluation is what corrupted SwiftUI's layout once
+/// already.
+struct SplashView: View {
+    private static let icon = NSApp.applicationIconImage ?? NSImage()
+
+    var body: some View {
+        ZStack {
+            Rectangle()
+                .fill(Color(nsColor: .windowBackgroundColor))
+            Image(nsImage: Self.icon)
+                .resizable()
+                .frame(width: 104, height: 104)
+        }
+        .ignoresSafeArea()
     }
 }
