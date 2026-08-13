@@ -8,16 +8,19 @@ import AppKit
 /// pushes. Only people who have one see it, which is also the right gate: it is
 /// the same permission boundary as push access to the repo.
 enum PublishMode: String, CaseIterable, Identifiable {
-    case update = "Build it for me"
-    // Named for what it does, not for who it is for. It publishes a new app and
-    // a new version of an existing one identically, and calling it "Add a new
-    // app" hid the only update route available to anyone whose source folder is
-    // not on this Mac - which is everyone but the app's author.
-    case newApp = "Publish a build"
+    // QStore builds it from source and publishes the result. Named for the
+    // outcome, and deliberately without the word "build" - sitting next to
+    // "Publish a build" the two were hard to tell apart at a glance.
+    case update = "Push Update"
+    // Not "New App", however much it looks like one. It publishes a new app and
+    // a new version of an existing one identically, and the old "Add a new app"
+    // hid the only update route available to anyone whose source folder is not
+    // on this Mac - which is everyone but the app's author.
+    case newApp = "Upload a Build"
     // Removing lives here rather than on the app's own page: a destructive
     // action does not belong next to Install, where the people it is not for
     // outnumber the one person it is.
-    case remove = "Remove"
+    case remove = "Remove App"
     var id: String { rawValue }
 }
 
@@ -158,7 +161,7 @@ final class PublishModel: ObservableObject {
         }
 
         localReleasable = ids
-        // Landing on "Build it for me" with nothing to pick is a dead end for
+        // Landing on "Push Update" with nothing to pick is a dead end for
         // exactly the person who did not set the store up.
         if ids.isEmpty { mode = .newApp }
     }
@@ -583,14 +586,14 @@ struct PublishView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("No app on this Mac can be built from here")
                             .font(.system(size: 13, weight: .semibold))
-                        Text("Publish your app by building it and using Publish "
-                             + "a build — that covers a new app and a new version "
-                             + "of one already here. QStore remembers where you "
-                             + "built it, so next time it can do the building too.")
+                        Text("Build your app, then use Upload a Build — that covers "
+                             + "a new app and a new version of one already here. "
+                             + "QStore remembers where you built it, so next time "
+                             + "it can do the building for you.")
                             .font(.system(size: 12.5)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 8) {
-                            Button("Publish a build") { model.mode = .newApp }
+                            Button("Upload a Build") { model.mode = .newApp }
                             findProjectsButton
                         }
                         .padding(.top, 2)
