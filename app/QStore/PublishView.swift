@@ -14,6 +14,10 @@ enum PublishMode: String, CaseIterable, Identifiable {
     // app" hid the only update route available to anyone whose source folder is
     // not on this Mac - which is everyone but the app's author.
     case newApp = "Publish a build"
+    // Removing lives here rather than on the app's own page: a destructive
+    // action does not belong next to Install, where the people it is not for
+    // outnumber the one person it is.
+    case remove = "Remove"
     var id: String { rawValue }
 }
 
@@ -24,6 +28,9 @@ final class PublishModel: ObservableObject {
     @Published var localReleasable: [String] = []
     @Published var askedLocalReleasable = false
     @Published var discovering = false
+    /// Which app is being removed, so its row can show progress and the rest of
+    /// the list cannot be pressed meanwhile.
+    @Published var removingAppId: String?
     @Published var releaseAppId = ""
     @Published var releaseVersion = ""
     @Published var bundlePath: String = ""
@@ -154,6 +161,26 @@ final class PublishModel: ObservableObject {
         // Landing on "Build it for me" with nothing to pick is a dead end for
         // exactly the person who did not set the store up.
         if ids.isEmpty { mode = .newApp }
+    }
+
+    /// Take one of your own apps out of the store.
+    ///
+    /// The guard that matters is in the CLI, which refuses unless the git
+    /// identity matches the one the store credited the app to. This only decides
+    /// what to show, so the check is not trusted twice over.
+    func remove(_ app: StoreApp, then done: @escaping () -> Void) {
+        guard let repo = Self.repoPath, removingAppId == nil else { return }
+        removingAppId = app.id
+        Task { [self] in
+            // Same reason publishing syncs first: the tools only move on a pull,
+            // and `unpublish` is new enough that an older checkout lacks it.
+            _ = await Self.syncCheckout(repo: repo)
+            _ = await Self.capture(repo: repo, args: ["unpublish", app.id, "--yes"])
+            await MainActor.run {
+                removingAppId = nil
+                done()
+            }
+        }
     }
 
     /// Ask the store tools to find project folders for apps that have none.
@@ -418,7 +445,7 @@ struct PublishView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("Publish an app").font(.system(size: 16, weight: .semibold))
+                Text("App Management").font(.system(size: 16, weight: .semibold))
                 Spacer()
                 // Here because this panel is where publishing goes wrong, and
                 // describing the symptoms over chat has repeatedly pointed at the
@@ -453,7 +480,11 @@ struct PublishView: View {
 
                 creditLine
 
-                if model.mode == .update { updateForm } else { form }
+                switch model.mode {
+                case .update: updateForm
+                case .newApp: form
+                case .remove: removeForm
+                }
             }
         }
         .frame(width: 540, height: 560)
@@ -622,6 +653,83 @@ struct PublishView: View {
             }
             .padding(20)
         }
+    }
+
+    // MARK: - removing your own apps
+
+    /// Everything you published, buildable from here or not. Deliberately not
+    /// filtered to the buildable ones: a wrong upload is exactly the case where
+    /// no source folder was ever recorded.
+    private var myApps: [StoreApp] {
+        (store.catalog?.apps ?? []).filter { publishedByMe($0) }
+    }
+
+    private var removeForm: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if myApps.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("You have not published anything yet")
+                            .font(.system(size: 13, weight: .semibold))
+                        Text("Only the person the store credits with publishing an "
+                             + "app can remove it. Yours will appear here.")
+                            .font(.system(size: 12.5)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                } else {
+                    Text("Removing an app takes it out of the store and stops its "
+                         + "updates. Anyone who already installed it keeps their "
+                         + "copy, and the release stays in the repository's "
+                         + "history, so it can be put back.")
+                        .font(.system(size: 12.5)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    VStack(spacing: 0) {
+                        ForEach(Array(myApps.enumerated()), id: \.element.id) { i, app in
+                            removeRow(app)
+                            if i < myApps.count - 1 { Divider() }
+                        }
+                    }
+                    .background(Color.primary.opacity(0.045),
+                                in: RoundedRectangle(cornerRadius: 11))
+                }
+            }
+            .padding(20)
+        }
+    }
+
+    private func removeRow(_ app: StoreApp) -> some View {
+        HStack(spacing: 11) {
+            AppIcon(app: app, size: 34)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(app.name).font(.system(size: 13, weight: .medium))
+                Text("\(app.latest.version)  ·  \(app.releases.count) release"
+                     + (app.releases.count == 1 ? "" : "s"))
+                    .font(.system(size: 11)).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button("Remove…") { confirmRemove(app) }
+                .font(.system(size: 11.5))
+                .disabled(model.removingAppId != nil)
+            if model.removingAppId == app.id {
+                ProgressView().controlSize(.small)
+            }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 9)
+    }
+
+    private func confirmRemove(_ app: StoreApp) {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "Remove \(app.name) from the store?"
+        alert.informativeText =
+            "It stops being listed and stops receiving updates. Anyone who "
+            + "already installed it keeps their copy.\n\nThe release stays in the "
+            + "repository's history, so this can be undone."
+        alert.addButton(withTitle: "Remove")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        model.remove(app) { Task { await store.load() } }
     }
 
     private func appChoice(_ app: StoreApp) -> some View {

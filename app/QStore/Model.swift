@@ -213,11 +213,26 @@ func versionIsNewer(_ candidate: String, than current: String) -> Bool {
 /// Read from git rather than a qstore subcommand, so it cannot go missing when
 /// the checkout is older than the app.
 enum GitIdentity {
-    static var current: (name: String, email: String) = load()
+    /// Cached behind a trivially-initialised global, deliberately.
+    ///
+    /// Reading this used to *be* the global's initialiser, which ran `git config`
+    /// through Process.waitUntilExit(). On the main thread that pumps the run
+    /// loop, SwiftUI re-renders mid-initialisation, re-enters the same global,
+    /// and Swift traps on a recursive dispatch_once - so opening the publish
+    /// panel killed the app. Nothing runs while this global is being set up now;
+    /// the worst a re-entrant read can do is compute the value twice.
+    private static var cached: (name: String, email: String)?
+
+    static var current: (name: String, email: String) {
+        if let cached { return cached }
+        let value = load()
+        cached = value
+        return value
+    }
 
     /// Re-read after someone changes how they are credited, so the panel shows
     /// the new name without needing a relaunch.
-    static func reload() { current = load() }
+    static func reload() { cached = load() }
 
     static func save(name: String, email: String) {
         let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
