@@ -405,6 +405,19 @@
       "notes": "Clearer names in App Management: Push Update, Upload a Build, Remove App.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.18.0",
+      "build": "2608130718",
+      "date": "2026-08-13T01:49:05+00:00",
+      "file": "qstore-1.18.0.zip",
+      "length": 845814,
+      "sha256": "b8323dc51cab7a33629c8ae62ba0ac2282adaf144074bfb733121aea7ac4b1d9",
+      "edSignature": "LWKEqo2Dh2q9v/+fd12q7ypGAxk3CJpWr7Q1rjLQtr/Pi4mZGhADNoxEFYx4Vwb1T1IX7UVrqrdDFyUFQiuaDA==",
+      "minimumSystemVersion": "13.0",
+      "notes": "App Management is now a screen in the app rather than a popup, and the tabs read Push Update, Publish New App and Remove App.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
