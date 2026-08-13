@@ -29,7 +29,7 @@
       "file": "powerdeck-1.1.zip",
       "length": 2290253,
       "sha256": "1f114a9941b07e2391134f6a36d3077cd4d0e86db6675b029dca0ed8621fc9d8",
-      "edSignature": "",
+      "edSignature": "+et+ERhqVya95MUOozCVFIGhJdDvdNOAhxzfHBzOnlxfko3vggacXtpFLRlmmfLkrCJK0qoRf9q8wywbgpojCQ==",
       "minimumSystemVersion": "13.0",
       "notes": "- Quick Low Power Mode toggle in the menu.\n- New \"Apps Using Significant Energy\" section \u2014 see which apps are draining the most battery, with optional alerts.\n- Cleaner menu typography.",
       "publishedBy": "Akhil Chandran",
