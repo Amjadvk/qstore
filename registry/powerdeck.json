@@ -1,8 +1,8 @@
 {
   "id": "powerdeck",
   "name": "PowerDeck",
-  "tagline": "First QStore release.",
-  "description": "First QStore release. Menu bar battery levels for your Mac, iPhone, iPad, Apple Watch, AirPods, and other Bluetooth accessories \u2014 including devices connected only via Bluetooth Continuity, no cable required. Low-battery and full-charge notifications with per-device muting, a 24-hour history graph, a proportional menu bar icon that turns red when critical, and automatic updates.",
+  "tagline": "PowerDeck shows battery levels for your Mac and every device connected to it \u2014 iPhone, iPad\u2026",
+  "description": "PowerDeck shows battery levels for your Mac and every device connected to it \u2014 iPhone, iPad, Apple Watch, AirPods, and other Bluetooth accessories \u2014 right from the menu bar.\n\nIt reads your Mac's own battery via IOKit, nearby Apple devices via Bluetooth Continuity (no cable needed), and \u2014 if you install libimobiledevice \u2014 precise, always-on iPhone/iPad percentages over USB or Wi-Fi. Low-battery and full-charge notifications are per-device and configurable, a 24-hour history graph tracks drain and charge cycles, and the menu bar icon fills proportionally to your Mac's actual charge, turning red when critical.",
   "category": "Utilities",
   "author": "Akhil Chandran",
   "authorEmail": "akhil.chandran.thottathil@gmail.com",
@@ -19,6 +19,19 @@
       "edSignature": "1XaZJYDYlqNWsgooxrOIGatb7eDKDrSHsop4si+Hrixk71Kn9elJYE8SheH1aPTpSiDSjj6Nk4cj1gRGdAhhCA==",
       "minimumSystemVersion": "13.0",
       "notes": "",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.1",
+      "build": "2608132057",
+      "date": "2026-08-13T15:27:37+00:00",
+      "file": "powerdeck-1.1.zip",
+      "length": 2290253,
+      "sha256": "1f114a9941b07e2391134f6a36d3077cd4d0e86db6675b029dca0ed8621fc9d8",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- Quick Low Power Mode toggle in the menu.\n- New \"Apps Using Significant Energy\" section \u2014 see which apps are draining the most battery, with optional alerts.\n- Cleaner menu typography.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
