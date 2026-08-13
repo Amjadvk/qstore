@@ -392,6 +392,19 @@
       "notes": "Fixes a crash when opening the publish panel. It is now called App Management, and lets you remove an app you published.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.17.2",
+      "build": "2608130706",
+      "date": "2026-08-13T01:36:23+00:00",
+      "file": "qstore-1.17.2.zip",
+      "length": 854191,
+      "sha256": "40ef611eece5be03a66d603e69e19462752b6e2a7cce962fe409cf5ec9683003",
+      "edSignature": "ubbSeiw3xFG+dl8MA2mQySdb+ZrFQfJDyI42I+H2iBE6nj/0UEy/mBStnrAfxiYxnKzRuDBixVougepBToPSDw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Clearer names in App Management: Push Update, Upload a Build, Remove App.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
