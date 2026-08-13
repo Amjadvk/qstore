@@ -431,6 +431,19 @@
       "notes": "The toolbar button now reads App Management, and QStore shows its logo briefly while it starts.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "2.0",
+      "build": "2.0",
+      "date": "2026-08-13T19:42:19+00:00",
+      "file": "qstore-2.0.zip",
+      "length": 851958,
+      "sha256": "064b18fdaee28cf9fb6a9cabd53fa427540a1b276c0c7d4eb8b5217793e8a0e5",
+      "edSignature": "HFyCahL1KAC1Pd//QuIgjfXdOXdKttrlt8Costk1YSPm5X4TcyRnTDR2g2JS4Lh5lo9Mvg52Yu8nMAKGzgL+Cw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Short version numbers from here on, and a quicker splash.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
