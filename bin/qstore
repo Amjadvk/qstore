@@ -191,8 +191,15 @@ def load_registry() -> list:
 def version_key(release: dict):
     """Sort key so the newest release comes first.
 
-    Prefers CFBundleVersion (a monotonic integer) and falls back to a
-    dotted-numeric comparison of the marketing version.
+    The marketing version decides, with CFBundleVersion only breaking ties
+    between two builds of the same version.
+
+    It used to be the other way round, which quietly tied the store's idea of
+    "latest" to a number nobody reads. An app that switched from a timestamp
+    counter to anything shorter would have its newest release sort *below* its
+    predecessor, and the update would never be offered - the version on the card
+    saying one thing while the ordering said another. Checked against every app
+    in this store: the two orderings agree on all of them today.
     """
     try:
         build = int(str(release.get("build", "0")).strip() or 0)
@@ -203,7 +210,7 @@ def version_key(release: dict):
         digits = "".join(c for c in chunk if c.isdigit())
         parts.append(int(digits) if digits else 0)
     parts += [0] * (4 - len(parts))
-    return (build, tuple(parts[:4]))
+    return (tuple(parts[:4]), build)
 
 
 def sorted_releases(app: dict) -> list:
@@ -1005,14 +1012,24 @@ def prompt_description() -> str:
 
 
 def next_version(current: str) -> str:
-    """Increment the last numeric part: 1.2 -> 1.3, 0.1.1 -> 0.1.2."""
-    parts = current.split(".")
-    for i in range(len(parts) - 1, -1, -1):
-        digits = "".join(c for c in parts[i] if c.isdigit())
-        if digits:
-            parts[i] = parts[i].replace(digits, str(int(digits) + 1), 1)
-            return ".".join(parts)
-    return current + ".1"
+    """The next version up, carrying at nine: 2.9 -> 3.0, 1.2 -> 1.3.
+
+    Carrying keeps versions short and readable. Without it a long-lived app walks
+    off to 1.18.0 and 1.19.0, which reads like a build number rather than a
+    version - and that is exactly what happened to the store's own client.
+    """
+    parts = [int("".join(c for c in p if c.isdigit()) or 0)
+             for p in current.split(".")]
+    if not parts:
+        return current + ".1"
+
+    i = len(parts) - 1
+    parts[i] += 1
+    while i > 0 and parts[i] > 9:
+        parts[i] = 0
+        i -= 1
+        parts[i] += 1
+    return ".".join(str(p) for p in parts)
 
 
 # ------------------------------------------------------------------ preflight

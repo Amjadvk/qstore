@@ -138,7 +138,9 @@ struct DetailView: View {
 
     private var facts: some View {
         let rows: [(String, String)] = {
-            var r = [("Version", "\(app.latest.version) (\(app.latest.build))"),
+            var r = [("Version", app.latest.build == app.latest.version
+                        ? app.latest.version
+                        : "\(app.latest.version) (\(app.latest.build))"),
                      ("Size", app.latest.sizeHuman),
                      ("Updated", shortDate(app.latest.date)),
                      ("Published by", app.author.isEmpty

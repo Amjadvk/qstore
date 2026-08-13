@@ -546,9 +546,9 @@ struct RootView: View {
             if showingSplash { SplashView().transition(.opacity) }
         }
         .task {
-            // Long enough to register, short enough not to be in the way. It
-            // covers the catalog fetch, which is most of what launch is spent on.
-            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            // Half a second: enough to read as deliberate, not enough to be
+            // waiting for.
+            try? await Task.sleep(nanoseconds: 500_000_000)
             withAnimation(.easeOut(duration: 0.25)) { showingSplash = false }
         }
         .task {

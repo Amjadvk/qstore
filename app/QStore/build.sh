@@ -9,10 +9,16 @@ cd "$(dirname "$0")"
 
 # APP_VERSION / APP_BUILD is the convention every app in this store follows, so
 # `qstore release` can set the version. Positional args still work for anyone
-# calling this directly. The build counter defaults to a timestamp, which always
-# increases without anyone tracking it.
+# calling this directly.
 VERSION="${APP_VERSION:-${1:-1.0.0}}"
-BUILD="${APP_BUILD:-${2:-$(date +%y%m%d%H%M)}}"
+# CFBundleVersion is the version, not a timestamp. macOS omits the parenthetical
+# in the About panel when the two match, so it reads "Version 2.0" rather than
+# "Version 2.0 (2608130718)" - a ten-digit number nobody can use.
+#
+# Safe here because QStore is not a Sparkle app: it compares marketing versions
+# to decide whether to update itself. Apps that do use Sparkle should keep the
+# timestamp, which is what the setup prompt still tells them.
+BUILD="${APP_BUILD:-${2:-$VERSION}}"
 STORE_URL="${QSTORE_BASE_URL:-https://qstore.pages.dev}"
 PUBKEY="${QSTORE_PUBLIC_KEY:-$(cat ../../keys/sparkle_ed_public_key 2>/dev/null || echo '')}"
 
