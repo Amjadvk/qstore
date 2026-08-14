@@ -331,7 +331,7 @@ struct AppRow: View {
                 HStack(spacing: 7) {
                     Text(app.category).font(.system(size: 10.5, weight: .medium))
                         .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(Color.primary.opacity(0.08),
+                        .background(Theme.chipTint,
                                     in: RoundedRectangle(cornerRadius: 4))
                     Text("v\(app.latest.version)").font(.system(size: 11))
                     // Downloads instead of size, matching the website's cards.
@@ -356,8 +356,7 @@ struct AppRow: View {
             action
         }
         .padding(14)
-        .background(Color.primary.opacity(0.045),
-                    in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+        .glassPanel()
         // The whole row opens details; the action button keeps its own hit area.
         .contentShape(Rectangle())
         .onTapGesture { onOpen() }
@@ -481,10 +480,16 @@ struct RootView: View {
                         ForEach(model.categories, id: \.self) { name in
                             Button(name) { model.category = name }
                                 .buttonStyle(.borderless)
+                                // Stated, not inherited: the window's accent
+                                // tint painted every chip's label red, so all
+                                // four read as selected at once.
+                                .foregroundStyle(model.category == name
+                                                 ? Color.white
+                                                 : Color.white.opacity(0.62))
                                 .padding(.horizontal, 10).padding(.vertical, 4)
                                 .background(model.category == name
-                                            ? Color.accentColor.opacity(0.22)
-                                            : Color.primary.opacity(0.06),
+                                            ? Theme.accent.opacity(0.30)
+                                            : Theme.chipTint,
                                             in: Capsule())
                                 .font(.system(size: 12, weight: .medium))
                         }
@@ -540,6 +545,9 @@ struct RootView: View {
                 .padding(.vertical, 8)
         }
         .frame(minWidth: 520, minHeight: 460)
+        .background(Theme.backdrop.ignoresSafeArea())
+        .background(WindowChrome())
+        .tint(Theme.accent)
         // Over the top of everything, so the first thing anyone sees is the mark
         // rather than an empty grid waiting on the catalog.
         .overlay {

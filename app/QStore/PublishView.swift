@@ -593,8 +593,7 @@ struct PublishView: View {
                             if i < releasable.count - 1 { Divider() }
                         }
                     }
-                    .background(Color.primary.opacity(0.045),
-                                in: RoundedRectangle(cornerRadius: 11))
+                    .glassPanel(cornerRadius: 11)
 
                     if missingOwnApps > 0 {
                         HStack(spacing: 8) {
@@ -676,8 +675,7 @@ struct PublishView: View {
                             if i < myApps.count - 1 { Divider() }
                         }
                     }
-                    .background(Color.primary.opacity(0.045),
-                                in: RoundedRectangle(cornerRadius: 11))
+                    .glassPanel(cornerRadius: 11)
                 }
             }
             .padding(20)
