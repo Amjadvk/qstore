@@ -67,6 +67,19 @@
       "notes": "-New Icon.\n-Bug Fixes.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.4",
+      "build": "2608140925",
+      "date": "2026-08-14T03:55:38+00:00",
+      "file": "clonix-1.4.zip",
+      "length": 3273464,
+      "sha256": "64cd4f186e5b972377ae0471d7136f008755878ffd880ee8b74eac19dcfc08c4",
+      "edSignature": "8fmcLPGB0DQq2GN19BrbaDhe61e805OEFWZpYyUf8qWW6wrVP7zhOZvjTvFUQqWWsBYo51GZtYhWy8LQzn5HCA==",
+      "minimumSystemVersion": "14.0",
+      "notes": "instance-separation fix",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
