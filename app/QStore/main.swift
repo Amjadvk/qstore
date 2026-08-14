@@ -399,6 +399,13 @@ struct RootView: View {
     @State private var showingSplash = true
 
     var body: some View {
+        ZStack {
+            Theme.backdrop.ignoresSafeArea()
+            content
+        }
+    }
+
+    private var content: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
                 if showPublish {
@@ -474,7 +481,10 @@ struct RootView: View {
                     .help("Publish, update or remove your apps")
                 }
             }
-            .padding(.horizontal, 16).padding(.vertical, 11)
+            // Extra room at the top: the content now runs under the title bar,
+            // so without this the header sits beneath the traffic lights.
+            .padding(.horizontal, 16)
+            .padding(.top, 34).padding(.bottom, 11)
 
             if selected == nil, !showPublish, model.categories.count > 2 {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -547,7 +557,6 @@ struct RootView: View {
                 .padding(.vertical, 8)
         }
         .frame(minWidth: 520, minHeight: 460)
-        .background(Theme.backdrop.ignoresSafeArea())
         .background(WindowChrome())
         // Over the top of everything, so the first thing anyone sees is the mark
         // rather than an empty grid waiting on the catalog.

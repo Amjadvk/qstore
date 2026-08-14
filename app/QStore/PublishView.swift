@@ -617,10 +617,7 @@ struct PublishView: View {
                               hint: "Shown in the update prompt. Left blank, it is "
                                   + "read from a CHANGELOG.md if you keep one.") {
                             TextEditor(text: $model.notes)
-                                .font(.system(size: 12.5))
-                                .frame(height: 80)
-                                .overlay(RoundedRectangle(cornerRadius: 5)
-                                    .stroke(Color.secondary.opacity(0.3)))
+                                .glassEditor(height: 80)
                         }
                     }
 
@@ -793,10 +790,7 @@ struct PublishView: View {
                         field("What does it do?",
                               hint: "The first sentence becomes the one-liner on its card.") {
                             TextEditor(text: $model.descriptionText)
-                                .font(.system(size: 12.5))
-                                .frame(height: 96)
-                                .overlay(RoundedRectangle(cornerRadius: 5)
-                                    .stroke(Color.secondary.opacity(0.3)))
+                                .glassEditor(height: 96)
                         }
                         field("Category", hint: nil) {
                             Picker("", selection: $model.category) {
@@ -812,10 +806,7 @@ struct PublishView: View {
                             ? "Optional for a first release."
                             : "Shown in the update prompt. Worth a line.") {
                         TextEditor(text: $model.notes)
-                            .font(.system(size: 12.5))
-                            .frame(height: 72)
-                            .overlay(RoundedRectangle(cornerRadius: 5)
-                                .stroke(Color.secondary.opacity(0.3)))
+                            .glassEditor(height: 72)
                     }
 
                     HStack {

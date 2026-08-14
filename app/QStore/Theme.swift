@@ -105,8 +105,31 @@ struct GlassField: ViewModifier {
     }
 }
 
+/// The multi-line twin of GlassField. A TextEditor paints its own background,
+/// which is why these stayed a flat grey box while the single-line fields turned
+/// to glass around them.
+struct GlassEditor: ViewModifier {
+    var height: CGFloat
+
+    func body(content: Content) -> some View {
+        content
+            .font(.system(size: 12.5))
+            .foregroundStyle(Theme.neutralLabel)
+            .scrollContentBackground(.hidden)
+            .padding(6)
+            .frame(height: height)
+            .background(Color.white.opacity(0.06),
+                        in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.10), lineWidth: 0.6))
+    }
+}
+
 extension View {
     func glassField() -> some View { modifier(GlassField()) }
+    func glassEditor(height: CGFloat) -> some View {
+        modifier(GlassEditor(height: height))
+    }
 }
 
 /// A frosted panel: the system blur, tinted, with a hairline that keeps its edge
@@ -140,7 +163,14 @@ struct WindowChrome: NSViewRepresentable {
         let view = NSView()
         DispatchQueue.main.async {
             guard let window = view.window else { return }
+            // Transparent alone was not enough: the content still began below the
+            // title bar, leaving a grey band above the gradient. fullSizeContentView
+            // is what actually lets the window be one surface.
+            window.styleMask.insert(.fullSizeContentView)
             window.titlebarAppearsTransparent = true
+            // The window says QStore in its own header, a few points below. Saying
+            // it twice is the kind of thing you stop seeing but never stop reading.
+            window.titleVisibility = .hidden
             window.backgroundColor = .black
             window.isMovableByWindowBackground = true
         }
