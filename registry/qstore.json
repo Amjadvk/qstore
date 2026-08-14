@@ -470,6 +470,19 @@
       "notes": "A darker, frosted look for the store.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "2.3",
+      "build": "2.3",
+      "date": "2026-08-14T05:51:19+00:00",
+      "file": "qstore-2.3.zip",
+      "length": 872775,
+      "sha256": "94f2c94cbf78e6e2be40ea20bd2399e40dcc026bbce5968ef522f12a27751999",
+      "edSignature": "T9xoLq65g0jrXpjLBBvKMRJPhy3MmOvfSYILY6s8WqNrXfbEBu0xFj0/W/ztEpTC8AX0ToIbX4yzvkS9PdKICg==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Install is green, destructive actions are the only red ones, and the search field matches the window.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
