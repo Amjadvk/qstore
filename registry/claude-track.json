@@ -34,6 +34,19 @@
       "notes": "New option to stack the two numbers when showing both \u2014 session over weekly on two lines in a smaller font, so the menu-bar item stays narrow instead of spelling out \"10% \u00b7 80%\". Turn it on under Preferences \u2192 Menu bar (defaults to off).",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.1.2",
+      "build": "2608141200",
+      "date": "2026-08-14T06:30:37+00:00",
+      "file": "claude-track-1.1.2.zip",
+      "length": 3426583,
+      "sha256": "080d0df45fa1902c8b89aee9dbf15ad42707d4c9a5054916392fb6282ccaee9a",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "One-click alert setup \u2014 the Claude Code hooks (alert cards + the \"Claude is working\" dot) now install straight from the app via a Set up alerts button in the widget and under Preferences \u2192 Claude Code hooks. No terminal, no repo needed: the scripts ship inside the app, get copied into ~/.claude, and merge into settings.json without touching hooks you already have. Restart Claude Code afterward to activate.\nFix: \u2318V now works in the sign-in code field (previously you had to right-click \u2192 Paste).",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/claude-track.png"
