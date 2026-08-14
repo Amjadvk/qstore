@@ -159,22 +159,58 @@ extension View {
 /// Lets the gradient run up behind the title bar, so the window is one surface
 /// rather than a coloured area below a grey strip.
 struct WindowChrome: NSViewRepresentable {
+    /// Applied to the window itself, and re-applied whenever it might have been
+    /// undone.
+    ///
+    /// Setting this once was not enough: switching to another app and coming back
+    /// brought the grey title bar with it, because AppKit rebuilds the title bar's
+    /// views on activation and takes the default appearance with it. So it is
+    /// re-stated on every activation rather than assumed to stick.
+    static func apply(to window: NSWindow?) {
+        guard let window else { return }
+        // Transparent alone is not enough: the content still begins below the
+        // title bar, leaving a grey band above the gradient. fullSizeContentView
+        // is what actually lets the window be one surface.
+        window.styleMask.insert(.fullSizeContentView)
+        window.titlebarAppearsTransparent = true
+        // The window says QStore in its own header, a few points below. Saying
+        // it twice is the kind of thing you stop seeing but never stop reading.
+        window.titleVisibility = .hidden
+        window.backgroundColor = .black
+        window.isMovableByWindowBackground = true
+    }
+
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
         DispatchQueue.main.async {
-            guard let window = view.window else { return }
-            // Transparent alone was not enough: the content still began below the
-            // title bar, leaving a grey band above the gradient. fullSizeContentView
-            // is what actually lets the window be one surface.
-            window.styleMask.insert(.fullSizeContentView)
-            window.titlebarAppearsTransparent = true
-            // The window says QStore in its own header, a few points below. Saying
-            // it twice is the kind of thing you stop seeing but never stop reading.
-            window.titleVisibility = .hidden
-            window.backgroundColor = .black
-            window.isMovableByWindowBackground = true
+            Self.apply(to: view.window)
+            context.coordinator.watch(view.window)
         }
         return view
     }
-    func updateNSView(_ nsView: NSView, context: Context) {}
+
+    // Re-applied on every SwiftUI update too, which costs nothing and covers any
+    // path that rebuilds the window without notifying.
+    func updateNSView(_ nsView: NSView, context: Context) {
+        Self.apply(to: nsView.window)
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    final class Coordinator {
+        private var window: NSWindow?
+
+        func watch(_ window: NSWindow?) {
+            guard let window, self.window == nil else { return }
+            self.window = window
+            for name: NSNotification.Name in [NSWindow.didBecomeKeyNotification,
+                                              NSApplication.didBecomeActiveNotification] {
+                NotificationCenter.default.addObserver(
+                    forName: name, object: nil, queue: .main
+                ) { [weak window] _ in
+                    WindowChrome.apply(to: window)
+                }
+            }
+        }
+    }
 }

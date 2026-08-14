@@ -22,14 +22,46 @@ final class StoreModel: ObservableObject {
     }
 
     var visible: [StoreApp] {
-        (catalog?.apps ?? []).filter { app in
-            let matchesCategory = category == "All" || app.category == category
-            guard matchesCategory else { return false }
-            guard !query.isEmpty else { return true }
-            let q = query.lowercased()
-            return [app.name, app.tagline, app.description, app.category, app.author]
-                .contains { $0.lowercased().contains(q) }
+        let inCategory = (catalog?.apps ?? [])
+            .filter { category == "All" || $0.category == category }
+        guard !query.isEmpty else { return inCategory }
+
+        // Broken into steps deliberately: as one chained expression the type
+        // checker gives up on it.
+        let q = query.lowercased()
+        var scored: [(app: StoreApp, rank: Int)] = []
+        for app in inCategory {
+            let rank = Self.relevance(of: app, to: q)
+            if rank < Self.noMatch { scored.append((app, rank)) }
         }
+        scored.sort { left, right in
+            left.rank == right.rank ? left.app.name < right.app.name
+                                    : left.rank < right.rank
+        }
+        return scored.map { $0.app }
+    }
+
+    private static let noMatch = 99
+
+    /// How well an app answers the query. Lower is better.
+    ///
+    /// This used to be a plain filter, so every hit was equal and the results came
+    /// back in alphabetical order: typing "W" put Backbeat first, because its
+    /// tagline contains "widget", while Workie Talkie sat at the bottom. What you
+    /// typed matching the start of a name is worth more than it appearing
+    /// somewhere in a sentence.
+    private static func relevance(of app: StoreApp, to q: String) -> Int {
+        let name = app.name.lowercased()
+        if name == q { return 0 }
+        if name.hasPrefix(q) { return 1 }
+        // The start of any word in the name: "talkie" should find Workie Talkie.
+        if name.split(separator: " ").contains(where: { $0.hasPrefix(q) }) { return 2 }
+        if name.contains(q) { return 3 }
+        if app.tagline.lowercased().contains(q) { return 4 }
+        if app.description.lowercased().contains(q) { return 5 }
+        if app.category.lowercased().contains(q) { return 6 }
+        if app.author.lowercased().contains(q) { return 7 }
+        return noMatch
     }
 
     func load() async {
