@@ -1,0 +1,27 @@
+{
+  "id": "one-toggle",
+  "name": "One Toggle",
+  "tagline": "Toggle 15 macOS settings straight from the menu bar \u2014 no diving into System Settings.",
+  "description": "Toggle 15 macOS settings straight from the menu bar \u2014 no diving into System Settings.\n\nOne Toggle puts Dark Mode, Night Shift, Do Not Disturb, Keep Awake, Hide Desktop\nIcons, screen resolution, AirPods, Bluetooth headphones, Low Power Mode, Lock\nScreen, and more behind a single menu-bar click. Show, hide, and reorder the\ncontrols so you keep only the ones you actually use, and set it to launch at\nlogin. Works in both Light and Dark appearance.",
+  "category": "Productivity",
+  "author": "Akhil Chandran",
+  "authorEmail": "akhil.chandran.thottathil@gmail.com",
+  "repository": "",
+  "bundleId": "com.onetoggle.menubar",
+  "releases": [
+    {
+      "version": "1.1.0",
+      "build": "2608141814",
+      "date": "2026-08-14T12:48:05+00:00",
+      "file": "one-toggle-1.1.0.zip",
+      "length": 3172937,
+      "sha256": "df6f57253f19ea90c18cf4e219888d5019578edc39b4433a656ef8e2ba927a21",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "bug fixes",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    }
+  ],
+  "icon": "icons/one-toggle.png"
+}
