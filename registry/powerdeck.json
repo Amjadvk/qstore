@@ -47,6 +47,19 @@
       "notes": "- Battery percentage for Bluetooth accessories that macOS doesn't otherwise report \u2014 mice, keyboards, and headphones that expose the standard Bluetooth battery service (e.g. an MX Master) now show their level instead of \"\u2014\", read directly over Bluetooth.\n- Connect or disconnect your Bluetooth devices (AirPods, headphones, Magic mouse/keyboard/trackpad) right from the menu \u2014 a new \"Connect / Disconnect\" submenu with a checkmark for what's connected. macOS asks for Bluetooth permission the first time.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.4",
+      "build": "2608142313",
+      "date": "2026-08-14T17:43:58+00:00",
+      "file": "powerdeck-1.4.zip",
+      "length": 3452291,
+      "sha256": "d2a886fa35f9a54ea8610a38b96df75e87d06fd516467313b5bcce50e0e06348",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- AirPods pop-up: open your AirPods case next to the Mac and an iPhone-style card drops in showing the earbud and case battery \u2014 with the right product image for your model \u2014 plus a one-click Connect. Off by default; turn it on in App Settings \u2192 \"AirPods Pop-up When Case Opens\".\n- Battery percentage for Bluetooth accessories macOS doesn't otherwise report \u2014 mice, keyboards, and headphones with the standard Bluetooth battery service (e.g. an MX Master) now show their level instead of \"\u2014\", read directly over Bluetooth.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/powerdeck.png"
