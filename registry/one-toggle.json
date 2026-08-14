@@ -16,7 +16,7 @@
       "file": "one-toggle-1.0.0.zip",
       "length": 3146739,
       "sha256": "6f2719ddcb4685216ee39610de93c98df0b0e48f99902a7900663b0958f3388b",
-      "edSignature": "",
+      "edSignature": "XuHLlqDK9x3oW1vVrM4PuckMxIxbpOoCBCJXD+9pWa/OrMTQggMEa4UPylPL1YcCg78IMjg5+mzfu358E4DvCg==",
       "minimumSystemVersion": "13.0",
       "notes": "First release. 15 one-click controls across appearance, desktop, display, focus, power, and devices; a Customize window to show/hide and reorder controls; launch-at-login; and light/dark support.",
       "publishedBy": "Akhil Chandran",
