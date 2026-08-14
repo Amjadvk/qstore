@@ -509,6 +509,19 @@
       "notes": "Search puts the closest match first, and the title bar keeps its colour when you switch back to QStore.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "2.6",
+      "build": "2.6",
+      "date": "2026-08-14T06:35:46+00:00",
+      "file": "qstore-2.6.zip",
+      "length": 885828,
+      "sha256": "620fd6d93303623d455caf425371b915622f0fee8825582ee4022555a7cf1498",
+      "edSignature": "QDe0H+2DwgvaJL0NghQHiGvYIJJDt8nw7YVt4zGAx8k02wug10SSxnE3u6skXLwwDCI2p0GtRpRPUUDguHqNBg==",
+      "minimumSystemVersion": "13.0",
+      "notes": "The title bar keeps its colour when you switch back to QStore.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
