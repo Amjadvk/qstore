@@ -42,7 +42,7 @@
       "file": "claude-track-1.1.2.zip",
       "length": 3426583,
       "sha256": "080d0df45fa1902c8b89aee9dbf15ad42707d4c9a5054916392fb6282ccaee9a",
-      "edSignature": "",
+      "edSignature": "GSCzD+MqMYyo2yTYTVBfTxLUCA3NianS/0OxvWuWJp1CptzXjDh5g0fSRa4HMMvL4DD9bk9v4CpwAI4Q005LAA==",
       "minimumSystemVersion": "14.0",
       "notes": "One-click alert setup \u2014 the Claude Code hooks (alert cards + the \"Claude is working\" dot) now install straight from the app via a Set up alerts button in the widget and under Preferences \u2192 Claude Code hooks. No terminal, no repo needed: the scripts ship inside the app, get copied into ~/.claude, and merge into settings.json without touching hooks you already have. Restart Claude Code afterward to activate.\nFix: \u2318V now works in the sign-in code field (previously you had to right-click \u2192 Paste).",
       "publishedBy": "Akhil Chandran",
