@@ -496,6 +496,19 @@
       "notes": "The window is one surface now, and the note fields match the rest of it.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "2.5",
+      "build": "2.5",
+      "date": "2026-08-14T06:24:40+00:00",
+      "file": "qstore-2.5.zip",
+      "length": 884066,
+      "sha256": "0831e2dd5f22d65549bbc7b103ce15d2fdc6e696a34fec48325b21bfb5f77ec0",
+      "edSignature": "MvAbWgrJG5Nt/euM96O9eM5A+/L9yyTdd+ea/gq0vvsH6axM8/ECZd0eQgbzS4ZQKdAik2UENWW03wRhOZ7nAA==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Search puts the closest match first, and the title bar keeps its colour when you switch back to QStore.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
