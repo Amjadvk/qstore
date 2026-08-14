@@ -457,6 +457,19 @@
       "notes": "About now shows just the version.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "2.2",
+      "build": "2.2",
+      "date": "2026-08-14T05:41:53+00:00",
+      "file": "qstore-2.2.zip",
+      "length": 866178,
+      "sha256": "875dcfadaf2da983e814e727516c312304419ccd13409427d46f7309c193b396",
+      "edSignature": "41669O+Qw/8rBb1UGii3rJRCAJjrJ11BcnELsbrr3YyxUuAeMFC1RX+KG4iyegTZMkdgNmartQKXvMhLX4KmCQ==",
+      "minimumSystemVersion": "13.0",
+      "notes": "A darker, frosted look for the store.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
