@@ -537,9 +537,9 @@ struct PublishView: View {
                     .font(.system(size: 12.5, weight: .medium))
                 Text("This name appears on every app you publish.")
                     .font(.system(size: 11)).foregroundStyle(.tertiary)
-                TextField("Your name", text: $creditName).textFieldStyle(.roundedBorder)
+                TextField("Your name", text: $creditName).glassField()
                 TextField("you@qburst.com", text: $creditEmail)
-                    .textFieldStyle(.roundedBorder)
+                    .glassField()
                 HStack {
                     Button("Save") {
                         GitIdentity.save(name: creditName, email: creditEmail)
@@ -610,7 +610,7 @@ struct PublishView: View {
                               hint: "Leave blank to use the next one up.") {
                             TextField(nextVersion(picked.latest.version),
                                       text: $model.releaseVersion)
-                                .textFieldStyle(.roundedBorder)
+                                .glassField()
                                 .frame(width: 140)
                         }
                         field("What changed?",
@@ -629,7 +629,7 @@ struct PublishView: View {
                         Button(model.running ? "Releasing…" : "Build and Publish") {
                             model.release()
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(PrimaryAction())
                         .disabled(!model.canRelease)
                     }
 
@@ -693,7 +693,7 @@ struct PublishView: View {
             }
             Spacer()
             Button("Remove…") { confirmRemove(app) }
-                .font(.system(size: 11.5))
+                .buttonStyle(DangerAction())
                 .disabled(model.removingAppId != nil)
             if model.removingAppId == app.id {
                 ProgressView().controlSize(.small)
@@ -823,7 +823,7 @@ struct PublishView: View {
                         Button(model.running ? "Publishing…" : "Publish") {
                             model.publish()
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(PrimaryAction())
                         .disabled(!model.canPublish)
                     }
 
@@ -927,7 +927,7 @@ struct PublishView: View {
                                : "Copy instructions for Claude") {
                             model.copyFixPrompt()
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(PrimaryAction())
                         if model.promptCopied {
                             Image(systemName: "checkmark.circle.fill")
                                 .foregroundStyle(.green)
@@ -956,7 +956,7 @@ struct PublishView: View {
                     Task { await store.load() }
                     onClose()
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(PrimaryAction())
             }
         }
         .padding(20)

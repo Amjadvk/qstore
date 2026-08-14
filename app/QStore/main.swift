@@ -378,16 +378,16 @@ struct AppRow: View {
                 Text(label).font(.system(size: 10)).foregroundStyle(.secondary)
             }
         case .notInstalled:
-            Button("Install") { model.install(app) }.buttonStyle(.borderedProminent)
+            Button("Install") { model.install(app) }.buttonStyle(PrimaryAction())
         case .updateAvailable(let from):
             VStack(spacing: 3) {
-                Button("Update") { model.install(app) }.buttonStyle(.borderedProminent)
+                Button("Update") { model.install(app) }.buttonStyle(PrimaryAction())
                 Text("have \(from)").font(.system(size: 10)).foregroundStyle(.tertiary)
             }
         case .upToDate:
-            Button("Open") { model.reveal(app) }.buttonStyle(.bordered)
+            Button("Open") { model.reveal(app) }.buttonStyle(NeutralAction())
         case .failed:
-            Button("Retry") { model.install(app) }.buttonStyle(.bordered)
+            Button("Retry") { model.install(app) }.buttonStyle(NeutralAction())
         }
     }
 }
@@ -450,13 +450,14 @@ struct RootView: View {
                     // does.
                     if !showingSplash {
                         TextField("Search", text: $model.query)
-                            .textFieldStyle(.roundedBorder).frame(width: 190)
+                            .glassField().frame(width: 190)
                     }
                     Button {
                         Task { await model.load() }
                     } label: {
                         Image(systemName: "arrow.clockwise")
                     }
+                    .buttonStyle(NeutralAction())
                     .help("Refresh the catalog")
                     Button {
                         withAnimation(.easeOut(duration: 0.16)) {
@@ -469,6 +470,7 @@ struct RootView: View {
                         // three.
                         Label("App Management", systemImage: "square.stack")
                     }
+                    .buttonStyle(NeutralAction())
                     .help("Publish, update or remove your apps")
                 }
             }
@@ -547,7 +549,6 @@ struct RootView: View {
         .frame(minWidth: 520, minHeight: 460)
         .background(Theme.backdrop.ignoresSafeArea())
         .background(WindowChrome())
-        .tint(Theme.accent)
         // Over the top of everything, so the first thing anyone sees is the mark
         // rather than an empty grid waiting on the catalog.
         .overlay {

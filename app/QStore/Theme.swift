@@ -21,8 +21,26 @@ enum Theme {
         ],
         startPoint: .topLeading, endPoint: .bottomTrailing)
 
-    /// Muted next to the logo's red, because it sits on a dark ground where a
-    /// pure hue vibrates.
+    /// Three meanings, three colours - and red is not the one for Install.
+    ///
+    /// Tinting the whole window red painted every control the same: Install,
+    /// Open, Refresh and App Management all arrived in the colour that means
+    /// "this will destroy something". Red is now spent only where that is true.
+
+    /// Install, Update, Publish. Green because it means go, and because on an
+    /// oxblood ground it is the one hue that cannot be mistaken for a warning.
+    /// Desaturated so it sits in the theme rather than fighting it.
+    static let go = Color(red: 0.17, green: 0.60, blue: 0.42)
+
+    /// Uninstall and Remove. The only place red belongs.
+    static let danger = Color(red: 0.84, green: 0.26, blue: 0.28)
+
+    /// Everything else - Open, Retry, Refresh, App Management. Neutral, because
+    /// nothing about them needs a colour to explain it.
+    static let neutralFill = Color.white.opacity(0.10)
+    static let neutralLabel = Color.white.opacity(0.92)
+
+    /// Kept for the selected category chip and the logo mark.
     static let accent = Color(red: 0.87, green: 0.22, blue: 0.24)
 
     /// Frosted panels. Deliberately low-contrast: on a gradient, a card that is
@@ -30,6 +48,65 @@ enum Theme {
     static let cardTint = Color.white.opacity(0.055)
     static let cardStroke = Color.white.opacity(0.08)
     static let chipTint = Color.white.opacity(0.07)
+}
+
+/// The one thing this screen wants you to do.
+struct PrimaryAction: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 12.5, weight: .semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 15).padding(.vertical, 6)
+            .background(Theme.go.opacity(configuration.isPressed ? 0.72 : 1),
+                        in: Capsule())
+    }
+}
+
+/// Available, unremarkable: Open, Retry, Refresh, App Management.
+struct NeutralAction: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 12.5, weight: .medium))
+            .foregroundStyle(Theme.neutralLabel)
+            .padding(.horizontal, 13).padding(.vertical, 6)
+            .background(Theme.neutralFill.opacity(configuration.isPressed ? 0.55 : 1),
+                        in: Capsule())
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.10), lineWidth: 0.6))
+    }
+}
+
+/// Uninstall, Remove. Outlined rather than filled: destructive actions should be
+/// findable without being the brightest thing on the screen.
+struct DangerAction: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 12.5, weight: .medium))
+            .foregroundStyle(Theme.danger)
+            .padding(.horizontal, 13).padding(.vertical, 6)
+            .background(Theme.danger.opacity(configuration.isPressed ? 0.22 : 0.12),
+                        in: Capsule())
+            .overlay(Capsule().strokeBorder(Theme.danger.opacity(0.45), lineWidth: 0.7))
+    }
+}
+
+/// A search field that belongs to this window rather than to the system.
+///
+/// The stock rounded-border field paints itself a light system grey, which on a
+/// red header looked like a control borrowed from another app.
+struct GlassField: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .textFieldStyle(.plain)
+            .font(.system(size: 12.5))
+            .foregroundStyle(Theme.neutralLabel)
+            .padding(.horizontal, 11).padding(.vertical, 6)
+            .background(Color.white.opacity(0.07), in: Capsule())
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.10), lineWidth: 0.6))
+    }
+}
+
+extension View {
+    func glassField() -> some View { modifier(GlassField()) }
 }
 
 /// A frosted panel: the system blur, tinted, with a hairline that keeps its edge

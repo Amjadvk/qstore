@@ -116,23 +116,23 @@ struct DetailView: View {
                 Text(label).font(.system(size: 10)).foregroundStyle(.secondary)
             }
         case .notInstalled:
-            Button("Install") { model.install(app) }.buttonStyle(.borderedProminent)
+            Button("Install") { model.install(app) }.buttonStyle(PrimaryAction())
         case .updateAvailable:
             HStack(spacing: 6) {
                 Button("Uninstall") { model.uninstall(app) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(DangerAction())
                 Button("Update") { model.install(app) }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(PrimaryAction())
             }
         case .upToDate:
             HStack(spacing: 6) {
                 Button("Uninstall") { model.uninstall(app) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(DangerAction())
                 Button("Open") { model.reveal(app) }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(NeutralAction())
             }
         case .failed:
-            Button("Retry") { model.install(app) }.buttonStyle(.bordered)
+            Button("Retry") { model.install(app) }.buttonStyle(NeutralAction())
         }
     }
 

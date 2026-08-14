@@ -317,9 +317,9 @@ struct SetupView: View {
                         .font(.system(size: 12.5, weight: .medium))
                     Text("This name appears on every app you publish.")
                         .font(.system(size: 11.5)).foregroundStyle(.tertiary)
-                    TextField("Your name", text: $name).textFieldStyle(.roundedBorder)
+                    TextField("Your name", text: $name).glassField()
                     TextField("you@qburst.com", text: $email)
-                        .textFieldStyle(.roundedBorder)
+                        .glassField()
                     if identityChanged {
                         HStack(spacing: 8) {
                             Button("Save name") {
@@ -339,7 +339,7 @@ struct SetupView: View {
                         Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
                         Text("All set.").font(.system(size: 13, weight: .medium))
                         Spacer()
-                        Button("Continue") { onReady() }.buttonStyle(.borderedProminent)
+                        Button("Continue") { onReady() }.buttonStyle(PrimaryAction())
                     }
                 } else {
                     Text("The remaining steps need a password or a browser, so they "
@@ -351,7 +351,7 @@ struct SetupView: View {
                         Button("Run setup in Terminal") {
                             model.runSetupInTerminal(name: name, email: email)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(PrimaryAction())
                         .disabled(model.missing.contains(where: { $0.id == "identity" })
                                   && (name.isEmpty || email.isEmpty))
                         Button(model.checking ? "Checking…" : "Re-check") {
