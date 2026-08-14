@@ -32,6 +32,16 @@ func diagnosticsReport() -> String {
                         .sorted().joined(separator: ", ")))
     }
 
+    // Reported because a screen capture of the window does not show the title
+    // bar's real appearance, so this is the only way to tell whether the chrome
+    // survived an app switch.
+    if let w = NSApp.windows.first(where: { $0.canBecomeMain }) {
+        out.append("window: fullSizeContent="
+                   + "\(w.styleMask.contains(.fullSizeContentView))"
+                   + " transparentTitlebar=\(w.titlebarAppearsTransparent)"
+                   + " titleHidden=\(w.titleVisibility == .hidden)")
+    }
+
     out.append("")
     out.append("installRoot: \(installRootForDiagnostics())")
     out.append("apps (store id | expected bundle id | what was found):")

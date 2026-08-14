@@ -636,6 +636,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.orderFrontStandardAboutPanel(options: [.applicationVersion: ""])
     }
 
+    /// Re-state the window chrome whenever the app comes forward.
+    ///
+    /// Doing it from the view's coordinator was not enough: if the view had no
+    /// window yet when it tried to register, it never observed anything, and the
+    /// grey title bar came back the first time the app was switched away from.
+    /// The delegate always exists and always gets this.
+    func applicationDidBecomeActive(_ notification: Notification) {
+        applyChrome()
+        // Again on the next turn of the run loop, in case AppKit restores its own
+        // appearance after handing us this notification.
+        DispatchQueue.main.async { [self] in applyChrome() }
+    }
+
+    private func applyChrome() {
+        for window in NSApp.windows { WindowChrome.apply(to: window) }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Before any view renders: working this out lazily from a view body
         // re-enters SwiftUI's layout and corrupts it.
@@ -668,6 +685,12 @@ struct QStoreApp: App {
             RootView()
         }
         .windowResizability(.contentMinSize)
+        // The SwiftUI way to say what the AppKit calls were trying to say.
+        // Setting titlebarAppearsTransparent by hand did not hold: SwiftUI put it
+        // back to false whenever the app was activated, so the grey band returned
+        // the first time anyone switched away and came back. Declaring the style
+        // means SwiftUI is not fighting its own window.
+        .windowStyle(.hiddenTitleBar)
     }
 }
 
