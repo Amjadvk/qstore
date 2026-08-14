@@ -483,6 +483,19 @@
       "notes": "Install is green, destructive actions are the only red ones, and the search field matches the window.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "2.4",
+      "build": "2.4",
+      "date": "2026-08-14T06:08:40+00:00",
+      "file": "qstore-2.4.zip",
+      "length": 885169,
+      "sha256": "87a4d19650a7151c3abe06d6516bdee9aba592b6347d0732594a62612c107d8f",
+      "edSignature": "urqsNG65uUUTUXjHZRVyP0F7r0NHIM+ONXKuXwIPXYCuQH2jKn/gw7IpL3Qp8OZSiA4RoMSoDRSMHwJXcR5NDA==",
+      "minimumSystemVersion": "13.0",
+      "notes": "The window is one surface now, and the note fields match the rest of it.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
