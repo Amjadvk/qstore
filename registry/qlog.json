@@ -86,6 +86,19 @@
       "notes": "- Fixed the reminder bug",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "2.0",
+      "build": "23",
+      "date": "2026-08-15T07:49:03+00:00",
+      "file": "qlog-2.0.zip",
+      "length": 4254396,
+      "sha256": "733e2271af8ecb4918edf623063251bcf5f2a197496007a985d538b5b243c0f0",
+      "edSignature": "TdUSo5NiMhyYNobAQI7skq+JrGPU7QdLma2TqzHzjXmtKH+5e4N/1hsQoNXVDVOSn5H/8kXgiazenp/nSyPwAQ==",
+      "minimumSystemVersion": "14.0",
+      "notes": "You can now log the full day & half day leave in the App (Kept in QLog only).",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ],
   "icon": "icons/qlog.png"
