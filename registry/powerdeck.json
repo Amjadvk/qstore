@@ -55,7 +55,7 @@
       "file": "powerdeck-1.4.zip",
       "length": 3464304,
       "sha256": "3364d72f3a8d117a3d2ad73ef67cb1d957d85a69fb84e1af6811e811379dffb5",
-      "edSignature": "",
+      "edSignature": "UgZAGztEjsxHSG9OQk9iYgXn9cYp9elR765K8w7oCVj8QfLPYh/LdiPmcQfzIQlQTGPfjvxArQllDNQo4fX4AQ==",
       "minimumSystemVersion": "13.0",
       "notes": "AirPods pop-up when the case opens nearby (iPhone-style card, per-model art, one-click Connect)\nBattery % for Bluetooth accessories macOS doesn't otherwise report (mice, keyboards, headphones)",
       "publishedBy": "Akhil Chandran",
