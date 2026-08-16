@@ -25,14 +25,22 @@ on:
   workflow_dispatch:
 
 jobs:
-  verify:
-    # Linux, deliberately. GitHub bills macOS minutes at ten times the rate, and
-    # this job had eaten 1,800 of the 2,000 included minutes in a fortnight.
-    #
-    # The macOS note that used to be here was about *publishing* - ditto, sips,
-    # codesign - none of which runs in CI. Verifying is a SHA-256 and an Ed25519
-    # signature, both pure Python.
+  # One job, not two. GitHub rounds every job up to a whole minute, so a 18s
+  # verify and a 40s deploy cost two minutes between them for 58s of work.
+  # Together they cost one, and the ordering that mattered - never deploy what
+  # did not verify - is just step order.
+  store:
     runs-on: ubuntu-latest
+    # Needed to push the signatures back. The default token is read-only.
+    permissions:
+      contents: write
+    env:
+      # The secrets context cannot be read from a step-level `if`, so surface
+      # just the presence of the token as an ordinary variable.
+      HAS_CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      # Publishing only happens on a merge to main; a pull request verifies and
+      # stops, with no secrets and nothing deployed.
+      IS_RELEASE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -55,30 +63,12 @@ jobs:
 
       - name: Verify artifact hashes
         # Newly submitted releases are unsigned by design; verify reports those
-        # as pending rather than failing the check.
+        # as pending rather than failing the check. Anything after this step only
+        # runs because this one passed.
         run: ./bin/qstore verify
 
-  deploy:
-    needs: verify
-    # Needed to push the signatures back. The default token is read-only.
-    permissions:
-      contents: write
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    # Signing, building the catalog and deploying are all platform-neutral; the
-    # only external command is node, for the store.js syntax check.
-    runs-on: ubuntu-latest
-    env:
-      # The secrets context cannot be read from a step-level `if`, so surface
-      # just the presence of the token as an ordinary variable.
-      HAS_CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python3 -m pip install cryptography
-
       - name: Restore the signing key
+        if: env.IS_RELEASE == 'true'
         env:
           QSTORE_PRIVATE_KEY: ${{ secrets.QSTORE_PRIVATE_KEY }}
         run: |
@@ -94,6 +84,7 @@ jobs:
       - name: Sign anything newly merged
         # Contributors cannot sign - the key only exists here - so a newly
         # published release always arrives unsigned.
+        if: env.IS_RELEASE == 'true'
         run: ./bin/qstore sign
 
       - name: Commit the signatures back
@@ -106,6 +97,7 @@ jobs:
         #
         # [skip ci] because this push would otherwise trigger a run whose only
         # work is to re-sign what is already signed.
+        if: env.IS_RELEASE == 'true'
         run: |
           if git diff --quiet -- registry; then
             echo "Nothing newly signed."
@@ -121,12 +113,13 @@ jobs:
             || (git pull --rebase origin main && git push origin HEAD:main)
 
       - name: Build
+        if: env.IS_RELEASE == 'true'
         env:
           QSTORE_BASE_URL: ${{ vars.QSTORE_BASE_URL }}
         run: ./bin/qstore build
 
       - name: Deploy to Cloudflare Pages
-        if: env.HAS_CLOUDFLARE_TOKEN == 'true'
+        if: env.IS_RELEASE == 'true' && env.HAS_CLOUDFLARE_TOKEN == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -134,8 +127,7 @@ jobs:
           command: pages deploy dist --project-name=qstore
 
       - name: No deploy target configured
-        if: env.HAS_CLOUDFLARE_TOKEN != 'true'
+        if: env.IS_RELEASE == 'true' && env.HAS_CLOUDFLARE_TOKEN != 'true'
         run: |
           echo "Built dist/ but no Cloudflare credentials are set."
           echo "Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to deploy."
-
