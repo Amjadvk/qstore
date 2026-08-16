@@ -50,14 +50,14 @@
     },
     {
       "version": "1.4",
-      "build": "2608161337",
-      "date": "2026-08-16T08:07:30+00:00",
+      "build": "2608161356",
+      "date": "2026-08-16T08:26:12+00:00",
       "file": "powerdeck-1.4.zip",
-      "length": 3464304,
-      "sha256": "3364d72f3a8d117a3d2ad73ef67cb1d957d85a69fb84e1af6811e811379dffb5",
-      "edSignature": "UgZAGztEjsxHSG9OQk9iYgXn9cYp9elR765K8w7oCVj8QfLPYh/LdiPmcQfzIQlQTGPfjvxArQllDNQo4fX4AQ==",
+      "length": 4138269,
+      "sha256": "35b621ed4dd5ed8a00a9a1f375b5d10e6e01327a6d4f7208cc83c8c2c7847c42",
+      "edSignature": "",
       "minimumSystemVersion": "13.0",
-      "notes": "AirPods pop-up when the case opens nearby (iPhone-style card, per-model art, one-click Connect)\nBattery % for Bluetooth accessories macOS doesn't otherwise report (mice, keyboards, headphones)",
+      "notes": "new app icon",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
