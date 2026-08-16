@@ -26,8 +26,13 @@ on:
 
 jobs:
   verify:
-    # macOS runner because build shells out to ditto and sips.
-    runs-on: macos-latest
+    # Linux, deliberately. GitHub bills macOS minutes at ten times the rate, and
+    # this job had eaten 1,800 of the 2,000 included minutes in a fortnight.
+    #
+    # The macOS note that used to be here was about *publishing* - ditto, sips,
+    # codesign - none of which runs in CI. Verifying is a SHA-256 and an Ed25519
+    # signature, both pure Python.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -59,7 +64,9 @@ jobs:
     permissions:
       contents: write
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: macos-latest
+    # Signing, building the catalog and deploying are all platform-neutral; the
+    # only external command is node, for the store.js syntax check.
+    runs-on: ubuntu-latest
     env:
       # The secrets context cannot be read from a step-level `if`, so surface
       # just the presence of the token as an ordinary variable.
