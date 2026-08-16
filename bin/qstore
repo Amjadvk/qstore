@@ -786,9 +786,19 @@ def cmd_publish(args) -> None:
         warn("but anyone already running this build will not be offered it -")
         warn("CFBundleVersion did not change, so Sparkle sees no update.")
 
+    # Drop any entry this release supersedes: the same version and build, or any
+    # older entry naming the same archive.
+    #
+    # The archive is named for the version alone, so publishing 1.4 twice with
+    # different build numbers left two entries pointing at one file. The second
+    # publish overwrote the bytes, and the first entry's hash no longer described
+    # anything that existed - which is exactly what `verify` is there to catch,
+    # and it failed the whole store's CI until the stale entry was removed.
+    superseded = release["file"]
     app["releases"] = [
         r for r in app["releases"]
         if not (r.get("version") == version and str(r.get("build")) == build)
+        and r.get("file") != superseded
     ]
     app["releases"].append(release)
     if info.get("CFBundleIdentifier"):
