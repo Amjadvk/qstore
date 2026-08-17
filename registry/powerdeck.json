@@ -55,7 +55,7 @@
       "file": "powerdeck-1.4.zip",
       "length": 4149573,
       "sha256": "ef7a40db423faace6776981b10e29ed51d05d25c724464b0828e82876c124e8f",
-      "edSignature": "",
+      "edSignature": "rCeQ7/TzHRaRyCSM51le+IxzsUn6nQVJ9Gw0iZrt16nQ7WU9AHG3wH0XjAHDtGa+ji51gbTdrB/7uQLKV+32DQ==",
       "minimumSystemVersion": "13.0",
       "notes": "- AirPods pop-up: open your AirPods case next to the Mac and an iPhone-style card drops in showing the earbud and case battery \u2014 with the right product image for your model \u2014 plus a one-click Connect. On by default; grant Bluetooth when asked. You can turn it off in App Settings \u2192 \"AirPods Pop-up When Case Opens\".\n- Show AirPods battery right in the menu, live, the moment the case opens nearby \u2014 even before they're connected. On by default; App Settings \u2192 \"Show AirPods Battery in Menu\".\n- Battery percentage for Bluetooth accessories macOS doesn't otherwise report \u2014 mice, keyboards, and headphones with the standard Bluetooth battery service (e.g. an MX Master) now show their level instead of \"\u2014\", read directly over Bluetooth.\n- Pause a battery-hungry app until you're back on power: each app under \"Apps Using Significant Energy\" now has a \"Pause Until Plugged In\" action that freezes it so it stops draining the battery, then automatically resumes it when you plug in.\n- Low-battery and full-charge notifications are now actionable \u2014 \"Snooze 1h\" and \"Mute This Device\" right from the notification.\n- Menu bar icon fixes: the fill now always matches the true charge level (it previously looked full while charging), and plugging or unplugging the charger updates the icon instantly instead of after a delay.\n- Fresh app icon.",
       "publishedBy": "Akhil Chandran",
