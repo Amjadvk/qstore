@@ -284,3 +284,58 @@ func publishedByMe(_ app: StoreApp) -> Bool {
     return !me.name.isEmpty && !app.author.isEmpty
         && app.author.compare(me.name, options: .caseInsensitive) == .orderedSame
 }
+
+/// One line of a changelog, once its Markdown has been read.
+///
+/// A deliberately small subset: headings, bullets and paragraphs. That is what
+/// people actually write in a CHANGELOG.md, and anything more would mean
+/// carrying a Markdown parser to render four lines of release notes.
+enum NoteBlock {
+    case heading(String)
+    case bullet(String)
+    case paragraph(String)
+
+    static func parse(_ source: String) -> [NoteBlock] {
+        var blocks: [NoteBlock] = []
+        var paragraph: [String] = []
+
+        func flush() {
+            let joined = paragraph.joined(separator: " ")
+                .trimmingCharacters(in: .whitespaces)
+            if !joined.isEmpty { blocks.append(.paragraph(joined)) }
+            paragraph = []
+        }
+
+        for raw in source.components(separatedBy: "\n") {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            if line.isEmpty { flush(); continue }
+
+            if line.hasPrefix("#") {
+                flush()
+                let title = line.drop { $0 == "#" }.trimmingCharacters(in: .whitespaces)
+                if !title.isEmpty { blocks.append(.heading(inline(title))) }
+                continue
+            }
+
+            // "- x", "* x", "• x", and the hyphen-with-no-space people write too.
+            if let first = line.first, "-*•".contains(first) {
+                let body = line.dropFirst().trimmingCharacters(in: .whitespaces)
+                if !body.isEmpty {
+                    flush()
+                    blocks.append(.bullet(inline(body)))
+                    continue
+                }
+            }
+
+            paragraph.append(line)
+        }
+        flush()
+        return blocks
+    }
+
+    /// Markers that would otherwise be read aloud as punctuation.
+    private static func inline(_ value: String) -> String {
+        value.replacingOccurrences(of: "**", with: "")
+             .replacingOccurrences(of: "`", with: "")
+    }
+}

@@ -31,6 +31,64 @@
     });
   }
 
+  // Release notes and descriptions are written as Markdown - people paste them
+  // straight out of a CHANGELOG.md, bullets and all. Stored faithfully, they were
+  // then printed raw, so "- Fixed the thing" appeared with its hyphen inside a
+  // run-on block. This renders the small subset those files actually use:
+  // headings, bullets, paragraphs and bold.
+  function richText(value) {
+    var lines = text(value).split("\n");
+    var html = "";
+    var list = [];
+
+    function closeList() {
+      if (list.length) {
+        html += "<ul>" + list.join("") + "</ul>";
+        list = [];
+      }
+    }
+
+    var para = [];
+    function closePara() {
+      if (para.length) {
+        html += "<p>" + para.join("<br>") + "</p>";
+        para = [];
+      }
+    }
+
+    lines.forEach(function (raw) {
+      var line = raw.trim();
+      if (!line) { closeList(); closePara(); return; }
+
+      var heading = line.match(/^#{1,6}\s+(.*)$/);
+      if (heading) {
+        closeList(); closePara();
+        html += "<p class=\"notes-head\">" + inline(heading[1]) + "</p>";
+        return;
+      }
+
+      // "- x", "* x", "• x", and the hyphen-with-no-space people also write.
+      var bullet = line.match(/^[-*\u2022]\s*(.*)$/);
+      if (bullet && bullet[1]) {
+        closePara();
+        list.push("<li>" + inline(bullet[1]) + "</li>");
+        return;
+      }
+
+      closeList();
+      para.push(inline(line));
+    });
+
+    closeList(); closePara();
+    return html;
+  }
+
+  function inline(value) {
+    return escapeHtml(value)
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+
   function paragraphs(value) {
     var blocks = text(value).split(/\n\s*\n/).filter(function (b) { return b.trim(); });
     if (!blocks.length) return "";
@@ -153,7 +211,7 @@
         "<time>" + escapeHtml(formatDate(r.date)) +
           (r.publishedBy ? " &middot; " + escapeHtml(r.publishedBy) : "") +
         "</time>" +
-        (r.notes ? '<div class="notes">' + paragraphs(r.notes) + "</div>" : "") +
+        (r.notes ? '<div class="notes">' + richText(r.notes) + "</div>" : "") +
       "</div>";
     }).join("");
 
@@ -206,7 +264,7 @@
       // looked before descriptions became a separate field.
       (app.description && app.description.trim() !== (app.tagline || "").trim()
         ? '<div class="detail-section"><h3>About</h3>' +
-          paragraphs(app.description) + "</div>"
+          richText(app.description) + "</div>"
         : "") +
 
       '<div class="detail-section">' +

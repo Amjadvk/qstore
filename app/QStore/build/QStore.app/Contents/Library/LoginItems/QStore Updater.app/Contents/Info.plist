@@ -9,8 +9,8 @@
     <key>CFBundleExecutable</key>        <string>QStore Updater</string>
     <key>CFBundleIdentifier</key>        <string>com.qburst.qstore.updater</string>
     <key>CFBundlePackageType</key>       <string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>2.6</string>
-    <key>CFBundleVersion</key>           <string>2.6</string>
+    <key>CFBundleShortVersionString</key><string>1.0.0</string>
+    <key>CFBundleVersion</key>           <string>1.0.0</string>
     <key>LSMinimumSystemVersion</key>    <string>13.0</string>
     <key>QStoreBaseURL</key>             <string>https://qstore.pages.dev</string>
 

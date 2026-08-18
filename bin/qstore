@@ -926,6 +926,53 @@ def find_changelog_file(bundle: Path) -> Path:
     return None
 
 
+def notes_html(notes: str) -> str:
+    """Markdown release notes as the HTML Sparkle's update prompt renders.
+
+    Sparkle shows the <description> as HTML, so raw Markdown arrived with its
+    hyphens and hashes intact - the one place a person reads release notes
+    before deciding whether to update, showing them at their worst.
+    """
+    import html as _html
+
+    out, bullets, para = [], [], []
+
+    def close_bullets():
+        if bullets:
+            out.append("<ul>" + "".join(f"<li>{b}</li>" for b in bullets) + "</ul>")
+            bullets.clear()
+
+    def close_para():
+        if para:
+            out.append("<p>" + "<br>".join(para) + "</p>")
+            para.clear()
+
+    def inline(value: str) -> str:
+        value = _html.escape(value)
+        value = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", value)
+        return re.sub(r"`([^`]+)`", r"<code>\1</code>", value)
+
+    for raw in (notes or "").splitlines():
+        line = raw.strip()
+        if not line:
+            close_bullets(); close_para(); continue
+        heading = re.match(r"^#{1,6}\s+(.*)$", line)
+        if heading:
+            close_bullets(); close_para()
+            out.append(f"<p><strong>{inline(heading.group(1))}</strong></p>")
+            continue
+        bullet = re.match(r"^[-*\u2022]\s*(.+)$", line)
+        if bullet:
+            close_para()
+            bullets.append(inline(bullet.group(1)))
+            continue
+        close_bullets()
+        para.append(inline(line))
+
+    close_bullets(); close_para()
+    return "".join(out)
+
+
 def extract_changelog_section(text: str, version: str) -> str:
     """Pull just this version's entry out of a changelog.
 
@@ -3260,7 +3307,7 @@ def write_appcast(app: dict, releases: list, cfg: dict) -> None:
             )
         notes = release.get("notes") or f"Version {release['version']}."
         out += [
-            f"      <description><![CDATA[{notes}]]></description>",
+            f"      <description><![CDATA[{notes_html(notes)}]]></description>",
             "      <enclosure"
             f" url={quoteattr(release['url'])}"
             f" length={quoteattr(str(release['length']))}"

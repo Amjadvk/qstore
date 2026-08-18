@@ -75,12 +75,7 @@ struct DetailView: View {
                        app.description.trimmingCharacters(in: .whitespacesAndNewlines)
                         != app.tagline.trimmingCharacters(in: .whitespacesAndNewlines) {
                         section("About") {
-                            ForEach(paragraphs(app.description), id: \.self) { para in
-                                Text(para)
-                                    .font(.system(size: 13))
-                                    .foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
+                            richText(app.description)
                         }
                     }
                     section("Details") { facts }
@@ -184,11 +179,7 @@ struct DetailView: View {
                             .font(.system(size: 11)).foregroundStyle(.tertiary)
                     }
                     if let notes = release.notes, !notes.isEmpty {
-                        ForEach(paragraphs(notes), id: \.self) { para in
-                            Text(para).font(.system(size: 12.5))
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                        richText(notes)
                     }
                 }
                 .padding(.vertical, 10)
@@ -213,6 +204,36 @@ struct DetailView: View {
         text.components(separatedBy: "\n\n")
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
+    }
+
+    /// Release notes and descriptions are Markdown - people paste them out of a
+    /// CHANGELOG.md. Splitting on blank lines alone printed "- Fixed the thing"
+    /// with its hyphen, every bullet run together in one block.
+    @ViewBuilder
+    private func richText(_ source: String) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            ForEach(Array(NoteBlock.parse(source).enumerated()), id: \.offset) { _, block in
+                switch block {
+                case .heading(let value):
+                    Text(value)
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .padding(.top, 3)
+                case .paragraph(let value):
+                    Text(value)
+                        .font(.system(size: 13))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                case .bullet(let value):
+                    HStack(alignment: .firstTextBaseline, spacing: 7) {
+                        Text("•").font(.system(size: 13)).foregroundStyle(.tertiary)
+                        Text(value)
+                            .font(.system(size: 13))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
     }
 
     private func shortDate(_ iso: String) -> String {
