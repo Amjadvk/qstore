@@ -522,6 +522,19 @@
       "notes": "The title bar keeps its colour when you switch back to QStore.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "2.7",
+      "build": "2.7",
+      "date": "2026-08-18T22:26:07+00:00",
+      "file": "qstore-2.7.zip",
+      "length": 893337,
+      "sha256": "9562b8c92aa8c218090d2899ec27c50c054f98e50f099fc0b316e6135d098846",
+      "edSignature": "8DCUz3pAbf4499Rgvwazx0wmg/yPH4Sc/KkDur0TTQmz4TxHM8xaWjmJv89R4RUlwYIP9BiySsFPI+EqX5qUDQ==",
+      "minimumSystemVersion": "13.0",
+      "notes": "### Changed\n- Release notes now render properly. Bullets, headings and bold from a CHANGELOG.md show as formatting rather than raw text, on the store page, in version history and in the update prompt.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
