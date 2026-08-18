@@ -99,6 +99,19 @@
       "notes": "You can now log the full day & half day leave in the App (Kept in QLog only).",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "2.1",
+      "build": "29",
+      "date": "2026-08-18T19:34:39+00:00",
+      "file": "qlog-2.1.zip",
+      "length": 4361193,
+      "sha256": "a3353d63ea3b87aaa10b93e95c8eee17ecc4c5f65c6b2467d9075ee1109cc770",
+      "edSignature": "58WfUXeZzw7XQIbWVH1VQASUf9zO4cbKC2Z7dQ8Bisnx8QXnlZe99Y2+53/tFk9tGmSXymQ8RXqjagf1529cAw==",
+      "minimumSystemVersion": "14.0",
+      "notes": "-QBurst holidays built in. The 2026 holiday calendar is now marked directly on the mini-calendar. Holidays are skipped by reminders and never counted as missed days, with a heads-up countdown for upcoming ones.\n-Quick submit. File a day and stay on the form, so you can log a whole week in one sitting without stepping through the confirmation screen each time.\n-Status at a glance in the menu bar. The QLog icon now reflects today: grey when nothing's logged, yellow when partway, green when done, and a red pulse once you're past your reminder time.\n-Reminders that fire in the background. The daily reminder now triggers reliably even when QLog is tucked away and you haven't opened it.\n-Better \"remind me later.\" One-tap options \u2014 30 minutes, 1 hour, 2 hours, or tomorrow morning.\n-Submit sound. A short confirmation sound when you log your status.\n-12-hour time throughout the reminder settings.\n-Simpler settings. Removed the redundant Hours default (it follows your \"A full day\" setting), and \"Weekdays only\" is now \"Mute on weekends.\"",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ],
   "icon": "icons/qlog.png"
