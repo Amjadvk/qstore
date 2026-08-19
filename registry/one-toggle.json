@@ -16,7 +16,7 @@
       "file": "one-toggle-1.2.0.zip",
       "length": 3176897,
       "sha256": "8b44b69ee68d967c013729371eeca26caba851eb3c682db54e2b331b7a7eaafd",
-      "edSignature": "",
+      "edSignature": "bJXgvEh7g2KcySCMcmMHNWkpNs/+MD1tHrgG/PdKfljNn1Wxp0vHW97XVvvLQUo5FyfsxX1/yRLVH8Sbw5iHAg==",
       "minimumSystemVersion": "13.0",
       "notes": "## 1.2.0\n- New Keyboard Light control \u2014 turn the keyboard backlight off (or back on)\n  with one click. No permissions required.\n- Lower background CPU and battery use: the menu reads power state in a single\n  pmset call, and Auto Dark Mode no longer spawns a process every minute.\n\n## 1.1.0\n- Auto Dark Mode can now follow real sunrise/sunset for your location, or custom times.\n- Editable schedule times for Auto Dark Mode and Scheduled DND.\n- New High Power Mode control on Macs that support it.\n- AirPods / headphones battery now shows in-row when connected.",
       "publishedBy": "Akhil Chandran",
