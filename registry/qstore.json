@@ -548,6 +548,19 @@
       "notes": "### Fixed\n- Pasting a changelog keeps its bullets. Copying a rendered list from a chat or a browser used to drop the markers, leaving one run-on block; the list now survives the paste.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "2.9",
+      "build": "2.9",
+      "date": "2026-08-19T05:43:57+00:00",
+      "file": "qstore-2.9.zip",
+      "length": 913355,
+      "sha256": "3de661a83335a3bf23cddf56f11fffd50fab18ae8857c5f17a6ff6ab16fdcde2",
+      "edSignature": "nfkysukKk4pzK+cVU8JIheh94BepD0KmEyf+ORfhEh30WIaU11EuvLG10k6Xqevbk9tjVC/yoMfAFwXqvxluAg==",
+      "minimumSystemVersion": "13.0",
+      "notes": "### Changed\n- QStore no longer lists itself among the apps. A new version now appears as a banner at the top with Update and Restart, and the website leads with a get-started strip instead of a card in the grid.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
