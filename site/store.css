@@ -186,6 +186,50 @@ code { font-family: var(--mono); font-size: .92em; }
   font-weight: 600;
 }
 
+/* ---------------------------------------------------------- get started */
+
+/* A strip, not a hero. The client matters most to people who do not have it
+   yet, and not at all to everyone else - so it announces itself once and then
+   gets out of the way. */
+.get-started {
+  display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  margin-top: 22px;
+  padding: 15px 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: 13px;
+  background:
+    linear-gradient(100deg,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 62%),
+    var(--panel);
+}
+.get-started-body { margin-right: auto; }
+.get-started-title {
+  margin: 0; font-size: 14.5px; font-weight: 620; cursor: pointer;
+}
+.get-started-title:hover { color: var(--accent); }
+.get-started-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-3); }
+
+.get-started-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.get-started-actions code {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap; overflow-x: auto; max-width: 46vw;
+}
+.get-started-dismiss {
+  border: 0; background: none; color: var(--ink-3);
+  font: inherit; font-size: 12px; cursor: pointer; padding: 6px 2px;
+}
+.get-started-dismiss:hover { color: var(--ink); text-decoration: underline; }
+
+@media (max-width: 640px) {
+  .get-started-actions code { max-width: 100%; }
+}
+
 /* ----------------------------------------------------------------- grid */
 
 /* Grows to absorb the leftover height, which is what holds the footer down.

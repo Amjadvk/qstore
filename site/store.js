@@ -138,7 +138,11 @@
   }
 
   function renderGrid() {
-    var visible = state.apps.filter(matches);
+    var visible = state.apps.filter(matches).filter(function (a) {
+      // The client is the way in, shown as its own strip above. Listing it here
+      // too put the front door in the same rank as the rooms behind it.
+      return a.id !== state.clientAppId;
+    });
     els.grid.innerHTML = visible.map(function (app) {
       return '<button class="card" role="listitem" data-id="' + escapeHtml(app.id) + '">' +
         iconMarkup(app, 54) +
@@ -146,9 +150,7 @@
           '<h3 class="card-name">' + escapeHtml(app.name) + "</h3>" +
           '<p class="card-tagline">' + escapeHtml(app.tagline || app.description || "") + "</p>" +
           '<p class="card-meta">' +
-            (app.id === state.clientAppId
-              ? '<span class="tag tag-start">Start here</span>'
-              : '<span class="tag">' + escapeHtml(app.category) + "</span>") +
+            '<span class="tag">' + escapeHtml(app.category) + "</span>" +
             "<span>v" + escapeHtml(app.latest.version) + "</span>" +
             // Downloads rather than size. The row wraps at four items and looked
             // broken, and on an internal store where everything is a few MB the
@@ -650,6 +652,49 @@
       .catch(function () { /* no numbers, rather than a broken store */ });
   }
 
+  // ------------------------------------------------------------ get started
+
+  // Dismissed rather than detected: a web page cannot see whether QStore is
+  // already on the Mac reading it, so the honest options are to nag everyone
+  // forever or let people say they have it. This says it once and remembers.
+  var DISMISS_KEY = "qstore.getStarted.dismissed";
+
+  function renderGetStarted() {
+    var section = document.getElementById("get-started");
+    if (!section) return;
+
+    var client = state.apps.filter(function (a) {
+      return a.id === state.clientAppId;
+    })[0];
+    if (!client) return;
+
+    var dismissed;
+    try { dismissed = localStorage.getItem(DISMISS_KEY) === "1"; } catch (e) { dismissed = false; }
+    if (dismissed) return;
+
+    document.getElementById("get-started-title").textContent =
+      "Start with " + client.name + " for Mac";
+    document.getElementById("get-started-cmd").textContent = client.installCommand;
+    section.hidden = false;
+
+    var copy = document.getElementById("get-started-copy");
+    copy.addEventListener("click", function () {
+      navigator.clipboard.writeText(client.installCommand).then(function () {
+        copy.textContent = "Copied — paste into Terminal";
+        setTimeout(function () { copy.textContent = "Copy"; }, 2600);
+      });
+    });
+
+    document.getElementById("get-started-dismiss")
+      .addEventListener("click", function () {
+        try { localStorage.setItem(DISMISS_KEY, "1"); } catch (e) { /* private mode */ }
+        section.hidden = true;
+      });
+
+    document.getElementById("get-started-title")
+      .addEventListener("click", function () { openDetail(client.id); });
+  }
+
   // ----------------------------------------------------------- build stamp
 
   // When this copy of the store was built. Cloudflare's edge and its production
@@ -705,6 +750,7 @@
       renderGrid();
       renderSubmit(catalog.store);
       renderStamp(catalog.generated);
+      renderGetStarted();
       loadCounts();
 
       if (location.hash) openDetail(location.hash.slice(1));

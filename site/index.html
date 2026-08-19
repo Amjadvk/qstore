@@ -49,6 +49,23 @@
   <div class="wrap" id="category-bar"></div>
 </nav>
 
+<!-- The client is the front door, not one app among many. Shown as a strip
+     above the grid rather than a card competing with Backbeat for attention. -->
+<div class="wrap" id="get-started-wrap">
+  <section class="get-started" id="get-started" hidden>
+    <div class="get-started-body">
+      <p class="get-started-title" id="get-started-title">Start with QStore for Mac</p>
+      <p class="get-started-sub">One command, then every app here installs in a click.</p>
+    </div>
+    <div class="get-started-actions">
+      <code id="get-started-cmd"></code>
+      <button class="btn btn-primary" id="get-started-copy">Copy</button>
+      <button class="get-started-dismiss" id="get-started-dismiss"
+              aria-label="I already have it">I already have it</button>
+    </div>
+  </section>
+</div>
+
 <main class="wrap" id="main">
   <div id="grid" class="grid" role="list"></div>
 

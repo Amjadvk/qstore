@@ -245,3 +245,60 @@ struct DetailView: View {
         return out.string(from: date)
     }
 }
+
+/// QStore's own update, offered as a strip rather than a row.
+///
+/// A store listing itself among the apps it installs is a category error - it is
+/// how you got here, not something to browse. What people actually need from it
+/// is the one moment there is a newer copy, so that is all this shows, and only
+/// then.
+struct SelfUpdateBanner: View {
+    let app: StoreApp
+    @ObservedObject var model: StoreModel
+
+    private var state: InstallState { model.states[app.id] ?? .notInstalled }
+
+    var body: some View {
+        HStack(spacing: 13) {
+            AppIcon(app: app, size: 34)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("\(app.name) \(app.latest.version) is available")
+                    .font(.system(size: 13, weight: .medium))
+                Text(notesSummary)
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 8)
+
+            if case .working(let label) = state {
+                VStack(spacing: 3) {
+                    ProgressView(value: model.progress[app.id] ?? 0)
+                        .progressViewStyle(.linear).frame(width: 92)
+                    Text(label).font(.system(size: 10)).foregroundStyle(.secondary)
+                }
+            } else {
+                Button("Update and Restart") { model.install(app) }
+                    .buttonStyle(PrimaryAction())
+            }
+        }
+        .padding(13)
+        .glassPanel()
+    }
+
+    /// The first line of the notes that actually says something.
+    ///
+    /// Headings are skipped: a changelog that opens with "Fixed" or "Changed"
+    /// would otherwise put that single word here, which tells nobody anything.
+    private var notesSummary: String {
+        for block in NoteBlock.parse(app.latest.notes ?? "") {
+            switch block {
+            case .bullet(let value), .paragraph(let value):
+                return value
+            case .heading:
+                continue
+            }
+        }
+        return "Update to the latest version."
+    }
+}

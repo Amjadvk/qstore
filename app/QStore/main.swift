@@ -21,8 +21,26 @@ final class StoreModel: ObservableObject {
         ["All"] + Set(catalog?.apps.map(\.category) ?? []).sorted()
     }
 
+    /// The client itself, if the catalog carries it. Never shown as a row - it
+    /// updates through the banner instead.
+    var client: StoreApp? {
+        (catalog?.apps ?? []).first { isSelf($0) }
+    }
+
+    /// True when the store has a newer copy of itself than the one running.
+    var selfUpdate: StoreApp? {
+        guard let client,
+              let running = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString")
+                as? String,
+              versionIsNewer(client.latest.version, than: running) else { return nil }
+        return client
+    }
+
     var visible: [StoreApp] {
         let inCategory = (catalog?.apps ?? [])
+            // A store listing itself among the things it installs is a category
+            // error: it is how you got here, not something to browse.
+            .filter { !isSelf($0) }
             .filter { category == "All" || $0.category == category }
         guard !query.isEmpty else { return inCategory }
 
@@ -571,6 +589,9 @@ struct RootView: View {
                         .foregroundStyle(.secondary).padding(40)
                 } else {
                     LazyVStack(spacing: 10) {
+                        if let update = model.selfUpdate {
+                            SelfUpdateBanner(app: update, model: model)
+                        }
                         ForEach(model.visible) { app in
                             AppRow(app: app, model: model) {
                                 withAnimation(.easeOut(duration: 0.18)) { selected = app }
