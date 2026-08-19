@@ -616,8 +616,8 @@ struct PublishView: View {
                         field("What changed?",
                               hint: "Shown in the update prompt. Left blank, it is "
                                   + "read from a CHANGELOG.md if you keep one.") {
-                            TextEditor(text: $model.notes)
-                                .glassEditor(height: 80)
+                            MarkdownEditor(text: $model.notes, height: 80)
+                                .glassBox()
                         }
                     }
 
@@ -789,8 +789,8 @@ struct PublishView: View {
                     if model.isNewApp {
                         field("What does it do?",
                               hint: "The first sentence becomes the one-liner on its card.") {
-                            TextEditor(text: $model.descriptionText)
-                                .glassEditor(height: 96)
+                            MarkdownEditor(text: $model.descriptionText, height: 96)
+                                .glassBox()
                         }
                         field("Category", hint: nil) {
                             Picker("", selection: $model.category) {
@@ -805,8 +805,8 @@ struct PublishView: View {
                           hint: model.isNewApp
                             ? "Optional for a first release."
                             : "Shown in the update prompt. Worth a line.") {
-                        TextEditor(text: $model.notes)
-                            .glassEditor(height: 72)
+                        MarkdownEditor(text: $model.notes, height: 72)
+                            .glassBox()
                     }
 
                     HStack {

@@ -125,7 +125,20 @@ struct GlassEditor: ViewModifier {
     }
 }
 
+/// The same chrome as GlassEditor, for a view that brings its own text handling.
+struct GlassBox: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(2)
+            .background(Color.white.opacity(0.06),
+                        in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.10), lineWidth: 0.6))
+    }
+}
+
 extension View {
+    func glassBox() -> some View { modifier(GlassBox()) }
     func glassField() -> some View { modifier(GlassField()) }
     func glassEditor(height: CGFloat) -> some View {
         modifier(GlassEditor(height: height))
