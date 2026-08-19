@@ -1,0 +1,27 @@
+{
+  "id": "one-toggle",
+  "name": "One Toggle",
+  "tagline": "Toggle 15 macOS settings straight from the menu bar \u2014 no diving into System Settings.",
+  "description": "Toggle 15 macOS settings straight from the menu bar \u2014 no diving into System Settings.\n\nOne Toggle puts Dark Mode, Night Shift, Do Not Disturb, Keep Awake, Hide Desktop\nIcons, screen resolution, AirPods, Bluetooth headphones, Low Power Mode, Lock\nScreen, and more behind a single menu-bar click. Show, hide, and reorder the\ncontrols so you keep only the ones you actually use, and set it to launch at\nlogin. Works in both Light and Dark appearance.",
+  "category": "Productivity",
+  "author": "Akhil Chandran",
+  "authorEmail": "akhil.chandran.thottathil@gmail.com",
+  "repository": "",
+  "bundleId": "com.onetoggle.menubar",
+  "releases": [
+    {
+      "version": "1.2.0",
+      "build": "2608191222",
+      "date": "2026-08-19T06:59:35+00:00",
+      "file": "one-toggle-1.2.0.zip",
+      "length": 3177474,
+      "sha256": "5d4a9a75efe3c068618b11bfc470a419c1443243147ef7d5f6f766ba474f2868",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "## 1.2.0\n- New Keyboard Light control \u2014 turn the keyboard backlight off (or back on)\nwith one click. No permissions required.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    }
+  ],
+  "icon": "icons/one-toggle.png"
+}
