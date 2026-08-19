@@ -112,6 +112,19 @@
       "notes": "-QBurst holidays built in. The 2026 holiday calendar is now marked directly on the mini-calendar. Holidays are skipped by reminders and never counted as missed days, with a heads-up countdown for upcoming ones.\n-Quick submit. File a day and stay on the form, so you can log a whole week in one sitting without stepping through the confirmation screen each time.\n-Status at a glance in the menu bar. The QLog icon now reflects today: grey when nothing's logged, yellow when partway, green when done, and a red pulse once you're past your reminder time.\n-Reminders that fire in the background. The daily reminder now triggers reliably even when QLog is tucked away and you haven't opened it.\n-Better \"remind me later.\" One-tap options \u2014 30 minutes, 1 hour, 2 hours, or tomorrow morning.\n-Submit sound. A short confirmation sound when you log your status.\n-12-hour time throughout the reminder settings.\n-Simpler settings. Removed the redundant Hours default (it follows your \"A full day\" setting), and \"Weekdays only\" is now \"Mute on weekends.\"",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "2.2",
+      "build": "31",
+      "date": "2026-08-19T05:34:54+00:00",
+      "file": "qlog-2.2.zip",
+      "length": 4361195,
+      "sha256": "6c5302ee28454b53abb9940f2604dad195d69065e3e463946caa9d157c85caa9",
+      "edSignature": "yzQ+eRsviLuSJCsUH3OwkUcQuxasiwAZDlricQQxqrZSStHDDBrFoaW02S4cyAXUOdILY6E5iWV1WXflHbCYAw==",
+      "minimumSystemVersion": "14.0",
+      "notes": "Menu-bar icon is now the QLog mark itself, coloured by today's status \u2014 grey when nothing's logged, yellow when partway, green when done, red when you're overdue.\nNew submit sound.\nFixed: holiday names now show when you hover them in the calendar.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ],
   "icon": "icons/qlog.png"
