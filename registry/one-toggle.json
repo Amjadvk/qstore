@@ -1,8 +1,8 @@
 {
   "id": "one-toggle",
   "name": "One Toggle",
-  "tagline": "Toggle 15 macOS settings straight from the menu bar \u2014 no diving into System Settings.",
-  "description": "Toggle 15 macOS settings straight from the menu bar \u2014 no diving into System Settings.\n\nOne Toggle puts Dark Mode, Night Shift, Do Not Disturb, Keep Awake, Hide Desktop\nIcons, screen resolution, AirPods, Bluetooth headphones, Low Power Mode, Lock\nScreen, and more behind a single menu-bar click. Show, hide, and reorder the\ncontrols so you keep only the ones you actually use, and set it to launch at\nlogin. Works in both Light and Dark appearance.",
+  "tagline": "## 1.2.0 - New Keyboard Light control \u2014 turn the keyboard backlight off (or back on) with one click.",
+  "description": "## 1.2.0\n- New Keyboard Light control \u2014 turn the keyboard backlight off (or back on)\nwith one click. No permissions required.\n\n## 1.1.0\n- Auto Dark Mode can now follow real sunrise/sunset for your location, or custom times.\n- Editable schedule times for Auto Dark Mode and Scheduled DND.\n- New High Power Mode control on Macs that support it.\n- AirPods / headphones battery now shows in-row when connected.",
   "category": "Productivity",
   "author": "Akhil Chandran",
   "authorEmail": "akhil.chandran.thottathil@gmail.com",
