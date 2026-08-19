@@ -535,6 +535,19 @@
       "notes": "### Changed\n- Release notes now render properly. Bullets, headings and bold from a CHANGELOG.md show as formatting rather than raw text, on the store page, in version history and in the update prompt.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "2.8",
+      "build": "2.8",
+      "date": "2026-08-19T05:28:48+00:00",
+      "file": "qstore-2.8.zip",
+      "length": 914982,
+      "sha256": "ef8569d11d269c87b55033e0fe4e894037d8598f933472b7b38b8608b341002f",
+      "edSignature": "HsIDpCFdaBjxI0xKlsLLN2gXJ72nDV9TtXGvgtt+4orqIsJpXi932RYt4Py95yMfdnIDy9rDj+EUMeofs484Cw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "### Fixed\n- Pasting a changelog keeps its bullets. Copying a rendered list from a chat or a browser used to drop the markers, leaving one run-on block; the list now survives the paste.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
