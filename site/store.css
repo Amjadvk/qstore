@@ -220,12 +220,6 @@ code { font-family: var(--mono); font-size: .92em; }
   color: var(--ink-2);
   white-space: nowrap; overflow-x: auto; max-width: 46vw;
 }
-.get-started-dismiss {
-  border: 0; background: none; color: var(--ink-3);
-  font: inherit; font-size: 12px; cursor: pointer; padding: 6px 2px;
-}
-.get-started-dismiss:hover { color: var(--ink); text-decoration: underline; }
-
 @media (max-width: 640px) {
   .get-started-actions code { max-width: 100%; }
 }

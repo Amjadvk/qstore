@@ -654,11 +654,6 @@
 
   // ------------------------------------------------------------ get started
 
-  // Dismissed rather than detected: a web page cannot see whether QStore is
-  // already on the Mac reading it, so the honest options are to nag everyone
-  // forever or let people say they have it. This says it once and remembers.
-  var DISMISS_KEY = "qstore.getStarted.dismissed";
-
   function renderGetStarted() {
     var section = document.getElementById("get-started");
     if (!section) return;
@@ -667,10 +662,6 @@
       return a.id === state.clientAppId;
     })[0];
     if (!client) return;
-
-    var dismissed;
-    try { dismissed = localStorage.getItem(DISMISS_KEY) === "1"; } catch (e) { dismissed = false; }
-    if (dismissed) return;
 
     document.getElementById("get-started-title").textContent =
       "Start with " + client.name + " for Mac";
@@ -684,12 +675,6 @@
         setTimeout(function () { copy.textContent = "Copy"; }, 2600);
       });
     });
-
-    document.getElementById("get-started-dismiss")
-      .addEventListener("click", function () {
-        try { localStorage.setItem(DISMISS_KEY, "1"); } catch (e) { /* private mode */ }
-        section.hidden = true;
-      });
 
     document.getElementById("get-started-title")
       .addEventListener("click", function () { openDetail(client.id); });
