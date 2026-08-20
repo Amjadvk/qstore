@@ -80,6 +80,19 @@
       "notes": "instance-separation fix",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.9",
+      "build": "2608200920",
+      "date": "2026-08-20T03:50:44+00:00",
+      "file": "clonix-1.9.zip",
+      "length": 3201284,
+      "sha256": "86884c6d24ca8b0c6023d71f06375900325bdf0a85b2e764961740ed109dd86d",
+      "edSignature": "G9Fh8BcliYN5dJerGAXOgl5IIJjA8vx12r4LCOoj0AigdOGT9FhCRzL7BzEJLx3CEIIJ9U750/BgqD9F8CYqAQ==",
+      "minimumSystemVersion": "14.0",
+      "notes": "Clones are now fully separate apps \u2014 opening the original no longer shows your clone's data, or the other way round.\nA clone always keeps its own data, even when macOS reopens it at login or the app updates itself.\nClones show their own name and icon while running, in the Dock and app switcher.\nYou can now edit an existing clone's name, icon colour or location, and your data comes with it.\nRenaming a clone keeps its data instead of starting fresh.\nClones made by older versions are flagged and can be rebuilt in one click, keeping their data.\nMac App Store and sandboxed apps can now be cloned; only Apple's own system apps remain unsupported.\nApps with developer-specific entitlements now launch instead of silently failing to start.\nNew compact window and a step-by-step flow: your clones, choose an app, set it up, done.\nNote: push notifications, in-app purchases, iCloud sync and universal links don't work in a clone, and apps that require iCloud at startup can't be cloned \u2014 Clonix warns you before you create one.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
