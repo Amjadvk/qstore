@@ -42,7 +42,7 @@
       "file": "claude-track-1.1.2.zip",
       "length": 3433285,
       "sha256": "8695de70c4553585271aadc91c2e4c90adb7bc670dd57671db6de4b5c61b4561",
-      "edSignature": "",
+      "edSignature": "Y/Oxliw8YK//VZprDEZ5hZH5EuM02bXplbZg9jhctXghutWfh4nTsP9BrGexFTGvGCtJdvpRmCzuXK+Wpv0WDw==",
       "minimumSystemVersion": "14.0",
       "notes": "One-click alert setup\n- The hooks that power the alert cards and the \"Claude is working\" dot now install straight from the app \u2014 a Set up alerts button in the widget (and under Preferences \u2192 Claude Code hooks), no terminal step. The scripts ship inside the app, get copied into ~/.claude, and are merged into settings.json without disturbing hooks you already have. Restart Claude Code afterwards to activate them.\nFixes\n- No longer shows a stale \"limit reached\" (a red 100%) after a window has actually reset but the app couldn't refresh in time \u2014 e.g. during a temporary rate-limit (429) from the usage service. A window past its reset now shows \"\u2014\" until fresh numbers arrive, and the menu bar no longer turns red for it.\n- Long commands in the \"Claude is waiting\" card (like a Bash-permission prompt showing a whole script) now scroll inside the card instead of stretching the popup to full height.\n- \u2318V now works in the sign-in code field \u2014 pasting the authorization code no longer requires right-click \u2192 Paste.",
       "publishedBy": "Akhil Chandran",
