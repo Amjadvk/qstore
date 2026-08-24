@@ -47,6 +47,19 @@
       "notes": "One-click alert setup\n- The hooks that power the alert cards and the \"Claude is working\" dot now install straight from the app \u2014 a Set up alerts button in the widget (and under Preferences \u2192 Claude Code hooks), no terminal step. The scripts ship inside the app, get copied into ~/.claude, and are merged into settings.json without disturbing hooks you already have. Restart Claude Code afterwards to activate them.\nFixes\n- No longer shows a stale \"limit reached\" (a red 100%) after a window has actually reset but the app couldn't refresh in time \u2014 e.g. during a temporary rate-limit (429) from the usage service. A window past its reset now shows \"\u2014\" until fresh numbers arrive, and the menu bar no longer turns red for it.\n- Long commands in the \"Claude is waiting\" card (like a Bash-permission prompt showing a whole script) now scroll inside the card instead of stretching the popup to full height.\n- \u2318V now works in the sign-in code field \u2014 pasting the authorization code no longer requires right-click \u2192 Paste.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.1.3",
+      "build": "2608241701",
+      "date": "2026-08-24T11:31:45+00:00",
+      "file": "claude-track-1.1.3.zip",
+      "length": 3445995,
+      "sha256": "5aa6f4bd7bc38875228e1e317883f220b0e6883c05a3703e33e722b2de673034",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "Per-model weekly (Opus / Sonnet) \u2014 Details breaks out separate Opus/Sonnet weekly limits when your plan reports them.\nMore reliable refresh \u2014 auto-retry with backoff after a 429 instead of waiting the full poll, plus a quiet \"Updated Xm ago\" freshness line.\nAll accounts at a glance \u2014 every signed-in account's last-known Session/Weekly usage in Details, no switching.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/claude-track.png"
