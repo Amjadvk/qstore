@@ -55,7 +55,7 @@
       "file": "claude-track-1.1.3.zip",
       "length": 3445995,
       "sha256": "5aa6f4bd7bc38875228e1e317883f220b0e6883c05a3703e33e722b2de673034",
-      "edSignature": "",
+      "edSignature": "FC7rTPNvFzdTQhaYqng2NlPk0gyC651KbQuGo8xhLr1OQOIDpsVRSTV12KiCsSHDACLGmcZ+V13/mNYgsgk8DQ==",
       "minimumSystemVersion": "14.0",
       "notes": "Per-model weekly (Opus / Sonnet) \u2014 Details breaks out separate Opus/Sonnet weekly limits when your plan reports them.\nMore reliable refresh \u2014 auto-retry with backoff after a 429 instead of waiting the full poll, plus a quiet \"Updated Xm ago\" freshness line.\nAll accounts at a glance \u2014 every signed-in account's last-known Session/Weekly usage in Details, no switching.",
       "publishedBy": "Akhil Chandran",
