@@ -1,0 +1,27 @@
+{
+  "id": "smart-car",
+  "name": "Smart Car",
+  "tagline": "Safety & alerts - Driving-safety gating \u2014 horn, hazards, close-windows, and unlock are disabled while the car is moving.",
+  "description": "Safety & alerts\n- Driving-safety gating \u2014 horn, hazards, close-windows, and unlock are disabled while the car is moving.\n- Honest \"time to leave / head home\" alerts \u2014 only suggests leaving later when it truly saves time, and names where the drive starts from.\n- Low-fuel \u2192 nearest pump \u2014 tap the low-fuel warning to open nearby petrol stations in Maps.\n- \"Time to leave\" for any saved place \u2014 departure alerts for any geofenced location, not just home.\n- Critical alerts via iMessage \u2014 optionally text yourself for tow/movement and left-unlocked alerts.",
+  "category": "Utilities",
+  "author": "Akhil Chandran",
+  "authorEmail": "akhil.chandran.thottathil@gmail.com",
+  "repository": "",
+  "bundleId": "com.akhil.seltos-widget",
+  "releases": [
+    {
+      "version": "2.0",
+      "build": "2",
+      "date": "2026-08-28T07:56:13+00:00",
+      "file": "smart-car-2.0.zip",
+      "length": 17675709,
+      "sha256": "5c6682e2fabd1d1d45485ea2209f58a590e4864fc590a35454659a57b1d5ebef",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "New\n- Fluid widget skin (Settings \u2192 Appearance \u2192 Widget style) \u2014 a second look alongside Classic, switchable any time. Translucent layered materials, press-down button feedback, spring motion, rolling numbers, display-style type. Respects system Reduce Motion. Classic stays the default, unchanged.\n- Redesigned Settings \u2014 from one long scroll to a macOS System Settings-style sidebar + detail layout, categories grouped (Vehicle, Widget, Automation & alerts, Insights, General) with colour-coded icons.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    }
+  ],
+  "icon": "icons/smart-car.png"
+}
