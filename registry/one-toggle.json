@@ -42,7 +42,7 @@
       "file": "one-toggle-1.13.1.zip",
       "length": 3980386,
       "sha256": "20f2f8abea512a759f78e3801d77cab91bd7f6926b01c4c12f3a0a17eb83649f",
-      "edSignature": "",
+      "edSignature": "OxWUyRGZSNIZUTx5izmHs87AHY7hC2marmzXixgpOGhc3czooLb4Qtpxjy5R2Rnq9Um9yzLqmnBfy7iiEb3oDw==",
       "minimumSystemVersion": "13.0",
       "notes": "## 1.13.1\n- Tightened the spacing around each tab's hero icon \u2014 the glow now sits behind\n  the icon instead of reserving empty space above and below it.\n\n## 1.13.0\n- The hero icon on each monitor tab now sits over a soft, slowly moving glow in\n  its own color (orange for System/Disks/Power, green for Network/Volume).",
       "publishedBy": "Akhil Chandran",
