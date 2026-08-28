@@ -29,7 +29,7 @@
       "file": "one-toggle-1.7.1.zip",
       "length": 3539050,
       "sha256": "1459c9ffc8d782bb5fe30ceb75187d5d33ddbebfc279bda2d37348fd11db42bb",
-      "edSignature": "",
+      "edSignature": "sMbArFNYAjGKX5wWmIJI8ZXxrJe7MPMFI/zxy5f0JQbDrXFMBYqnXcY+uM7r5JwU3kK5ogsfPIp9u8roSu02CA==",
       "minimumSystemVersion": "13.0",
       "notes": "Big update \u2014 One Toggle is now a menu-bar control center and system monitor.\nNew monitor tabs: System (CPU/GPU/memory/battery + graphs), Disks (usage, live read/write, eject), Power (live System/Adapter/Battery watts + battery health), Network (up/down rates + speed test), and a Volume mixer (output/input device switching, master volume, lower-on-disconnect).\nNew controls: Brightness, Keyboard Light, Mute Microphone, True Tone, Screenshot, Empty Trash, Eject Disks, Clean URL, Plain Text.\nSmarter existing controls: Keep Awake duration/display options, real sunrise/sunset Auto Dark Mode, editable schedules, High Power Mode, AirPods/headphones battery.\nCustomization: SF Symbols or Phosphor icons, accent color, compact & monochrome modes, app Light/Dark theme, and settings export/import.",
       "publishedBy": "Akhil Chandran",
