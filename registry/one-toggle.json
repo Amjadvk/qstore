@@ -21,6 +21,19 @@
       "notes": "## 1.2.0\n- New Keyboard Light control \u2014 turn the keyboard backlight off (or back on)\n  with one click. No permissions required.\n- Lower background CPU and battery use: the menu reads power state in a single\n  pmset call, and Auto Dark Mode no longer spawns a process every minute.\n\n## 1.1.0\n- Auto Dark Mode can now follow real sunrise/sunset for your location, or custom times.\n- Editable schedule times for Auto Dark Mode and Scheduled DND.\n- New High Power Mode control on Macs that support it.\n- AirPods / headphones battery now shows in-row when connected.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.7.1",
+      "build": "2608280713",
+      "date": "2026-08-28T01:46:09+00:00",
+      "file": "one-toggle-1.7.1.zip",
+      "length": 3539050,
+      "sha256": "1459c9ffc8d782bb5fe30ceb75187d5d33ddbebfc279bda2d37348fd11db42bb",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "Big update \u2014 One Toggle is now a menu-bar control center and system monitor.\nNew monitor tabs: System (CPU/GPU/memory/battery + graphs), Disks (usage, live read/write, eject), Power (live System/Adapter/Battery watts + battery health), Network (up/down rates + speed test), and a Volume mixer (output/input device switching, master volume, lower-on-disconnect).\nNew controls: Brightness, Keyboard Light, Mute Microphone, True Tone, Screenshot, Empty Trash, Eject Disks, Clean URL, Plain Text.\nSmarter existing controls: Keep Awake duration/display options, real sunrise/sunset Auto Dark Mode, editable schedules, High Power Mode, AirPods/headphones battery.\nCustomization: SF Symbols or Phosphor icons, accent color, compact & monochrome modes, app Light/Dark theme, and settings export/import.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/one-toggle.png"
