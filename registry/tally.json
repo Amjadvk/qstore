@@ -1,0 +1,26 @@
+{
+  "id": "tally",
+  "name": "Tally",
+  "tagline": "Turns a spare iPhone into a desk status panel so the room knows not to interrupt you.",
+  "description": "Tally works out one status \u2014 FREE, BUSY, ON CALL, FOCUS \u2014 and shows it on an iPhone standing on your desk as a dot-matrix sign you can read across a room.\n\nThe Mac agent watches your microphone, camera, calendar and any apps you nominate. Zoom, Teams and browser-based Google Meet are all caught by one mechanism: it asks which app is holding the microphone, so a meeting in a browser tab counts even though there is no app to look for. A meeting title scrolls past, then the sign settles on the short status. It can also turn on Focus while you are busy, through a Shortcut you install once.\n\nThe phone links to the Mac over your local network with TLS and a key moved by QR code. No account, no server, nothing leaves your machine. If the link drops the panel says so, rather than continuing to show a status that is no longer true.\n\nNote: this is the Mac half. The companion iPhone app is not distributed here yet, so on its own Tally gives you a menu bar status and Focus automation, not the panel.",
+  "category": "Productivity",
+  "author": "Akhil Chandran",
+  "authorEmail": "akhil.chandran.thottathil@gmail.com",
+  "repository": "",
+  "bundleId": "com.akhil.tally.mac",
+  "releases": [
+    {
+      "version": "0.1",
+      "build": "1",
+      "date": "2026-09-01T14:35:15+00:00",
+      "file": "tally-0.1.zip",
+      "length": 238425,
+      "sha256": "c7383f8a6d5bcf14a13617ccec83be181d8033bd6ebb4658740bd6ef5d0ce40b",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "First release. Menu bar agent, microphone/camera/calendar/app sensing, meeting detection for Zoom, Teams and Google Meet, and QR pairing for the iPhone panel.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    }
+  ]
+}
