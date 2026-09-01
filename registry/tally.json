@@ -21,6 +21,20 @@
       "notes": "First release. Menu bar agent, microphone/camera/calendar/app sensing, meeting detection for Zoom, Teams and Google Meet, and QR pairing for the iPhone panel.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "0.2",
+      "build": "2",
+      "date": "2026-09-01T14:47:40+00:00",
+      "file": "tally-0.2.zip",
+      "length": 3473565,
+      "sha256": "d438195cd2ff3f67b4735e01ca11844740baefda6b1a6101231f277a9741f6aa",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "Adds an app icon and Sparkle in-app updates. Future versions install themselves instead of needing a manual reinstall.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
-  ]
+  ],
+  "icon": "icons/tally.png"
 }
