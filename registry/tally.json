@@ -16,7 +16,7 @@
       "file": "tally-0.1.zip",
       "length": 238425,
       "sha256": "c7383f8a6d5bcf14a13617ccec83be181d8033bd6ebb4658740bd6ef5d0ce40b",
-      "edSignature": "",
+      "edSignature": "pADlfXwRBM6VaaIrvSV7KEuEN7/gNa0Z9ry1Ts2Q9Z+syZXpMnsQdT2mBenSpxLQ4nhq5+VTewEJXs0fTRnZAw==",
       "minimumSystemVersion": "14.0",
       "notes": "First release. Menu bar agent, microphone/camera/calendar/app sensing, meeting detection for Zoom, Teams and Google Meet, and QR pairing for the iPhone panel.",
       "publishedBy": "Akhil Chandran",
