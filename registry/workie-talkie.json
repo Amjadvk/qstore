@@ -119,6 +119,19 @@
       "notes": "-Bug Fixes",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "0.1.8",
+      "build": "2609011135",
+      "date": "2026-09-01T06:05:42+00:00",
+      "file": "workie-talkie-0.1.8.zip",
+      "length": 1659053,
+      "sha256": "3296a8fa490486160a01ee89f8db7823d50f35afbb45637e9dc38568ceb1bef6",
+      "edSignature": "8G4gJw2boG53hMZvgt4CfNCkpMHu7+pcBB2uVi7OF0McqVb3SE5AEtA4pUi/Su6gfs1b3o6ZHmxpfMwUmoH7DQ==",
+      "minimumSystemVersion": "13.0",
+      "notes": "-Enhanced UI \u2014 the panel has been redesigned throughout: teammates now have avatars, the list is calmer, and the talk key tells you who it reaches.\n-New themes \u2014 six palettes to pick from, previewed live as you choose.\n-Settings opens inside the panel instead of a separate window.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
