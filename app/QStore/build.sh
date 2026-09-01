@@ -29,7 +29,7 @@ echo "Compiling…"
 swiftc -O -parse-as-library \
     -target arm64-apple-macos13.0 \
     -o "$APP/Contents/MacOS/QStore" \
-    Model.swift Theme.swift RichPaste.swift Diagnostics.swift Updates.swift Installer.swift DetailView.swift SetupView.swift PublishProgress.swift PublishView.swift main.swift
+    Model.swift Theme.swift RichPaste.swift Diagnostics.swift Updates.swift Installer.swift DetailView.swift SetupView.swift MarkPath.swift PublishProgress.swift PublishView.swift main.swift
 
 # The store's own logo, reused as the app icon.
 if [ -f ../../Logo/Dark.png ]; then

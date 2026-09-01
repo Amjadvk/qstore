@@ -65,12 +65,13 @@ enum PublishStage: Int, CaseIterable {
     }
 }
 
-/// The four blocks from the QStore mark, inside its bag.
+/// The store's own mark, with its four blocks lighting one at a time.
 ///
-/// Drawn rather than loaded from the icon file: the blocks have to be lit one at
-/// a time, and a flat PNG cannot be taken apart. The outline is deliberately
-/// faint - on the dark gradient a solid white bag is a slab, and the eye should
-/// be going to the blocks.
+/// The geometry is the designer's, out of `Logo/Qstore SVG.svg` by way of
+/// `MarkPath` - an earlier version of this traced an approximation by hand and
+/// what it drew was recognisably a different logo. The Q, its tail and the bag's
+/// handle are dimmed to a ghost so the eye goes to the blocks, which are the
+/// only part that means anything here.
 struct PublishMark: View {
     /// How many blocks are finished. The block at this index is the one in
     /// progress; 4 means everything is done.
@@ -83,8 +84,6 @@ struct PublishMark: View {
     var animated: Bool = true
 
     private let canvas: CGFloat = 120
-    private let blocks: [CGPoint] = [CGPoint(x: 45, y: 64), CGPoint(x: 75, y: 64),
-                                     CGPoint(x: 45, y: 94), CGPoint(x: 75, y: 94)]
 
     var body: some View {
         Group {
@@ -110,12 +109,11 @@ struct PublishMark: View {
                 .frame(width: canvas * 1.5, height: canvas * 1.5)
 
             // The glow is wider than the mark, and a ZStack takes its
-            // coordinate space from its largest child - so the blocks were laid
-            // out against the glow's 180pt square and sat outside the bag. They
-            // get their own box at the mark's own size instead.
+            // coordinate space from its largest child - so without a box of its
+            // own the logo would be laid out against the glow's square.
             ZStack {
-                bag
-                ForEach(blocks.indices, id: \.self) { i in
+                ghost
+                ForEach(MarkPath.blocks.indices, id: \.self) { i in
                     block(i, now: now)
                 }
             }
@@ -125,42 +123,37 @@ struct PublishMark: View {
         .scaleEffect((size / canvas) * (1 + 0.012 * breath))
     }
 
-    /// The bag: an arched handle over a rounded body, both in outline.
-    private var bag: some View {
+    /// Everything that is not a block: the Q, its tail, the handle and studs.
+    private var ghost: some View {
         ZStack {
-            Path { path in
-                path.move(to: CGPoint(x: 38, y: 48))
-                path.addCurve(to: CGPoint(x: 82, y: 48),
-                              control1: CGPoint(x: 38, y: 16),
-                              control2: CGPoint(x: 82, y: 16))
-            }
-            .stroke(Color.white.opacity(0.30),
-                    style: StrokeStyle(lineWidth: 4.5, lineCap: .round))
-
-            RoundedRectangle(cornerRadius: 17, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.24), lineWidth: 2.4)
-                .frame(width: 78, height: 70)
-                .position(x: 60, y: 79)
+            // The bag is a hole in the Q rather than a shape of its own, so
+            // against a dark window it read as a void and the mark came out
+            // looking like a negative of itself. This lifts the interior just
+            // enough to be a bag, while staying darker than the Q so the
+            // outline between them keeps its edge.
+            BagInterior().fill(Color.white.opacity(0.07))
+            MarkShape(MarkPath.body).fill(Color.white.opacity(0.17))
+            MarkShape(MarkPath.tail).fill(Color.white.opacity(0.17))
+            MarkShape(MarkPath.handle).fill(Color.white.opacity(0.30))
+            MarkShape(MarkPath.studA).fill(Color.white.opacity(0.30))
+            MarkShape(MarkPath.studB).fill(Color.white.opacity(0.30))
         }
-        .frame(width: canvas, height: canvas)
     }
 
     private func block(_ index: Int, now: Date) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 6.5, style: .continuous)
+        let shape = MarkShape(MarkPath.blocks[index])
         let ease = settle(now: now)
         let fill = lit(index, now: now, ease: ease)
         // A finished block gives one small nudge outward and comes back. It is
         // the only motion in here that is not a slow fade, which is what makes
         // the moment register at all.
-        let pop = index == completed - 1 ? 0.055 * sin(.pi * ease) : 0
+        let pop = index == completed - 1 ? 0.06 * sin(.pi * ease) : 0
         return ZStack {
-            shape.fill(Color.white.opacity(0.08))
+            shape.fill(Color.white.opacity(0.13))
             shape.fill(Theme.accent).opacity(fill)
         }
-        .frame(width: 21, height: 21)
         .shadow(color: Theme.accent.opacity(0.55 * fill), radius: 7)
-        .scaleEffect(1 + pop)
-        .position(blocks[index])
+        .scaleEffect(1 + pop, anchor: MarkPath.blockAnchors[index])
     }
 
     /// 0 → 1 across the half-second after a stage changes, smoothed at both ends.
@@ -193,6 +186,32 @@ struct PublishMark: View {
     }
 }
 
+/// The bag's inside, approximated.
+///
+/// The logo draws the Q and the bag as one continuous contour - the outline
+/// travels inward and back out - so there is no separate path to fill. This is
+/// a rounded rect matched to that interior and inset a little, which cannot
+/// spill past the outline surrounding it.
+struct BagInterior: Shape {
+    func path(in rect: CGRect) -> Path {
+        let box = MarkPath.viewBox
+        let scale = min(rect.width / box.width, rect.height / box.height)
+        let dx = rect.minX + (rect.width - box.width * scale) / 2
+        let dy = rect.minY + (rect.height - box.height * scale) / 2
+        let inside = CGRect(x: dx + 152 * scale, y: dy + 204 * scale,
+                            width: 382 * scale, height: 388 * scale)
+        return Path(roundedRect: inside, cornerRadius: 50 * scale,
+                    style: .continuous)
+    }
+}
+
+/// One path out of the logo, drawn to fill whatever it is given.
+struct MarkShape: Shape {
+    let d: String
+    init(_ d: String) { self.d = d }
+    func path(in rect: CGRect) -> Path { MarkPath.path(d, in: rect) }
+}
+
 /// The whole waiting screen: the mark, where the publish has got to, and the log
 /// tucked away.
 struct PublishingView: View {
@@ -219,8 +238,8 @@ struct PublishingView: View {
         VStack(spacing: 0) {
             Spacer(minLength: 20)
 
-            PublishMark(completed: stage.rawValue, changedAt: changedAt)
-                .frame(height: 132)
+            PublishMark(completed: stage.rawValue, changedAt: changedAt, size: 142)
+                .frame(height: 150)
 
             VStack(spacing: 7) {
                 Text(stage.title)
