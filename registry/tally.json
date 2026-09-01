@@ -29,7 +29,7 @@
       "file": "tally-0.2.zip",
       "length": 3473565,
       "sha256": "d438195cd2ff3f67b4735e01ca11844740baefda6b1a6101231f277a9741f6aa",
-      "edSignature": "",
+      "edSignature": "eJyBmtB6vVRMWhcAy8giTOQYBl0oVc+Fz2tfnIy4IvDoS9CYAr67DIGfyk1+e7h+Qtm/huISXhOODKqfxJWDDQ==",
       "minimumSystemVersion": "14.0",
       "notes": "Adds an app icon and Sparkle in-app updates. Future versions install themselves instead of needing a manual reinstall.",
       "publishedBy": "Akhil Chandran",
