@@ -48,10 +48,25 @@ final class PublishModel: ObservableObject {
     @Published var category = ""
     @Published var notes = ""
     @Published var log = ""
+    /// How far a running publish has got, for the animation that stands in for
+    /// the log. Derived from the CLI's own output rather than guessed at from a
+    /// timer, so it never claims a stage the tools have not reached.
+    @Published private(set) var stage: PublishStage = .preparing
     @Published var running = false
     @Published var finished = false
     @Published var succeeded = false
     @Published var promptCopied = false
+
+    /// Append CLI output and re-read which stage it puts us at.
+    ///
+    /// Every write to `log` goes through here. Doing it at the two call sites
+    /// instead is how the first version ended up advancing the animation on a
+    /// release but not on a publish.
+    func note(_ text: String) {
+        log += text
+        let reached = PublishStage.reached(in: log)
+        if reached.rawValue > stage.rawValue { stage = reached }
+    }
 
     /// Put a paste-into-Claude prompt on the clipboard, describing what this
     /// store needs and what is wrong with this app. The person publishing is
@@ -275,6 +290,7 @@ final class PublishModel: ObservableObject {
         running = true
         finished = false
         log = ""
+        stage = .preparing
 
         var args = ["release", releaseAppId]
         let wanted = releaseVersion.trimmingCharacters(in: .whitespaces)
@@ -288,15 +304,15 @@ final class PublishModel: ObservableObject {
             // checkout is visible as an old checkout rather than as a puzzling
             // error from the command it runs next.
             let sync = await Self.syncCheckout(repo: repo)
-            log += "Updating store tools…\n" + sync.output
+            note("Updating store tools…\n" + sync.output)
             if !sync.ok {
-                log += "\nCould not update the store tools. Continuing with what "
+                note("\nCould not update the store tools. Continuing with what "
                     + "is here, which may be out of date.\nIf this fails, run in "
                     + "Terminal:\n  cd \"\(repo)\" && git pull --rebase "
-                    + "--autostash origin main\n\n"
+                    + "--autostash origin main\n\n")
             }
             let result = await Self.run(repo: repo, args: args) { line in
-                Task { @MainActor in self.log += line }
+                Task { @MainActor in self.note(line) }
             }
             running = false
             finished = true
@@ -309,6 +325,7 @@ final class PublishModel: ObservableObject {
         running = true
         finished = false
         log = ""
+        stage = .preparing
 
         var args = ["ship", bundlePath]
         if isNewApp {
@@ -332,15 +349,15 @@ final class PublishModel: ObservableObject {
             // checkout is visible as an old checkout rather than as a puzzling
             // error from the command it runs next.
             let sync = await Self.syncCheckout(repo: repo)
-            log += "Updating store tools…\n" + sync.output
+            note("Updating store tools…\n" + sync.output)
             if !sync.ok {
-                log += "\nCould not update the store tools. Continuing with what "
+                note("\nCould not update the store tools. Continuing with what "
                     + "is here, which may be out of date.\nIf this fails, run in "
                     + "Terminal:\n  cd \"\(repo)\" && git pull --rebase "
-                    + "--autostash origin main\n\n"
+                    + "--autostash origin main\n\n")
             }
             let result = await Self.run(repo: repo, args: args) { line in
-                Task { @MainActor in self.log += line }
+                Task { @MainActor in self.note(line) }
             }
             running = false
             finished = true
@@ -453,6 +470,11 @@ struct PublishView: View {
                 SetupView(store: store) {
                     repoPath = PublishModel.repoPath ?? ""
                 }
+            } else if model.running {
+                // The forms go away entirely while this runs. There is nothing
+                // useful to do to them mid-publish, and leaving them up made the
+                // wait feel like the app had ignored the button.
+                PublishingView(model: model, subject: subject)
             } else if model.finished {
                 result
             } else {
@@ -481,6 +503,21 @@ struct PublishView: View {
     // asking for a path someone may not have yet.
 
     // MARK: - releasing an existing app
+
+    /// What is being published, named. Comes from the dropped bundle for a new
+    /// app and from the picked row for an update, which are the only two things
+    /// that can be running.
+    private var subject: String {
+        if model.mode == .update,
+           let app = releasable.first(where: { $0.id == model.releaseAppId }) {
+            let wanted = model.releaseVersion.trimmingCharacters(in: .whitespaces)
+            return "\(app.name) \(wanted.isEmpty ? nextVersion(app.latest.version) : wanted)"
+        }
+        if !model.appName.isEmpty {
+            return "\(model.appName) \(model.version)"
+        }
+        return ""
+    }
 
     /// Asked of this Mac, not of the catalog. A source block is shared with every
     /// colleague but the path inside it exists on one machine, so the catalog's
@@ -868,27 +905,23 @@ struct PublishView: View {
         }
     }
 
-    private var logView: some View {
-        ScrollView {
-            Text(model.log.isEmpty ? "Starting…" : model.log)
-                .font(.system(size: 11, design: .monospaced))
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(8)
-        }
-        .frame(height: 150)
-        .background(Color.primary.opacity(0.05),
-                    in: RoundedRectangle(cornerRadius: 7))
-    }
+    private var logView: some View { PublishLog(text: model.log) }
 
     // MARK: - result
 
     private var result: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
-                Image(systemName: model.succeeded
-                      ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                    .foregroundStyle(model.succeeded ? .green : .orange)
+                // The same mark the wait was drawn on, with its last block lit.
+                // It is the payoff for having watched the other three fill.
+                if model.succeeded {
+                    PublishMark(completed: 4, changedAt: Date(), size: 34,
+                                animated: false)
+                        .frame(width: 34, height: 34)
+                } else {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                }
                 Text(model.succeeded
                      ? (model.mode == .update
                         ? "Released. The store is up to date."
