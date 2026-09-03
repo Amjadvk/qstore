@@ -34,6 +34,19 @@
       "notes": "Adds an app icon and Sparkle in-app updates. Future versions install themselves instead of needing a manual reinstall.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "0.3",
+      "build": "3",
+      "date": "2026-09-03T11:54:44+00:00",
+      "file": "tally-0.3.zip",
+      "length": 3474906,
+      "sha256": "f786e0fbe0f8b855a9d208c40a908ce0ecef7ffcffe5fcc55221aaf61d828aff",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "New WORKING status, shown while Figma is the app in front. It is frontmost-only on purpose \u2014 leaving Figma open all day should not claim you are working in it.\n\nApp rules moved into the shared framework and are now matched by a pure function, so 'running' and 'in front' are covered by tests rather than by hand.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/tally.png"
