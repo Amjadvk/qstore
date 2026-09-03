@@ -47,6 +47,19 @@
       "notes": "## 1.13.1\n- Tightened the spacing around each tab's hero icon \u2014 the glow now sits behind\n  the icon instead of reserving empty space above and below it.\n\n## 1.13.0\n- The hero icon on each monitor tab now sits over a soft, slowly moving glow in\n  its own color (orange for System/Disks/Power, green for Network/Volume).",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.22.0",
+      "build": "2609031803",
+      "date": "2026-09-03T12:38:35+00:00",
+      "file": "one-toggle-1.22.0.zip",
+      "length": 4164116,
+      "sha256": "cb8c8eba23ae3798eba1259290b432606b67454e6f3a720f0e2754b6cae71103",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "## 1.22.0 \u2014 Shelf\nDrag-and-drop staging tray (new tab): drop files or images to park them,\ndrag them back out to any app. Persists across relaunches; double-click to\nopen, \u2715 to remove.\n\n## 1.21.0 \u2014 Text Snippets\nType a short trigger anywhere (e.g. ;omw) and it expands. Toggle on, edit\nsnippets in Customize. Needs Accessibility.\n\n## 1.20.0 \u2014 Welcome screen\nFirst-run window introducing the app and its optional permissions\n(Accessibility, Bluetooth, Notifications), each with a deep link. Shown once.\n\n## 1.19.0 \u2014 Alerts\nOpt-in notifications for low battery, high temperature, and long time on\nbattery, with your own thresholds (Customize \u25b8 Alerts).\n\n## 1.18.0 \u2014 Scenes\nOne-click profiles that apply a bundle of settings (Dark Mode, DND, Keep\nAwake, brightness, volume, audio output). Focus / Meeting / Movie / Reset\nbuilt in; create your own in Customize \u25b8 Scenes.\n\n## 1.17.0 \u2014 Temperatures & fans\nPower tab now shows live system temperature, hottest sensor, and fan RPM,\nread from the SMC (no admin). Fanless Macs show \"Passively cooled\".\n\n## 1.16.0 \u2014 Right-click quick menu\nRight-click the menu-bar icon for fast Dark Mode / Keep Awake / DND /\nKeyboard Light toggles, plus Open, Customize\u2026 and Quit.\n\n## 1.15.0 \u2014 Search controls\nSearch box atop the Toggles list (once >6 controls) filters by name/category.\n\n## 1.14.0 \u2014 Menu-bar readout\nOptionally show live CPU % or \u2193/\u2191 network speed beside the menu-bar icon.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/one-toggle.png"
