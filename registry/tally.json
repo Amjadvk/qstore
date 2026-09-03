@@ -42,7 +42,7 @@
       "file": "tally-0.3.zip",
       "length": 3474906,
       "sha256": "f786e0fbe0f8b855a9d208c40a908ce0ecef7ffcffe5fcc55221aaf61d828aff",
-      "edSignature": "",
+      "edSignature": "987cQaX+7wAhs98wCF3ItWAqhlbw9QGx+OTr9g9u5R0XuWiZE2o0tHhnQBDepC4bdefTgztPaptOXXUSdNakAw==",
       "minimumSystemVersion": "14.0",
       "notes": "New WORKING status, shown while Figma is the app in front. It is frontmost-only on purpose \u2014 leaving Figma open all day should not claim you are working in it.\n\nApp rules moved into the shared framework and are now matched by a pure function, so 'running' and 'in front' are covered by tests rather than by hand.",
       "publishedBy": "Akhil Chandran",
