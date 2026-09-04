@@ -55,7 +55,7 @@
       "file": "tally-0.4.zip",
       "length": 3497513,
       "sha256": "efde6bee2a6bc88bd2ba62a44ad745f64e406291b12f3569e980d6656cc1f16a",
-      "edSignature": "",
+      "edSignature": "YOI9FHt5rzU/GZ8Qi3Jq3EQJr1ocll2oweeajTo62vcKIXllFKmdTZsm2tKWXMg1foeomQ3BYfomr6NGTBQCAw==",
       "minimumSystemVersion": "14.0",
       "notes": "Focus sessions now report their start, so paired panels can fill the sign as the session runs.\n\nCalendar meetings show who you're with \u2014 the attendees' names on a small call, the meeting title on a big one.\n\nNew, opt-in: 'Name who I'm on a call with' reads the call window's title (Accessibility) to name the person on an ad-hoc Zoom/Meet/Teams call, falling back to the app name when the title has nothing usable.",
       "publishedBy": "Akhil Chandran",
