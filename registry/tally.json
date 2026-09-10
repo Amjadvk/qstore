@@ -68,7 +68,7 @@
       "file": "tally-0.5.zip",
       "length": 3508929,
       "sha256": "969b258f93524199fe3ae176991a07847116f4a46dce79b0bfe1b63553efd503",
-      "edSignature": "",
+      "edSignature": "o92mHroW4hqaRPCcRBOrKXP8B3nYUWbr04s6ecDMv8RylsVZRGUM+3tjrQoysdxF0YM8A/wl1hnydktTaSNiBQ==",
       "minimumSystemVersion": "14.0",
       "notes": "Names who you're on an ad-hoc Zoom call with: when the window title has no name, Tally snapshots the Zoom window and reads the participant tiles (opt-in; asks for Screen Recording). Meet and Teams still use the window title.",
       "publishedBy": "Akhil Chandran",
