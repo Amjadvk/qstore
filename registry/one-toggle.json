@@ -29,7 +29,7 @@
       "file": "one-toggle-1.22.1.zip",
       "length": 4169584,
       "sha256": "290a493da65d34f8d4cd64eb89a51e1fd03337d1001ead3aa072c767c27960e0",
-      "edSignature": "",
+      "edSignature": "EQW5/nxk++emxj7Hqdykgymss/GZ/YeYa+JzJuldZTmPlO/iLpkAC/GD5odR1qWsjrkxQf7CT6FWqqWLz/+rDQ==",
       "minimumSystemVersion": "13.0",
       "notes": "- Build reliability only \u2014 no changes to the app itself. Fixes two issues that\n  stopped it building for the store: a toolchain SDK change that dropped a\n  required SwiftUI plugin, and a build-script quoting bug that failed when run\n  from the QStore GUI.",
       "publishedBy": "Akhil Chandran",
