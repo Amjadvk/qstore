@@ -68,7 +68,7 @@
       "file": "claude-track-1.1.4.zip",
       "length": 3459139,
       "sha256": "9359c06fb6e31f8f762e8573071193358b90c3f5734bccf8f19aa6db0426109b",
-      "edSignature": "",
+      "edSignature": "cT+8FHzBloC9HAsX+V5R2dZtvSCJMrpNJZlgsm4Mgs03qlefVE6Su81GJhZK49sMovwe4TzYnEBnL2gc3lCqBQ==",
       "minimumSystemVersion": "14.0",
       "notes": "New Preferences \u2192 Appearance: accent color (Clay/Blue/Purple/Pink/Green/Graphite), Fluid motion (press feedback + spring transitions, auto-off under Reduce Motion), and Reduce transparency.\nTighter typography on the big ring/bar number",
       "publishedBy": "Akhil Chandran",
