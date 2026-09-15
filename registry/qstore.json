@@ -561,6 +561,19 @@
       "notes": "### Changed\n- QStore no longer lists itself among the apps. A new version now appears as a banner at the top with Update and Restart, and the website leads with a get-started strip instead of a card in the grid.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "3.0",
+      "build": "3.0",
+      "date": "2026-09-15T09:12:00+00:00",
+      "file": "qstore-3.0.zip",
+      "length": 956869,
+      "sha256": "e910b350a231801e1a7083b26d764cbe49066b52d821b980a2a0bd23de43ccb3",
+      "edSignature": "1usnGqUWLyKIvYtN7wVfSFT973+ZyOeZEXr84Q0SRISkT68gKyIqNRAicIRp5Bdftnm7FbYgY1pbjaGm+LHDDA==",
+      "minimumSystemVersion": "13.0",
+      "notes": "## Fixed\n\n- On a Mac set to Light appearance the app page was unreadable \u2014 black text on the store's own dark background. QStore now has a proper light mode and follows whatever your Mac is set to.\n- The changelog field in App Management was an invisible white-on-white box in Light.\n- App Management offered \"2.9 \u2192 2.10\" for a release that was always going to publish as 3.0.\n- Building an app from App Management could fail inside the Swift standard library on a Mac whose Command Line Tools and Xcode are different versions.\n\n## New\n\n- A NEW tag on any app you have not opened yet. It clears the moment you open that app's page.\n- The list now shows the newest app first instead of alphabetically, so anything new is at the top.\n- Publishing now shows the QStore mark filling in block by block as it works, rather than a scrolling terminal log. The log is still there, under Details.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
