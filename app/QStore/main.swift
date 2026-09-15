@@ -36,13 +36,44 @@ final class StoreModel: ObservableObject {
         return client
     }
 
+    /// Apps this person has opened. Everything else carries the New tag.
+    @Published private(set) var seen: Set<String> = SeenApps.load()
+
+    func isNew(_ app: StoreApp) -> Bool { !seen.contains(app.id) }
+
+    /// Opening an app's page is what clears its tag. Called from the page
+    /// itself rather than from the row, so every route in counts - the tag
+    /// should not survive having been read about.
+    func markSeen(_ app: StoreApp) {
+        guard !seen.contains(app.id) else { return }
+        seen.insert(app.id)
+        SeenApps.save(seen)
+    }
+
+    /// On the very first catalog, everything counts as already seen.
+    private func seedSeenIfNeeded() {
+        guard !SeenApps.hasSeeded, let apps = catalog?.apps else { return }
+        seen = Set(apps.map(\.id))
+        SeenApps.save(seen)
+    }
+
     var visible: [StoreApp] {
         let inCategory = (catalog?.apps ?? [])
             // A store listing itself among the things it installs is a category
             // error: it is how you got here, not something to browse.
             .filter { !isSelf($0) }
             .filter { category == "All" || $0.category == category }
-        guard !query.isEmpty else { return inCategory }
+        // Newest app first. The catalog arrives in registry-filename order,
+        // which is alphabetical and so buries anything new among apps that have
+        // been there for months. Ordered by when an app joined the store rather
+        // than by its last release, so the list does not reshuffle every time
+        // somebody ships a patch.
+        guard !query.isEmpty else {
+            return inCategory.sorted {
+                $0.addedDate == $1.addedDate ? $0.name < $1.name
+                                             : $0.addedDate > $1.addedDate
+            }
+        }
 
         // Broken into steps deliberately: as one chained expression the type
         // checker gives up on it.
@@ -94,6 +125,7 @@ final class StoreModel: ObservableObject {
             let decoded = try JSONDecoder().decode(Catalog.self, from: data)
             catalog = decoded
             loadError = nil
+            seedSeenIfNeeded()
             refreshStates()
             await loadCounts()
         } catch {
@@ -364,6 +396,22 @@ struct AppIcon: View {
     }
 }
 
+/// "New" against an app nobody here has opened yet.
+///
+/// In the store's red rather than a neutral chip: this is the one thing on a
+/// row that is worth interrupting for, and it disappears for good the moment
+/// the app's page is opened.
+struct NewTag: View {
+    var body: some View {
+        Text("NEW")
+            .font(.system(size: 9, weight: .bold))
+            .tracking(0.6)
+            .foregroundStyle(.white)
+            .padding(.horizontal, 5).padding(.vertical, 2)
+            .background(Theme.accent, in: Capsule())
+    }
+}
+
 struct AppRow: View {
     let app: StoreApp
     @ObservedObject var model: StoreModel
@@ -375,7 +423,10 @@ struct AppRow: View {
         HStack(alignment: .top, spacing: 13) {
             AppIcon(app: app)
             VStack(alignment: .leading, spacing: 3) {
-                Text(app.name).font(.system(size: 14, weight: .semibold))
+                HStack(spacing: 6) {
+                    Text(app.name).font(.system(size: 14, weight: .semibold))
+                    if model.isNew(app) { NewTag() }
+                }
                 Text(app.tagline).font(.system(size: 12.5))
                     .foregroundStyle(.secondary).lineLimit(2)
                 HStack(spacing: 7) {
@@ -672,6 +723,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func applyChrome() {
         for window in NSApp.windows { WindowChrome.apply(to: window) }
+    }
+
+    /// The store is dark whatever the Mac is set to.
+    ///
+    /// The window paints its own near-black gradient, but every unstyled label
+    /// took its colour from the system - so on a Mac in Light appearance the
+    /// text came out black on that near-black ground and the app page was
+    /// unreadable. It looked fine to everyone in Dark mode, which is why it
+    /// took a colleague to find it.
+    ///
+    /// Set on NSApp rather than as .preferredColorScheme on the root view, so
+    /// it reaches the alerts, popovers and open panels as well. This is the
+    /// same call the website makes with <meta name="color-scheme" content="dark">.
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        NSApp.appearance = NSAppearance(named: .darkAqua)
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

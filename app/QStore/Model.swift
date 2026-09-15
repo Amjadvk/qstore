@@ -106,6 +106,41 @@ enum InstallRecord {
     }
 }
 
+extension StoreApp {
+    /// When this app first appeared in the store, as an ISO-8601 string.
+    ///
+    /// Taken as the earliest release rather than the last element of the list,
+    /// because the registry keeps releases oldest-first and the catalog flips
+    /// them - depending on the order would put the answer one end or the other
+    /// depending on which file you happened to be reading. The dates are all
+    /// ISO-8601 in UTC, so comparing them as strings is comparing them as dates.
+    var addedDate: String { releases.map(\.date).min() ?? latest.date }
+}
+
+/// Which apps this person has already opened.
+///
+/// Behind the New tag. Seeded with everything in the catalog the first time the
+/// store loads, so a fresh install does not open with twelve apps all shouting
+/// New - the tag means "this appeared since you last looked", and on day one
+/// nothing has.
+enum SeenApps {
+    private static let key = "QStoreSeenApps"
+
+    /// False until the first catalog has been seen. Distinct from "the set is
+    /// empty", which is also what someone who has opened nothing looks like.
+    static var hasSeeded: Bool {
+        UserDefaults.standard.object(forKey: key) != nil
+    }
+
+    static func load() -> Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
+    }
+
+    static func save(_ ids: Set<String>) {
+        UserDefaults.standard.set(Array(ids), forKey: key)
+    }
+}
+
 /// Where an app is installed, if it is. Matches on bundle identifier and only
 /// falls back to the display name.
 ///

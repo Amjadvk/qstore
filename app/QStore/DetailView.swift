@@ -85,6 +85,8 @@ struct DetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        // Opening the page is what clears the New tag.
+        .onAppear { model.markSeen(app) }
     }
 
     private var header: some View {
