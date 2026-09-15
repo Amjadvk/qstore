@@ -2012,6 +2012,23 @@ def cmd_release(args) -> None:
     env = dict(os.environ, APP_VERSION=version)
     env.setdefault("LANG", "en_US.UTF-8")
     env.setdefault("LC_ALL", "en_US.UTF-8")
+
+    # Do not hand our own interpreter's SDK to somebody else's build.
+    #
+    # This script starts with `#!/usr/bin/env python3`, which on a Mac with
+    # Xcode resolves to Xcode's python3 - an xcrun wrapper that exports SDKROOT
+    # into the environment before running. Every build script launched from here
+    # then inherits it. When the Command Line Tools are a different version from
+    # the selected Xcode, that SDKROOT names an SDK the toolchain cannot read,
+    # and the build dies inside the Swift standard library with an error naming
+    # neither this tool nor the app being built:
+    #
+    #   failed to build module 'Swift'; this SDK is not supported by the compiler
+    #
+    # Which SDK to build against is the project's business, and with SDKROOT
+    # unset the toolchain picks the one matching whatever `xcode-select` points
+    # at. A build script that wants a specific SDK can still set it itself.
+    env.pop("SDKROOT", None)
     print()
     proc = subprocess.run(source["build"], shell=True, cwd=str(project), env=env)
     if proc.returncode != 0:
