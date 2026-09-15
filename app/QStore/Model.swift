@@ -218,16 +218,26 @@ func installedVersion(appId: String? = nil, bundleName: String,
 }
 
 /// Next version up, matching what the CLI would pick: 1.2 -> 1.3, 0.1.1 -> 0.1.2.
+/// The next version up, carrying at nine: 2.9 -> 3.0, 1.2 -> 1.3.
+///
+/// The same rule as the CLI's next_version, and it has to stay the same rule:
+/// this is only the number the app *offers*, while the CLI picks the number it
+/// actually publishes. Without the carry, App Management sat there promising
+/// 2.9 -> 2.10 for a release that was always going to come out as 3.0 - and
+/// anyone who accepted the offer by typing it into the Version field got 2.10
+/// for real.
 func nextVersion(_ current: String) -> String {
-    var parts = current.split(separator: ".").map(String.init)
-    for i in stride(from: parts.count - 1, through: 0, by: -1) {
-        let digits = parts[i].filter(\.isNumber)
-        if let value = Int(digits) {
-            parts[i] = parts[i].replacingOccurrences(of: digits, with: String(value + 1))
-            return parts.joined(separator: ".")
-        }
+    var parts = current.split(separator: ".").map { Int($0.filter(\.isNumber)) ?? 0 }
+    guard !parts.isEmpty else { return current + ".1" }
+
+    var i = parts.count - 1
+    parts[i] += 1
+    while i > 0 && parts[i] > 9 {
+        parts[i] = 0
+        i -= 1
+        parts[i] += 1
     }
-    return current
+    return parts.map(String.init).joined(separator: ".")
 }
 
 /// Compares dotted-numeric versions without pulling in a dependency.

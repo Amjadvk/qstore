@@ -33,7 +33,10 @@ private struct MarkdownTextView: NSViewRepresentable {
         view.delegate = context.coordinator
         view.isRichText = false
         view.font = .systemFont(ofSize: 12.5)
-        view.textColor = .white.withAlphaComponent(0.92)
+        // .labelColor, not white: this is an NSTextView and so keeps whatever
+        // colour it is handed. Hardcoded white left the changelog field an
+        // invisible white-on-white box for anyone on a Mac set to Light.
+        view.textColor = .labelColor
         view.drawsBackground = false
         view.textContainerInset = NSSize(width: 4, height: 6)
         view.isAutomaticQuoteSubstitutionEnabled = false

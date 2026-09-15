@@ -598,10 +598,14 @@ struct RootView: View {
                                 // four read as selected at once.
                                 .foregroundStyle(model.category == name
                                                  ? Color.white
-                                                 : Color.white.opacity(0.62))
+                                                 : Theme.mutedLabel)
                                 .padding(.horizontal, 10).padding(.vertical, 4)
+                                // Solid rather than a 30% wash. The wash was
+                                // legible against a near-black ground and, on a
+                                // light one, turned into pale pink carrying
+                                // white text.
                                 .background(model.category == name
-                                            ? Theme.accent.opacity(0.30)
+                                            ? Theme.accent
                                             : Theme.chipTint,
                                             in: Capsule())
                                 .font(.system(size: 12, weight: .medium))
@@ -723,21 +727,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func applyChrome() {
         for window in NSApp.windows { WindowChrome.apply(to: window) }
-    }
-
-    /// The store is dark whatever the Mac is set to.
-    ///
-    /// The window paints its own near-black gradient, but every unstyled label
-    /// took its colour from the system - so on a Mac in Light appearance the
-    /// text came out black on that near-black ground and the app page was
-    /// unreadable. It looked fine to everyone in Dark mode, which is why it
-    /// took a colleague to find it.
-    ///
-    /// Set on NSApp rather than as .preferredColorScheme on the root view, so
-    /// it reaches the alerts, popovers and open panels as well. This is the
-    /// same call the website makes with <meta name="color-scheme" content="dark">.
-    func applicationWillFinishLaunching(_ notification: Notification) {
-        NSApp.appearance = NSAppearance(named: .darkAqua)
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

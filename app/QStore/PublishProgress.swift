@@ -104,7 +104,7 @@ struct PublishMark: View {
         return ZStack {
             Circle()
                 .fill(RadialGradient(
-                    colors: [Theme.accent.opacity(0.20 + 0.06 * breath), .clear],
+                    colors: [Theme.markGlow.opacity(1 + 0.30 * breath), .clear],
                     center: .center, startRadius: 4, endRadius: canvas * 0.62))
                 .frame(width: canvas * 1.5, height: canvas * 1.5)
 
@@ -131,12 +131,12 @@ struct PublishMark: View {
             // looking like a negative of itself. This lifts the interior just
             // enough to be a bag, while staying darker than the Q so the
             // outline between them keeps its edge.
-            BagInterior().fill(Color.white.opacity(0.07))
-            MarkShape(MarkPath.body).fill(Color.white.opacity(0.17))
-            MarkShape(MarkPath.tail).fill(Color.white.opacity(0.17))
-            MarkShape(MarkPath.handle).fill(Color.white.opacity(0.30))
-            MarkShape(MarkPath.studA).fill(Color.white.opacity(0.30))
-            MarkShape(MarkPath.studB).fill(Color.white.opacity(0.30))
+            BagInterior().fill(Theme.markBag)
+            MarkShape(MarkPath.body).fill(Theme.markGhost)
+            MarkShape(MarkPath.tail).fill(Theme.markGhost)
+            MarkShape(MarkPath.handle).fill(Theme.markGhostStrong)
+            MarkShape(MarkPath.studA).fill(Theme.markGhostStrong)
+            MarkShape(MarkPath.studB).fill(Theme.markGhostStrong)
         }
     }
 
@@ -149,7 +149,7 @@ struct PublishMark: View {
         // the moment register at all.
         let pop = index == completed - 1 ? 0.06 * sin(.pi * ease) : 0
         return ZStack {
-            shape.fill(Color.white.opacity(0.13))
+            shape.fill(Theme.markBlockIdle)
             shape.fill(Theme.accent).opacity(fill)
         }
         .shadow(color: Theme.accent.opacity(0.55 * fill), radius: 7)
@@ -299,7 +299,7 @@ struct PublishLog: View {
                 .padding(8)
         }
         .frame(height: 150)
-        .background(Color.black.opacity(0.22),
+        .background(Theme.wellFill,
                     in: RoundedRectangle(cornerRadius: 7, style: .continuous))
     }
 }

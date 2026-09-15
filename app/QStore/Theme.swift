@@ -3,23 +3,60 @@ import AppKit
 
 /// One place for how the store looks.
 ///
-/// Red on near-black, kept quiet: the colour lives in the background and in the
-/// things you can press, not in the surfaces. A store is a list you read, so the
-/// rows stay dark and the red is what draws the eye to Install.
+/// Red kept quiet: the colour lives in the background and in the things you can
+/// press, not in the surfaces. A store is a list you read, so the rows stay
+/// plain and the red is what draws the eye to Install.
 ///
 /// The store's own brand red is #F81D21. That is right for a logo and far too
-/// loud spread across a window, so the gradient uses a deep oxblood at low
-/// opacity and only the controls get anything near full strength.
+/// loud spread across a window, so the gradient is a deep oxblood at low
+/// strength and only the controls get anything near full.
+///
+/// Every colour here comes in two, because the window paints its own ground and
+/// so cannot borrow the system's idea of what a label should be. It used to
+/// paint a near-black ground and then let the labels take the system's colour -
+/// which on a Mac set to Light meant black text on near-black, and an app page
+/// nobody could read. Both halves are now stated, and they follow the Mac.
 enum Theme {
-    /// The window's backdrop: a red that has almost gone out, brightest at the
-    /// top left and falling to black.
+    /// A colour with a value for each appearance, resolved by AppKit at draw
+    /// time. Done this way rather than with @Environment(\.colorScheme) so that
+    /// nothing has to be threaded through every view to stay correct.
+    static func adaptive(light: NSColor, dark: NSColor) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
+        })
+    }
+
+    private static func rgb(_ r: Double, _ g: Double, _ b: Double,
+                            _ a: Double = 1) -> NSColor {
+        NSColor(srgbRed: r, green: g, blue: b, alpha: a)
+    }
+
+    /// Lightens a dark window and darkens a light one, by the same amount.
+    /// Most of the surfaces here are one of these.
+    private static func veil(light: Double, dark: Double) -> Color {
+        adaptive(light: NSColor(white: 0, alpha: light),
+                 dark: NSColor(white: 1, alpha: dark))
+    }
+
+    /// The window's backdrop: brightest at the top left, falling away.
+    ///
+    /// In Dark it is a red that has almost gone out, falling to near-black. In
+    /// Light the same wash, at the other end of the scale - enough warmth to be
+    /// this app and not enough to be a pink window.
     static let backdrop = LinearGradient(
         stops: [
-            .init(color: Color(red: 0.24, green: 0.05, blue: 0.06), location: 0.0),
-            .init(color: Color(red: 0.12, green: 0.03, blue: 0.04), location: 0.35),
-            .init(color: Color(red: 0.055, green: 0.055, blue: 0.062), location: 1.0),
+            .init(color: adaptive(light: rgb(0.985, 0.937, 0.937),
+                                  dark: rgb(0.24, 0.05, 0.06)), location: 0.0),
+            .init(color: adaptive(light: rgb(0.977, 0.957, 0.957),
+                                  dark: rgb(0.12, 0.03, 0.04)), location: 0.35),
+            .init(color: adaptive(light: rgb(0.952, 0.952, 0.962),
+                                  dark: rgb(0.055, 0.055, 0.062)), location: 1.0),
         ],
         startPoint: .topLeading, endPoint: .bottomTrailing)
+
+    /// What the window itself is cleared to, behind everything SwiftUI draws.
+    static let windowBase = adaptive(light: rgb(0.97, 0.96, 0.96),
+                                     dark: rgb(0, 0, 0))
 
     /// Three meanings, three colours - and red is not the one for Install.
     ///
@@ -29,25 +66,60 @@ enum Theme {
 
     /// Install, Update, Publish. Green because it means go, and because on an
     /// oxblood ground it is the one hue that cannot be mistaken for a warning.
-    /// Desaturated so it sits in the theme rather than fighting it.
-    static let go = Color(red: 0.17, green: 0.60, blue: 0.42)
+    /// Darker in Light, where the desaturated green did not hold white text.
+    static let go = adaptive(light: rgb(0.10, 0.47, 0.32),
+                             dark: rgb(0.17, 0.60, 0.42))
 
     /// Uninstall and Remove. The only place red belongs.
-    static let danger = Color(red: 0.84, green: 0.26, blue: 0.28)
+    static let danger = adaptive(light: rgb(0.72, 0.14, 0.16),
+                                 dark: rgb(0.84, 0.26, 0.28))
 
     /// Everything else - Open, Retry, Refresh, App Management. Neutral, because
     /// nothing about them needs a colour to explain it.
-    static let neutralFill = Color.white.opacity(0.10)
-    static let neutralLabel = Color.white.opacity(0.92)
+    static let neutralFill = veil(light: 0.065, dark: 0.10)
+    static let neutralLabel = adaptive(light: NSColor(white: 0, alpha: 0.84),
+                                       dark: NSColor(white: 1, alpha: 0.92))
+    /// The same label, stepped back: an unselected category chip.
+    static let mutedLabel = adaptive(light: NSColor(white: 0, alpha: 0.58),
+                                     dark: NSColor(white: 1, alpha: 0.62))
 
-    /// Kept for the selected category chip and the logo mark.
-    static let accent = Color(red: 0.87, green: 0.22, blue: 0.24)
+    /// The selected category chip, the New tag and the logo mark. Darker in
+    /// Light so the white lettering on it still holds up at tag sizes.
+    static let accent = adaptive(light: rgb(0.78, 0.11, 0.13),
+                                 dark: rgb(0.87, 0.22, 0.24))
 
-    /// Frosted panels. Deliberately low-contrast: on a gradient, a card that is
-    /// too opaque reads as a grey box pasted on top.
-    static let cardTint = Color.white.opacity(0.055)
-    static let cardStroke = Color.white.opacity(0.08)
-    static let chipTint = Color.white.opacity(0.07)
+    /// Frosted panels.
+    ///
+    /// In Dark, deliberately low-contrast: on a gradient a card that is too
+    /// opaque reads as a grey box pasted on top. In Light it goes the other way
+    /// - the card has to be *lighter* than the ground to lift off it at all,
+    /// so this is white rather than a darkening veil.
+    static let cardTint = adaptive(light: NSColor(white: 1, alpha: 0.62),
+                                   dark: NSColor(white: 1, alpha: 0.055))
+    static let cardStroke = veil(light: 0.085, dark: 0.08)
+    static let chipTint = veil(light: 0.055, dark: 0.07)
+
+    /// Text fields and editors: same reasoning as the cards.
+    static let fieldFill = adaptive(light: NSColor(white: 1, alpha: 0.72),
+                                    dark: NSColor(white: 1, alpha: 0.07))
+    static let fieldStroke = veil(light: 0.11, dark: 0.10)
+
+    /// The publish log. Recessed rather than raised - it is the one surface
+    /// here that should read as a hole in the window.
+    static let wellFill = veil(light: 0.055, dark: 0.22)
+
+    /// The logo mark on the publishing screen, which is drawn from paths and so
+    /// has to be told what colour ink is.
+    static let markGhost = veil(light: 0.17, dark: 0.17)
+    static let markGhostStrong = veil(light: 0.30, dark: 0.30)
+    static let markBag = veil(light: 0.05, dark: 0.07)
+    static let markBlockIdle = veil(light: 0.12, dark: 0.13)
+    /// The halo behind the mark. Weaker in Light, where a 20% red on a near-white
+    /// ground stops reading as a glow and starts reading as a grey smudge.
+    static let markGlow = adaptive(light: NSColor(srgbRed: 0.78, green: 0.11,
+                                                  blue: 0.13, alpha: 0.10),
+                                   dark: NSColor(srgbRed: 0.87, green: 0.22,
+                                                 blue: 0.24, alpha: 0.20))
 }
 
 /// The one thing this screen wants you to do.
@@ -71,7 +143,7 @@ struct NeutralAction: ButtonStyle {
             .padding(.horizontal, 13).padding(.vertical, 6)
             .background(Theme.neutralFill.opacity(configuration.isPressed ? 0.55 : 1),
                         in: Capsule())
-            .overlay(Capsule().strokeBorder(Color.white.opacity(0.10), lineWidth: 0.6))
+            .overlay(Capsule().strokeBorder(Theme.fieldStroke, lineWidth: 0.6))
     }
 }
 
@@ -100,8 +172,8 @@ struct GlassField: ViewModifier {
             .font(.system(size: 12.5))
             .foregroundStyle(Theme.neutralLabel)
             .padding(.horizontal, 11).padding(.vertical, 6)
-            .background(Color.white.opacity(0.07), in: Capsule())
-            .overlay(Capsule().strokeBorder(Color.white.opacity(0.10), lineWidth: 0.6))
+            .background(Theme.fieldFill, in: Capsule())
+            .overlay(Capsule().strokeBorder(Theme.fieldStroke, lineWidth: 0.6))
     }
 }
 
@@ -118,10 +190,10 @@ struct GlassEditor: ViewModifier {
             .scrollContentBackground(.hidden)
             .padding(6)
             .frame(height: height)
-            .background(Color.white.opacity(0.06),
+            .background(Theme.fieldFill,
                         in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.10), lineWidth: 0.6))
+                .strokeBorder(Theme.fieldStroke, lineWidth: 0.6))
     }
 }
 
@@ -130,10 +202,10 @@ struct GlassBox: ViewModifier {
     func body(content: Content) -> some View {
         content
             .padding(2)
-            .background(Color.white.opacity(0.06),
+            .background(Theme.fieldFill,
                         in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.10), lineWidth: 0.6))
+                .strokeBorder(Theme.fieldStroke, lineWidth: 0.6))
     }
 }
 
@@ -189,7 +261,12 @@ struct WindowChrome: NSViewRepresentable {
         // The window says QStore in its own header, a few points below. Saying
         // it twice is the kind of thing you stop seeing but never stop reading.
         window.titleVisibility = .hidden
-        window.backgroundColor = .black
+        // Not .black: in Light appearance that showed as a black hairline
+        // around the gradient wherever the window outran its content.
+        window.backgroundColor = NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+                ? .black : NSColor(srgbRed: 0.97, green: 0.96, blue: 0.96, alpha: 1)
+        }
         window.isMovableByWindowBackground = true
     }
 
