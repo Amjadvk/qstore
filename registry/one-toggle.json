@@ -16,7 +16,7 @@
       "file": "one-toggle-1.22.0.zip",
       "length": 4164116,
       "sha256": "3c0f74a6efe13af5ad01ac0f04f5e06772de699fbc4f796b2044815629f81bcd",
-      "edSignature": "",
+      "edSignature": "y+8g9pAsJnl52CLMN1vVqUjg8l/sW2Sr8OMQwNcKBmzWXkO//m1lN6pkSb0W6WIptL7wIdficsP1p8IxGJ/OCg==",
       "minimumSystemVersion": "13.0",
       "notes": "Menu-bar readout: optional live CPU % or network \u2193/\u2191 speed beside the icon\nSearch box to filter the controls list\nRight-click the menu-bar icon for quick Dark Mode / Keep Awake / DND / Keyboard Light\nPower tab now shows temperatures and fan speeds (via SMC, no admin)\nScenes: one-click profiles that apply Dark Mode, DND, Keep Awake, brightness, volume and audio output together\nAlerts: opt-in notifications for low battery, high temperature, and long time on battery\nFirst-run welcome screen explaining the optional permissions\nText Snippets: type a short trigger (e.g. ;omw) and it expands\nShelf: a drag-and-drop tray to park files and images",
       "publishedBy": "Akhil Chandran",
