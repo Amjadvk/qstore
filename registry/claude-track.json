@@ -60,6 +60,19 @@
       "notes": "Per-model weekly (Opus / Sonnet) \u2014 Details breaks out separate Opus/Sonnet weekly limits when your plan reports them.\nMore reliable refresh \u2014 auto-retry with backoff after a 429 instead of waiting the full poll, plus a quiet \"Updated Xm ago\" freshness line.\nAll accounts at a glance \u2014 every signed-in account's last-known Session/Weekly usage in Details, no switching.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.1.4",
+      "build": "2609151527",
+      "date": "2026-09-15T09:58:04+00:00",
+      "file": "claude-track-1.1.4.zip",
+      "length": 3459139,
+      "sha256": "9359c06fb6e31f8f762e8573071193358b90c3f5734bccf8f19aa6db0426109b",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "New Preferences \u2192 Appearance: accent color (Clay/Blue/Purple/Pink/Green/Graphite), Fluid motion (press feedback + spring transitions, auto-off under Reduce Motion), and Reduce transparency.\nTighter typography on the big ring/bar number",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/claude-track.png"
