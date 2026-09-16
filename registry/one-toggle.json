@@ -81,7 +81,7 @@
       "file": "one-toggle-1.26.0.zip",
       "length": 4230911,
       "sha256": "9049d9ba4797c8f99f234bc34b18d817969a41153f45d169ff7a789613cf771d",
-      "edSignature": "",
+      "edSignature": "/P9uWjKm1hSsGF0wQ9V1clLccZ76X7XGT7Cn2Upmli9WF0ZMtR+wxapvl30mzIwkmK9r0eV3wbbthJyowka8BQ==",
       "minimumSystemVersion": "13.0",
       "notes": "## 1.26.0\n- Per-app output routing. Each app in \"Playing now\" can now be sent to a\n  specific output device (its own \"Default \u25be\" picker) \u2014 e.g. send one app to\n  headphones while everything else stays on the speakers. Built on the same\n  driverless Core Audio taps (macOS 14.2+).",
       "publishedBy": "Akhil Chandran",
