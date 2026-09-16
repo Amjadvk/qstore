@@ -73,6 +73,19 @@
       "notes": "## 1.22.7\n- Fixed \"Awake When Lid Closed\" showing the wrong state. It read the setting\n  from the wrong pmset output, so the switch was always off regardless of\n  reality \u2014 and you couldn't turn the setting off through it. It now reflects\n  and controls the real system state.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.26.0",
+      "build": "2609161750",
+      "date": "2026-09-16T12:20:09+00:00",
+      "file": "one-toggle-1.26.0.zip",
+      "length": 4230911,
+      "sha256": "9049d9ba4797c8f99f234bc34b18d817969a41153f45d169ff7a789613cf771d",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "## 1.26.0\n- Per-app output routing. Each app in \"Playing now\" can now be sent to a\n  specific output device (its own \"Default \u25be\" picker) \u2014 e.g. send one app to\n  headphones while everything else stays on the speakers. Built on the same\n  driverless Core Audio taps (macOS 14.2+).",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/one-toggle.png"
