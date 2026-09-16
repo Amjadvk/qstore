@@ -1,8 +1,8 @@
 {
   "id": "one-toggle",
   "name": "One Toggle",
-  "tagline": "Toggle 15 macOS settings straight from the menu bar \u2014 no diving into System Settings.",
-  "description": "Toggle 15 macOS settings straight from the menu bar \u2014 no diving into System Settings.\n\nOne Toggle puts Dark Mode, Night Shift, Do Not Disturb, Keep Awake, Hide Desktop\nIcons, screen resolution, AirPods, Bluetooth headphones, Low Power Mode, Lock\nScreen, and more behind a single menu-bar click. Show, hide, and reorder the\ncontrols so you keep only the ones you actually use, and set it to launch at\nlogin. Works in both Light and Dark appearance.",
+  "tagline": "A menu-bar control center for your Mac's settings, monitors, and one-click scenes.",
+  "description": "A menu-bar control center for your Mac's settings, monitors, and one-click scenes.\n\nOne Toggle puts dozens of macOS controls one click from the menu bar \u2014 Dark Mode,\nNight Shift, Do Not Disturb, Keep Awake, brightness, keyboard backlight, hidden\nfiles, AirPods, Bluetooth headphones, Low Power Mode, Lock Screen, and more. Show,\nhide, reorder, and search the controls so you keep only what you use.\n\nBeyond toggles it's also a live system monitor (CPU, GPU, memory, disks, power\nwith temperatures and fan speeds, and network with a built-in speed test), plus\npower-user tools: one-click Scenes that set several things at once, type-to-expand\nText Snippets, a drag-and-drop Shelf, a right-click quick menu, an optional\nmenu-bar CPU/network readout, and battery/temperature alerts. Everything adapts to\nLight and Dark and can launch at login.\n\n## Permissions & privacy\n\nEverything runs locally \u2014 no accounts, no analytics, no servers. Some features\nask macOS for access the first time you use them: Accessibility (Do Not Disturb,\nSuper Key, Quit on Close, Text Snippets), Notifications (Alerts), and Bluetooth\n(AirPods/headphones). Super Key and Text Snippets watch keystrokes only while\nswitched on, only to detect their trigger, and never log or send anything. Low/\nHigh Power Mode use macOS's own admin prompt. The only network traffic is the\noptional Speed Test and checking for updates. Full details: see PERMISSIONS.md.",
   "category": "Productivity",
   "author": "Akhil Chandran",
   "authorEmail": "akhil.chandran.thottathil@gmail.com",
@@ -45,6 +45,19 @@
       "edSignature": "o9XrdfLGtHtZ4ng9Tb3y2ezOeQxHz/HDGkv/cDy+O6knEhhEXTSIvI/SOWlwfEM2D1TIj2l8gy4NhiFFM65KBA==",
       "minimumSystemVersion": "13.0",
       "notes": "Bug fixes",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.22.6",
+      "build": "2609161146",
+      "date": "2026-09-16T06:16:46+00:00",
+      "file": "one-toggle-1.22.6.zip",
+      "length": 4181476,
+      "sha256": "3a0b3b7109e7758aeeca3dc10fec84adcbcdeac685ce73ff3653250be937781b",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "1.22.6\n- Builds now sign with a stable identity when one is set up, so Accessibility,\n  Notification and Bluetooth permissions granted once persist across updates\n  (previously each ad-hoc build reset them). Run scripts/dev-cert.sh once.\n- Added PERMISSIONS.md documenting exactly what the app accesses and why.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
