@@ -145,6 +145,19 @@
       "notes": "Groups: make a group, pick who's in it, and reach everyone in it with one press. Only you and the people you add can see it.\nChoose your start sound, nine to pick from in Settings \u2192 Sound, and you hear each one as you pick it.\nOnline teammates are listed first, so whoever you can actually reach is at the top.\nFixed: the About page was unreadable after switching to a light theme.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "0.2.0",
+      "build": "2609161358",
+      "date": "2026-09-16T08:28:49+00:00",
+      "file": "workie-talkie-0.2.0.zip",
+      "length": 1679837,
+      "sha256": "21e87299294e2c5305bb688dce0fdc2489a2ddfcb74170ffb702e1c488b22d32",
+      "edSignature": "d9pq1YeSMc7fwn61PNfK8alKXzeaAbzN+x6wh1aCNn+WErjnpfl8lPEaDVd5cVqJ92kLKYo4U9hUT9sppQ93AQ==",
+      "minimumSystemVersion": "13.0",
+      "notes": "-Fixed: your Mac stayed noisy while it was locked or asleep. Voice and knocks played out loud with nobody there to hear them. Nothing is played while you're away now, and teammates see you as offline instead of talking into an empty room.\n-You can't miss it when someone talks. The popup now shows their avatar and a live equaliser that moves with their voice, and the menu-bar icon lights up.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
