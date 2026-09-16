@@ -94,7 +94,7 @@
       "file": "one-toggle-1.27.0.zip",
       "length": 4236226,
       "sha256": "dff2be3fefc2cdaa3698bc6c3a4fa5cea10c1307c2b4b1fb1e1effd92928b823",
-      "edSignature": "",
+      "edSignature": "k4bsVM0Ejmv0rUkhjKdBlRhew+iZYckYMDtgSPHnCmNP9IQUeuA1vQP5cDN/OsKA4kbpgInLhvI79SNuplGbCg==",
       "minimumSystemVersion": "13.0",
       "notes": "\n- Toggles are now grouped under category headings (Display, Focus, Power,\n  Devices, Actions, \u2026) instead of one long flat list \u2014 easier to scan. Search\n  still filters across all groups.",
       "publishedBy": "Akhil Chandran",
