@@ -158,6 +158,19 @@
       "notes": "-Fixed: your Mac stayed noisy while it was locked or asleep. Voice and knocks played out loud with nobody there to hear them. Nothing is played while you're away now, and teammates see you as offline instead of talking into an empty room.\n-You can't miss it when someone talks. The popup now shows their avatar and a live equaliser that moves with their voice, and the menu-bar icon lights up.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "0.2.1",
+      "build": "2609161442",
+      "date": "2026-09-16T09:12:53+00:00",
+      "file": "workie-talkie-0.2.1.zip",
+      "length": 1725403,
+      "sha256": "57569f02c3420610208f94c2d1fc544715b599e3995eae6169ed226ef9864c91",
+      "edSignature": "XYBYuOrXjG4p7JV/MOiieQwWhNp2c2uQOoZ7/NqT6Z6vJyvDiH2sghqWiDnalGyiyeS+p/T1pBN5bJiIOpnjBA==",
+      "minimumSystemVersion": "13.0",
+      "notes": "-Minor bug fixes.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
