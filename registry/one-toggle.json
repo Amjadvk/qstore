@@ -60,6 +60,19 @@
       "notes": "1.22.6\n- Builds now sign with a stable identity when one is set up, so Accessibility,\n  Notification and Bluetooth permissions granted once persist across updates\n  (previously each ad-hoc build reset them). Run scripts/dev-cert.sh once.\n- Added PERMISSIONS.md documenting exactly what the app accesses and why.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.22.7",
+      "build": "2609161510",
+      "date": "2026-09-16T09:41:04+00:00",
+      "file": "one-toggle-1.22.7.zip",
+      "length": 4182332,
+      "sha256": "b4d2dfd70c123675945f006824679a037f4f8b742d4247e444efe6d62d3a3819",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "## 1.22.7\n- Fixed \"Awake When Lid Closed\" showing the wrong state. It read the setting\n  from the wrong pmset output, so the switch was always off regardless of\n  reality \u2014 and you couldn't turn the setting off through it. It now reflects\n  and controls the real system state.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/one-toggle.png"
