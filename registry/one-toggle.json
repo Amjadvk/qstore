@@ -68,7 +68,7 @@
       "file": "one-toggle-1.22.7.zip",
       "length": 4182332,
       "sha256": "b4d2dfd70c123675945f006824679a037f4f8b742d4247e444efe6d62d3a3819",
-      "edSignature": "",
+      "edSignature": "DfMalg7/lcjWcO2QbZ3XoQcsbuIHW5KKi11YyBt3ObdT/NOR3MRP49Zqqk1YgBtmxlNhwWbYn+gMxUv62r6/DQ==",
       "minimumSystemVersion": "13.0",
       "notes": "## 1.22.7\n- Fixed \"Awake When Lid Closed\" showing the wrong state. It read the setting\n  from the wrong pmset output, so the switch was always off regardless of\n  reality \u2014 and you couldn't turn the setting off through it. It now reflects\n  and controls the real system state.",
       "publishedBy": "Akhil Chandran",
