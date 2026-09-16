@@ -55,7 +55,7 @@
       "file": "one-toggle-1.22.6.zip",
       "length": 4181476,
       "sha256": "3a0b3b7109e7758aeeca3dc10fec84adcbcdeac685ce73ff3653250be937781b",
-      "edSignature": "",
+      "edSignature": "/fV0lmIU9AYXvnrqg/qvHhSzC3SRIOiBj37bxzClZQNzbGAb2I5hdRCYBxkmDYAi0CfXUwiKHuVYayo5bjxVAg==",
       "minimumSystemVersion": "13.0",
       "notes": "1.22.6\n- Builds now sign with a stable identity when one is set up, so Accessibility,\n  Notification and Bluetooth permissions granted once persist across updates\n  (previously each ad-hoc build reset them). Run scripts/dev-cert.sh once.\n- Added PERMISSIONS.md documenting exactly what the app accesses and why.",
       "publishedBy": "Akhil Chandran",
