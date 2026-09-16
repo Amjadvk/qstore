@@ -132,6 +132,19 @@
       "notes": "-Enhanced UI \u2014 the panel has been redesigned throughout: teammates now have avatars, the list is calmer, and the talk key tells you who it reaches.\n-New themes \u2014 six palettes to pick from, previewed live as you choose.\n-Settings opens inside the panel instead of a separate window.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "0.1.9",
+      "build": "2609161211",
+      "date": "2026-09-16T06:41:42+00:00",
+      "file": "workie-talkie-0.1.9.zip",
+      "length": 1740154,
+      "sha256": "0118b515c2aac63bb5c677e7bdd862b4f57c17fb18823836283bdd6976909917",
+      "edSignature": "xmjBs14x0CUmbktm9R8Neppe69MnGZs09JXNc6NaXCbumyAzuBxn60MGS7nt682v8IMG9nsngo/JsxvhgY5QAQ==",
+      "minimumSystemVersion": "13.0",
+      "notes": "Groups: make a group, pick who's in it, and reach everyone in it with one press. Only you and the people you add can see it.\nChoose your start sound, nine to pick from in Settings \u2192 Sound, and you hear each one as you pick it.\nOnline teammates are listed first, so whoever you can actually reach is at the top.\nFixed: the About page was unreadable after switching to a light theme.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ]
 }
