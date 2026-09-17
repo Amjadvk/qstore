@@ -73,6 +73,19 @@
       "notes": "New Preferences \u2192 Appearance: accent color (Clay/Blue/Purple/Pink/Green/Graphite), Fluid motion (press feedback + spring transitions, auto-off under Reduce Motion), and Reduce transparency.\nTighter typography on the big ring/bar number",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.1.6",
+      "build": "2609171852",
+      "date": "2026-09-17T13:22:55+00:00",
+      "file": "claude-track-1.1.6.zip",
+      "length": 3483395,
+      "sha256": "bd743dddc103016fcaf8288f9b92b9b97e852b4c4ef00fbc75cf2746e71b501b",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "1.1.6 \u2014 Team & Enterprise spend limits\n- Corporate accounts that bill against a monthly dollar cap (Team/Enterprise) are now shown correctly. These accounts don't have the Pro/Max session and weekly limits \u2014 instead of two empty rings, they now get a spend meter: the amount used against your cap (e.g. \"$3.93 of $20.00\"), the percentage used, and when the cap resets (the 1st of each month).\n- The menu-bar percentage, the color-coded warnings (80% / 90%), the \"limit reached\" banner and the trend line all follow spend for these accounts \u2014 exactly as they do for rate limits on Pro/Max.\n- Subscription (Pro/Max) accounts are unchanged, and if you have both kinds signed in, each one shows the right meter when you switch to it.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/claude-track.png"
