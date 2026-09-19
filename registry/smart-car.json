@@ -21,6 +21,19 @@
       "notes": "New\n- Fluid widget skin (Settings \u2192 Appearance \u2192 Widget style) \u2014 a second look alongside Classic, switchable any time. Translucent layered materials, press-down button feedback, spring motion, rolling numbers, display-style type. Respects system Reduce Motion. Classic stays the default, unchanged.\n- Redesigned Settings \u2014 from one long scroll to a macOS System Settings-style sidebar + detail layout, categories grouped (Vehicle, Widget, Automation & alerts, Insights, General) with colour-coded icons.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "2.1",
+      "build": "3",
+      "date": "2026-09-19T08:54:24+00:00",
+      "file": "smart-car-2.1.zip",
+      "length": 18418180,
+      "sha256": "ae7bac07122865dac9e09082e6684f0cfc4963ff0deb07942be130158bd9e2fd",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "Alerts you can act on\n- The left unlocked alert now carries a Lock Now button, so you can secure the car straight from the notification instead of going to find the widget. Touch ID still applies.\n- The unexpected movement alert carries Show on Map.\n- Unlock is deliberately never offered from a notification, and neither button works from the lock screen.\nTyre warnings name the wheel\n- The car reports a pressure warning per corner, and the widget now says which one: \"Check front left tyre\" in the banner, FL or FL,RR in the chip. Previously every case read the same generic \"Check tyre pressure\".\n12V battery forecast\n- Battery health used to tell you the battery was weak once it already was. It now fits a trend across your history and estimates when the charge reaches the level where starting gets unreliable.\n- Only resting readings count, since a reading taken with the engine running measures the alternator and would hide a real decline.\n- No estimate appears until there is genuinely enough data to support one. See Settings \u2192 History \u2192 Trends.\nLayout is yours now\n- Card size \u2014 Compact, Standard, Large or Extra Large scales the whole widget, both skins.\n- Car image \u2014 turn the photo off to free the full card width.\n- Chips \u2014 choose 3 to 8 per row and one or two rows, instead of a fixed four.\n- New Layout pane in Settings.\nLiquid Glass card surface\n- A third surface alongside Solid and Clear. On macOS 26 the card lenses the desktop behind it and the round buttons flex as you press them. Older versions get a close approximation. Works with both skins.\nReliability\n- A hung connection can no longer leave the widget stuck on \"busy\", which previously blocked auto-refresh, commands and scheduled pre-cool until you relaunched.\n- Sign-ins survive transient hiccups instead of forcing a fresh login every time, which is what used to trip the service's password-change and OTP gates.\n- History is saved atomically and in order, so a crash cannot truncate it.\n- Scheduled pre-cool has a catch-up window, so a Mac that wakes late still runs it, and it is skipped when the car is already running.\n- \"Time to leave\" alerts no longer fire when the car is already at the destination.\nPolish\n- Fixed-width digits, so the range no longer shifts the line when it ticks from 449 to 450.\n- More readable last-updated timestamp.\n- Dragging the widget now tracks the pointer exactly.\n- Builds work on a clean Mac without a pre-existing developer certificate.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/smart-car.png"
