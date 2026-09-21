@@ -138,6 +138,19 @@
       "notes": "-Updated the new space link.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "2.4",
+      "build": "35",
+      "date": "2026-09-21T12:35:07+00:00",
+      "file": "qlog-2.4.zip",
+      "length": 4364626,
+      "sha256": "81eee4c68a8b74495eb3a4529a048828a9f404e0c8296210670ac909516aaccb",
+      "edSignature": "AnKPayDnT9rE/4yPvPqxrAmcwysJljworcc7a1lDMTGoVcGE4Q5abfpqstF8UZvFU0npFYije1Blphcq7+bbAA==",
+      "minimumSystemVersion": "14.0",
+      "notes": "Bug Fixes. ",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
     }
   ],
   "icon": "icons/qlog.png"
