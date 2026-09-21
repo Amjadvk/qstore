@@ -125,6 +125,19 @@
       "notes": "Menu-bar icon is now the QLog mark itself, coloured by today's status \u2014 grey when nothing's logged, yellow when partway, green when done, red when you're overdue.\nNew submit sound.\nFixed: holiday names now show when you hover them in the calendar.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "2.3",
+      "build": "33",
+      "date": "2026-09-21T11:56:33+00:00",
+      "file": "qlog-2.3.zip",
+      "length": 4350033,
+      "sha256": "1af11bdaf11ccd977fb1c993237513d6f01ac7016f686ebd746cead6e717fda3",
+      "edSignature": "Z8iANBvjNt3deHj0Uh0VJ1J4bUGgmDCsTKj92Y3Dd8ngjbL9cqTf0x028fRkzLEYVdGIUpB/NaHSMIKmQPOsAA==",
+      "minimumSystemVersion": "14.0",
+      "notes": "-Updated the new space link.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadk@qburst.com"
     }
   ],
   "icon": "icons/qlog.png"
