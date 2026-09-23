@@ -164,6 +164,19 @@
       "notes": "-Bug FIxes",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadvktdr@gmail.com"
+    },
+    {
+      "version": "2.6",
+      "build": "38",
+      "date": "2026-09-23T00:39:07+00:00",
+      "file": "qlog-2.6.zip",
+      "length": 4375969,
+      "sha256": "b683db70cb0cc9817d722c8c984764f678db8ef7baa2f14cc6fdea1525b416f9",
+      "edSignature": "9ML6j1/dQVVJ9H6Db1xIm/X3tu4EuIn+LjjFDyVFZ1DKPStgkIG9RWuM13ZbC97yZpOCiWLOebU3haerkqXGDw==",
+      "minimumSystemVersion": "14.0",
+      "notes": "-Bug fixes",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
     }
   ],
   "icon": "icons/qlog.png"
