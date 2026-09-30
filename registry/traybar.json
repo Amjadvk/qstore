@@ -42,7 +42,7 @@
       "file": "traybar-1.0.2.zip",
       "length": 3138948,
       "sha256": "1be0d90a32ff0a95de35e78acd7b75fbb0dc26d28e57fcefbc13ffedb82cc02d",
-      "edSignature": "",
+      "edSignature": "Xg8M+vtHpOeRmr4n6Y4da4nTmSbD/KK3zzqgrxbmqUaxL1hREPQagxZr3gujO8ffxzZqXeleJ5YcBl5M+6+xBQ==",
       "minimumSystemVersion": "14.0",
       "notes": "\u2022\tThe permission message now has a Grant Access button. It clears Traybar's own outdated entry, asks macOS again, and opens the right Settings page. Switching it on once then works.\n\u2022\tThe message now says what to do if the switch already looks on.\n\u2022\tTraybar checks once a second and loads the list as soon as access is granted, so there's no need to press Try Again.",
       "publishedBy": "Akhil Chandran",
