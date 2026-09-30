@@ -68,7 +68,7 @@
       "file": "traybar-1.1.1.zip",
       "length": 3371382,
       "sha256": "084c31fdd2316466203372d8b096b754fa2817c687755c6a84e8b1f5c05cb4dd",
-      "edSignature": "",
+      "edSignature": "M/KmHUVn62wv8bVnoP1Tc7MmiWeW5O69mNlFD9WNthBDlTpZz4cQDkqhj3sa4WttqLsnv8kJWAMakLTQQfgQDQ==",
       "minimumSystemVersion": "14.0",
       "notes": "\u2022 CPU and memory next to each app, so heavy menu bar apps stand out (busy ones turn orange). Read only while the panel is open.",
       "publishedBy": "Akhil Chandran",
