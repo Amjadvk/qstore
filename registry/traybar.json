@@ -1,8 +1,8 @@
 {
   "id": "traybar",
   "name": "Traybar",
-  "tagline": "Traybar is a small search box for your Mac's menu bar.",
-  "description": "Traybar is a small search box for your Mac's menu bar.\nThe menu bar fills up fast. Icons get hidden by tools like Hidden Bar, Ice or Thaw, cut off by the notch, or simply lost in the crowd. Traybar lists every menu bar item, including the hidden ones, so you can find one by typing its name.\nHow it works:\n1.\tPress the shortcut (\u2325\u2318Space by default, and you can change it). A search panel opens in the middle of the screen your mouse pointer is on.\n2.\tType part of an app's name, like \"wifi\", \"battery\" or \"droppy\". Results show each app's icon and full name, grouped as Visible, Hidden and Always Hidden.\n3.\tPress Return. Traybar opens that item's menu as if you had clicked the icon yourself. If the item is hidden, Traybar first shows the hidden icons, then clicks it.\nOther things it can do:\n\u2022\t\u2318K or right-click on an item: quit the app, jump to macOS Menu Bar settings to hide its icon for good, or show the app in Finder.\n\u2022\tLaunch at login, so it's always ready.\n\u2022\tStays out of the way: it lives as one small magnifying-glass icon in the menu bar, with no Dock icon.\nUnder the hood:\n\u2022\tIt uses macOS's Accessibility interface, the same one screen readers use, to read and click menu bar items. That's why it asks for the Accessibility permission.\n\u2022\tIt doesn't collect any data, doesn't connect to the internet, and doesn't move or rearrange your icons.\n\u2022\tIt's a native app of about 3 MB that uses about 50 MB of memory while running.\nIn one line: Spotlight for your menu bar.",
+  "tagline": "Traybar is Spotlight for your Mac's menu bar: search every menu bar item, including hidden\u2026",
+  "description": "Traybar is Spotlight for your Mac's menu bar: search every menu bar item, including hidden ones, and open it with Return.\n\nThe menu bar fills up fast. Icons get hidden by tools like Hidden Bar, Ice or Thaw, cut off by the notch, or lost in the crowd. Traybar lists every menu bar item so you can find one by typing its name.\n\n- Press \u2325\u2318Space (configurable in Settings) to open the search panel on the screen your pointer is on.\n- Results show each app's icon and full name, grouped as Visible, Hidden and Always Hidden.\n- Return opens the item's menu as if you clicked it. Hidden items are revealed first, then clicked.\n- \u2318K or right-click: quit the app, hide its icon in macOS Menu Bar settings, or show it in Finder.\n- Launch at login. Lives as one small icon in the menu bar, no Dock icon.\n\nTraybar needs the Accessibility permission to read and click menu bar items. It collects no data and only goes online to check for its own updates.",
   "category": "Utilities",
   "author": "Akhil Chandran",
   "authorEmail": "akhil.chandran.thottathil@gmail.com",
@@ -19,6 +19,19 @@
       "edSignature": "NQg0V6dC0C4muhtCol5hVttdSReyzF/FeHHD16iPsTKOTtb/RMYPVysX18y4X5F0f4DQckP41OXw3kOZWxv1DA==",
       "minimumSystemVersion": "14.0",
       "notes": "\u2022\tThe app, its menu, the Settings window and the error messages are all named Traybar.\n\u2022\tThe menu bar icon's menu now starts with \"About Traybar\", which shows the version and copyright.\n\u2022\tThe app and the DMG both use your pink icon, and the mounted DMG shows it as its disk icon. Your image already had a transparent background, so no cleanup was needed.\n\u2022\trelease.sh builds the app, packages the DMG, and prints its checksum.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.0.1",
+      "build": "2609301804",
+      "date": "2026-09-30T12:34:26+00:00",
+      "file": "traybar-1.0.1.zip",
+      "length": 3135145,
+      "sha256": "8fce6056c700aa15ef6339069caf30eaeb45f20942a60c42b02079fe55752314",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "Bug fixes",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
