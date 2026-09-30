@@ -16,7 +16,7 @@
       "file": "traybar-1.0.0.zip",
       "length": 2152756,
       "sha256": "17b8a51459a530ffc08c83d33254bc95872436bb051059b7f7dd8f60ad6d4d2e",
-      "edSignature": "",
+      "edSignature": "NQg0V6dC0C4muhtCol5hVttdSReyzF/FeHHD16iPsTKOTtb/RMYPVysX18y4X5F0f4DQckP41OXw3kOZWxv1DA==",
       "minimumSystemVersion": "14.0",
       "notes": "\u2022\tThe app, its menu, the Settings window and the error messages are all named Traybar.\n\u2022\tThe menu bar icon's menu now starts with \"About Traybar\", which shows the version and copyright.\n\u2022\tThe app and the DMG both use your pink icon, and the mounted DMG shows it as its disk icon. Your image already had a transparent background, so no cleanup was needed.\n\u2022\trelease.sh builds the app, packages the DMG, and prints its checksum.",
       "publishedBy": "Akhil Chandran",
