@@ -68,7 +68,7 @@
       "file": "powerdeck-1.5.zip",
       "length": 4248601,
       "sha256": "84eeaa2eb7612053ce165c075970ad92a6d1ca2b0dd970553d5bb1147849bd1e",
-      "edSignature": "",
+      "edSignature": "34RWxugtZJw730TjUCmHfixrqSRYbHDGChUhOWyoQk7TstqErCyIURCVlmvRSPeZi3VwFHkenLyS+LBw/UkRDg==",
       "minimumSystemVersion": "13.0",
       "notes": "\u2022\tAirPods pop-up now only appears for AirPods paired with this Mac, so strangers' AirPods opening nearby no longer trigger it. Choose \"Paired devices only\" (default) or \"All nearby AirPods\" in App Settings \u2192 \"Show pop-up for\".\n\u2022\tNew \"Ignore this device\" button on the AirPods pop-up hides that device's pop-up for good. Ignored devices are listed in App Settings, each with a Remove button.\n\u2022\tFixed: turning off \"AirPods Pop-up When Case Opens\" now reliably stops the pop-up, even while \"Show AirPods Battery in Menu\" is on.",
       "publishedBy": "Akhil Chandran",
