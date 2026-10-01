@@ -73,6 +73,19 @@
       "notes": "\u2022 CPU and memory next to each app, so heavy menu bar apps stand out (busy ones turn orange). Read only while the panel is open.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.1.2",
+      "build": "2610012010",
+      "date": "2026-10-01T14:41:05+00:00",
+      "file": "traybar-1.1.2.zip",
+      "length": 3373854,
+      "sha256": "cb0e84a4a08a99f0fab1149cb3152a73f0e03af4da4ce3decbc738d4756be14d",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "\u2022 System items such as Bluetooth, Clock, Wi-Fi, Battery and Control Centre now show their real macOS icons instead of a blank placeholder.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/traybar.png"
