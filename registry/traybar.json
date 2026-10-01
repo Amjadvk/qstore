@@ -81,7 +81,7 @@
       "file": "traybar-1.1.2.zip",
       "length": 3373854,
       "sha256": "cb0e84a4a08a99f0fab1149cb3152a73f0e03af4da4ce3decbc738d4756be14d",
-      "edSignature": "",
+      "edSignature": "xaxt8Mo3kcEJc78gb7Yxao0+/XAmRl5015P6FeWlPw887gioWX3nH3aHJnk7fe5SerMjcjqozw1YGc2BEtSTCA==",
       "minimumSystemVersion": "14.0",
       "notes": "\u2022 System items such as Bluetooth, Clock, Wi-Fi, Battery and Control Centre now show their real macOS icons instead of a blank placeholder.",
       "publishedBy": "Akhil Chandran",
