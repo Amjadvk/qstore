@@ -94,7 +94,7 @@
       "file": "traybar-1.2.0.zip",
       "length": 3466182,
       "sha256": "e3b5366447eee2d9c20f266ea65dbf23fbb476637b815252d2a32dac944de61b",
-      "edSignature": "",
+      "edSignature": "yEcc65z6NYPcuC8F2uwJJEowsuoF8USqUB99CRe7dJVALTspI3uMPyIbiwy+Bgq5nssE6KMEDI+iDb3gsor1Cg==",
       "minimumSystemVersion": "14.0",
       "notes": "\u2022 Search the menu commands of the app you were using: type \"export\" or \"new tab\" and press Return to run it.\n\u2022 Right-Click and Option-Click actions (\u2318K) for menu bar items, for the extra options many icons hide there.\n\u2022 Favorites: pin items to the top of the list with \u2318K \u203a Add to Favorites.\n\u2022 Hide from Traybar: drop items you never want in the list; bring them back in Settings.\n\u2022 The search panel is shorter, showing about 8 to 10 items.",
       "publishedBy": "Akhil Chandran",
