@@ -112,6 +112,19 @@
       "notes": "\u2022 \u2318K now shows actions inside the panel, like Raycast: type to filter, Return to run, Esc to go back to the list.\n\u2022 The first section heading no longer scrolls out of view.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.2.2",
+      "build": "2610021055",
+      "date": "2026-10-02T05:25:12+00:00",
+      "file": "traybar-1.2.2.zip",
+      "length": 3533770,
+      "sha256": "9b3ac7ee232ad9e98a42be38afeb04f9ed438e99f5dd3573f856840e321d0352",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "\u2022 \u2318K now lists the item's own menu entries (for apps that expose them), with their shortcuts, above Traybar's actions. Type to filter, Return to run.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/traybar.png"
