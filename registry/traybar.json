@@ -107,7 +107,7 @@
       "file": "traybar-1.2.1.zip",
       "length": 3508934,
       "sha256": "555ef2d66a95f45a80e57bb3afabe5c8c92c82ebf3e96b4380d76696329bf0b8",
-      "edSignature": "",
+      "edSignature": "rUkae3OpLPUVVdOTC4uDqyLgagpVxd14AXU1yuuqAi2+iL3NkahXVn26lIfHPAn320b/RdTClPL4R7eE3oZzBQ==",
       "minimumSystemVersion": "14.0",
       "notes": "\u2022 \u2318K now shows actions inside the panel, like Raycast: type to filter, Return to run, Esc to go back to the list.\n\u2022 The first section heading no longer scrolls out of view.",
       "publishedBy": "Akhil Chandran",
