@@ -120,7 +120,7 @@
       "file": "traybar-1.2.2.zip",
       "length": 3533770,
       "sha256": "9b3ac7ee232ad9e98a42be38afeb04f9ed438e99f5dd3573f856840e321d0352",
-      "edSignature": "",
+      "edSignature": "1r7G1Oyee9zSWrpGRVBh5xLPRuBhxUVCzIHfxkQt6CMmhoEbS+mTbkpHZWSrgpLWAOA89ynUuwC3adBGgaHeAA==",
       "minimumSystemVersion": "14.0",
       "notes": "\u2022 \u2318K now lists the item's own menu entries (for apps that expose them), with their shortcuts, above Traybar's actions. Type to filter, Return to run.",
       "publishedBy": "Akhil Chandran",
