@@ -99,6 +99,19 @@
       "notes": "\u2022 Search the menu commands of the app you were using: type \"export\" or \"new tab\" and press Return to run it.\n\u2022 Right-Click and Option-Click actions (\u2318K) for menu bar items, for the extra options many icons hide there.\n\u2022 Favorites: pin items to the top of the list with \u2318K \u203a Add to Favorites.\n\u2022 Hide from Traybar: drop items you never want in the list; bring them back in Settings.\n\u2022 The search panel is shorter, showing about 8 to 10 items.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.2.1",
+      "build": "2610021048",
+      "date": "2026-10-02T05:19:04+00:00",
+      "file": "traybar-1.2.1.zip",
+      "length": 3508934,
+      "sha256": "555ef2d66a95f45a80e57bb3afabe5c8c92c82ebf3e96b4380d76696329bf0b8",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "\u2022 \u2318K now shows actions inside the panel, like Raycast: type to filter, Return to run, Esc to go back to the list.\n\u2022 The first section heading no longer scrolls out of view.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/traybar.png"
