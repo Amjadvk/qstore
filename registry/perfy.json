@@ -21,6 +21,19 @@
       "notes": "First release.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "1.1",
+      "build": "2",
+      "date": "2026-10-04T04:41:31+00:00",
+      "file": "perfy-1.1.zip",
+      "length": 1312821,
+      "sha256": "8a8341e7c276fc0172e2fec26927338bfa776ba71bf9be05ecac451a7be91460",
+      "edSignature": "0IT2YwcO/fpXgMse/nPLa/n28SaFAO3y1fN051W4ArefVR1Dt6EfuzC9Bs0IaN5gq7HfRvVEORPwwqYpo2DaCw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "New\n- Sign in with ChatGPT: use your Plus/Pro plan instead of an API key.\n- Hold-to-trigger shortcut: hold a key like Right \u2318, then let go.\nImproved\n- Accessibility permission no longer resets after updates.\n- Plan models load automatically, shown by name.\n- Error alerts link straight to the fix.\n- Menu bar shows your current shortcut.\n- Tidier model picker.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
     }
   ],
   "icon": "icons/perfy.png"
