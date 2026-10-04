@@ -1918,6 +1918,72 @@ def cmd_releasable(args) -> None:
     print(json.dumps(out))
 
 
+def unpushed_releases(app_id: str, branch: str = "main") -> list:
+    """Releases recorded on this Mac that never reached the store, newest first.
+
+    A publish commits the release here and then pushes it. When the push fails,
+    the release is left behind in the local registry - real, packaged, and
+    invisible to everyone else. Reading "the latest release" from that registry
+    then counts it as published: the next attempt at 1.1 became a request for
+    1.2, for an app whose store still said 1.0.
+
+    Compared against the remote branch as last fetched. A stale ref is fine
+    here: it can only predate the local commit, never include one it lacks.
+    Returns nothing when there is no remote to compare with.
+    """
+    remote = f"origin/{branch}"
+    if not git("rev-parse", "--verify", "-q", remote):
+        return []
+    published = set()
+    raw = git("show", f"{remote}:registry/{app_id}.json")
+    if raw:
+        try:
+            published = {(r.get("version"), str(r.get("build")))
+                         for r in json.loads(raw).get("releases", [])}
+        except ValueError:
+            return []
+    local = sorted_releases(read_json(registry_path(app_id)))
+    return [r for r in local
+            if (r.get("version"), str(r.get("build"))) not in published]
+
+
+def access_hint(detail: str) -> str:
+    """Name the likely cause when GitHub turns us away.
+
+    For a private repo GitHub answers "Repository not found" rather than
+    "forbidden", which sends people looking for a typo in a URL that is fine.
+    The usual cause is gh holding more than one account with the wrong one
+    active - a work account switched on for something else, say.
+    """
+    if "Repository not found" not in detail and "403" not in detail:
+        return ""
+    gh = shutil.which("gh") or "/opt/homebrew/bin/gh"
+    try:
+        who = subprocess.run([gh, "api", "user", "--jq", ".login"],
+                             capture_output=True, text=True, timeout=15
+                             ).stdout.strip()
+        status = subprocess.run([gh, "auth", "status"], capture_output=True,
+                                text=True, timeout=15)
+        accounts = re.findall(r"account (\S+)", status.stdout + status.stderr)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    url = git("remote", "get-url", "origin")
+    match = re.search(r"github\.com[:/]([^/]+)/([^/.]+)", url)
+    repo = f"{match.group(1)}/{match.group(2)}" if match else "this repo"
+    owner = match.group(1) if match else ""
+
+    hint = (f"\n\nGitHub is answering as '{who or 'nobody'}', which cannot see "
+            f"{repo}.")
+    if owner and owner in accounts and owner != who:
+        hint += ("\nYou are also signed in as '" + owner + "'. Switch to it:\n"
+                 f"  gh auth switch --user {owner}")
+    else:
+        hint += "\nSign in with an account that has access:\n  gh auth login"
+    return hint + ("\n\nThe release is committed on this Mac, so nothing is "
+                   "lost. Run the\nsame publish again afterwards and it goes "
+                   "out as it is.")
+
+
 def cmd_release(args) -> None:
     """Build an app from source and publish it, in one step.
 
@@ -1993,9 +2059,36 @@ def cmd_release(args) -> None:
     if not project.is_dir():
         raise Fail(f"Source folder is missing: {project}")
 
-    releases = sorted_releases(app)
-    current = releases[0]["version"] if releases else "0.1.0"
+    branch = cfg.get("submission", {}).get("defaultBranch") or "main"
+    pending = unpushed_releases(app_id, branch)
+
+    # Finish a release that was packaged here but never pushed, before
+    # starting another. This is what the push failure promises - "run the same
+    # command again and it will just publish it" - and what `ship` always did.
+    # `release` instead counted the stranded version as published and bumped
+    # past it.
+    if pending and not args.version:
+        stranded = pending[0]
+        on_disk = ROOT / "artifacts" / stranded.get("file", "")
+        if on_disk.exists() and sha256_file(on_disk) == stranded.get("sha256"):
+            step(f"Finishing {app.get('name', app_id)} {stranded['version']}")
+            say(f"{stranded['version']} was packaged on this Mac but never "
+                "reached the store,")
+            say("most likely because the push failed. Publishing it now rather "
+                f"than starting {next_version(stranded['version'])}.")
+            print()
+            go_live(cfg, app_id)
+            return
+
+    # The version to build on is the newest one the store actually has. A
+    # stranded release whose archive has gone is rebuilt under its own number;
+    # the duplicate guard in publish replaces the stale entry.
+    published = [r for r in sorted_releases(app) if r not in pending]
+    current = published[0]["version"] if published else "0.1.0"
     version = args.version or next_version(current)
+    if pending and args.version:
+        warn(f"{pending[0]['version']} never reached the store and will go out "
+             f"along with {version}.")
 
     step(f"Releasing {app.get('name', app_id)} {version}")
     say(f"previous: {current}")
@@ -2341,11 +2434,19 @@ def go_live(cfg: dict, app_id: str) -> None:
         detail = (pull.stderr or pull.stdout).strip()
         raise Fail(
             "Could not rebase onto origin/" + branch + ":\n" + detail
-            + "\n\nYour release is committed locally, so nothing is lost. Once "
-            "that is\nresolved, run the same command again - it will notice the "
-            "release is\nalready packaged and just publish it."
+            + (access_hint(detail) or
+               "\n\nYour release is committed locally, so nothing is lost. "
+               "Once that is\nresolved, run the same command again - it will "
+               "notice the release is\nalready packaged and just publish it.")
         )
-    run(["/usr/bin/git", "push", "origin", branch], cwd=str(ROOT))
+    push = subprocess.run(["/usr/bin/git", "push", "origin", branch],
+                          capture_output=True, text=True, cwd=str(ROOT))
+    if push.returncode != 0:
+        detail = (push.stderr or push.stdout).strip()
+        raise Fail("Could not push to origin/" + branch + ":\n" + detail
+                   + (access_hint(detail) or
+                      "\n\nYour release is committed locally, so nothing is "
+                      "lost. Run the same\npublish again once this is resolved."))
     ok(f"pushed to {branch}")
 
     # Deploy from here if this machine can; otherwise CI picks it up on push.
