@@ -1,0 +1,27 @@
+{
+  "id": "scorecast",
+  "name": "Scorecast",
+  "tagline": "Live cricket and football scores in your menu bar",
+  "description": "Follow live cricket and football from your menu bar. The match you follow sits next to the Scorecast icon: the batting side's score and overs for cricket, the scoreline for football.\n\nA notification arrives for every wicket, four, six, goal and red card, with the batter or scorer and the new score, plus kick-off, half-time, full-time, innings breaks, results and a reminder 15 minutes before a favourite team plays. Choose which moments notify you.\n\nClick the icon for a scoreboard of the featured match: crests, team colours, the batters and bowler, run rates, the last six balls and the chase equation. Below it are the other matches; click one to put it in the menu bar.\n\nPick favourite teams and they are featured first. Major cricket only keeps the list to internationals and the top franchise leagues. Choose your football leagues in Settings, show the score or just the icon in the menu bar, and request the next sport you want.\n\n- Launch at login. Lives in the menu bar, no Dock icon.\n\nScores come from ESPN's public scoreboard. Nothing else leaves your Mac, apart from Scorecast checking for its own updates.",
+  "category": "Utilities",
+  "author": "Akhil Chandran",
+  "authorEmail": "akhil.chandran.thottathil@gmail.com",
+  "repository": "",
+  "bundleId": "com.akhilchandran.Scorecast",
+  "releases": [
+    {
+      "version": "1.0.0",
+      "build": "2610102200",
+      "date": "2026-10-10T16:31:11+00:00",
+      "file": "scorecast-1.0.0.zip",
+      "length": 3745306,
+      "sha256": "a557d6bd5793c5ba7d6d42689e42346597928293ca3dbf9b6934c8f7aa73127c",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "- First release as a standalone menu bar app, ported from the Sports Live droplet for Droppy.\n- Live cricket and football scores in the menu bar: the featured match's score sits next to the icon, the batting side's score and overs for cricket, the scoreline for football.\n- Popover scoreboard for the featured match: crests, team colours, batters and bowler, run rates, the last six balls and the chase equation, with every other match listed below. Click a match to feature it.\n- Notifications for wickets, fours, sixes, goals and red cards, plus kick-off, half-time, full-time, innings breaks, results and a starting-soon reminder for favourite teams.\n- Favourite teams, major-cricket-only filter, football league choice and per-moment notification choice in Settings.\n- Settings grouped into Cricket and Football, with a switch to show the icon alone in the menu bar a link to request more sports, and a test notification button.\n- Launch at login and automatic updates.\n- Scores from ESPN's public scoreboard.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    }
+  ],
+  "icon": "icons/scorecast.png"
+}
