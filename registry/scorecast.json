@@ -29,7 +29,7 @@
       "file": "scorecast-1.1.0.zip",
       "length": 3835182,
       "sha256": "89f5df6d03f36c9ede55f0e674e6ef1fc7b3bd1a676db0140a5fcc5008e9e1d6",
-      "edSignature": "",
+      "edSignature": "AnCwSJEWo9OfDLwZ2e3RqP67upzRTcnziS6IwWEJV7Z2m4ReVmlbeCCH5oxgWq4qgDtWEdXCmhx+qUXL3yl8CQ==",
       "minimumSystemVersion": "14.0",
       "notes": "- Quick toasts: score notifications can show as a small card right below the menu bar icon that fades away after a few seconds, in Liquid Glass on macOS 26 and later. This is the new default; system notifications are still one setting away.\n- Pause during meetings: with calendar access, Scorecast holds notifications while a meeting is in progress.\n- Do Not Disturb in the right-click menu. Hold Option and click the menu bar icon to turn it on or off; the icon dims while it is on.",
       "publishedBy": "Akhil Chandran",
