@@ -42,7 +42,7 @@
       "file": "scorecast-1.2.0.zip",
       "length": 3952621,
       "sha256": "30bb358a10c571da75cc3603b93bdb105bd7308d2936bb828ed590c9baf8f556",
-      "edSignature": "",
+      "edSignature": "CSb4+YyNvbUhugiwcMwxqQ8fDNsIYGrUINEBQEg83+697Hb7N5lpci1O6iv9yxdlYL8a3LIKQpq9Ff9Pp/KMCw==",
       "minimumSystemVersion": "14.0",
       "notes": "- Richer quick toasts, like the Sports Live droplet's event cards: a big mark for the moment (4, 6, W, the scoring team's crest, a red card), then the event and team, who did it, and the new score.\n- Every kind of moment has its own colour: red for wickets and red cards, green for goals, blue for fours, purple for sixes, and their own colours for kick-off, breaks, results and starting-soon.\n- Toast look in Settings: Liquid Glass or opaque.\n- Match progress bar on the scoreboard: minutes played in football, overs bowled in limited-overs cricket, or the chase against the target. Test matches show the innings and overs instead.\n- Minimal match card: big crests, the batting side's innings large, a pill with the innings and overs, and the two batters. Choose Detailed or Minimal in Settings.",
       "publishedBy": "Akhil Chandran",
