@@ -60,6 +60,19 @@
       "notes": "- Formula 1: the race weekend in the popover with the session, the lap and the top five, or the last session's podium before the next one starts. While a session runs and no match is live, the menu bar shows the leader and lap (\"P1 VER \u00b7 L62\").\n- Formula 1 notifications for lights out, a new race leader and the chequered flag, each switchable in Settings.\n- Settings is laid out like Droppy's: a searchable sidebar of General, Notifications, Cricket, Football, Formula 1, Favourite Teams and More Sports, with each page beside it in roomy cards with bold section headings and help tips.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.4.0",
+      "build": "2610112244",
+      "date": "2026-10-11T17:14:43+00:00",
+      "file": "scorecast-1.4.0.zip",
+      "length": 4370539,
+      "sha256": "3552b3d5fe3d18bf5a945d10e70e3e47b495909e1145d4e3269440d4fcb41d38",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "- Notch display: on a MacBook with a camera notch, the live score sits on either side of it, in a black shape that blends with the notch. A live Formula 1 session shows the leader and lap there when no match is live. Click it to open the scoreboard.\n- For each moment the notch grows into the event card, then shrinks back after a few seconds. It replaces the quick toast while the notch is showing.\n- Turn both on in Settings \u203a General \u203a Notch. Off by default.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/scorecast.png"
