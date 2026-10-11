@@ -68,7 +68,7 @@
       "file": "scorecast-1.4.0.zip",
       "length": 4370539,
       "sha256": "3552b3d5fe3d18bf5a945d10e70e3e47b495909e1145d4e3269440d4fcb41d38",
-      "edSignature": "",
+      "edSignature": "IK0xRZA4b0QxUzAr/6v99mDwTLaZTRySF/vlKU6c9V8LOE9Iymsctz9QPDn2lj9Wh9bwtSrRbwYrWpGNycBjBA==",
       "minimumSystemVersion": "14.0",
       "notes": "- Notch display: on a MacBook with a camera notch, the live score sits on either side of it, in a black shape that blends with the notch. A live Formula 1 session shows the leader and lap there when no match is live. Click it to open the scoreboard.\n- For each moment the notch grows into the event card, then shrinks back after a few seconds. It replaces the quick toast while the notch is showing.\n- Turn both on in Settings \u203a General \u203a Notch. Off by default.",
       "publishedBy": "Akhil Chandran",
