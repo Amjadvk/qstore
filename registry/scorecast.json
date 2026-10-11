@@ -55,7 +55,7 @@
       "file": "scorecast-1.3.0.zip",
       "length": 4226599,
       "sha256": "3920fd66570e1a86eaab70b09f65d36c21bef18122e5c7510f6a827cc8f1b0c0",
-      "edSignature": "",
+      "edSignature": "6blrsj6x1EW/Zf0KzcrYKHpw2MM5WtBL1oLVayRC6vBvwgQFsNkIMy7ns5SOer+ocbOOWyJwCrLcdKU1I9MeAw==",
       "minimumSystemVersion": "14.0",
       "notes": "- Formula 1: the race weekend in the popover with the session, the lap and the top five, or the last session's podium before the next one starts. While a session runs and no match is live, the menu bar shows the leader and lap (\"P1 VER \u00b7 L62\").\n- Formula 1 notifications for lights out, a new race leader and the chequered flag, each switchable in Settings.\n- Settings is laid out like Droppy's: a searchable sidebar of General, Notifications, Cricket, Football, Formula 1, Favourite Teams and More Sports, with each page beside it in roomy cards with bold section headings and help tips.",
       "publishedBy": "Akhil Chandran",
