@@ -1,8 +1,8 @@
 {
   "id": "scorecast",
   "name": "Scorecast",
-  "tagline": "Follow live cricket and football from your menu bar.",
-  "description": "Follow live cricket and football from your menu bar. The match you follow sits next to the Scorecast icon: the batting side's score and overs for cricket, the scoreline for football.\n\nA notification arrives for every wicket, four, six, goal and red card, with the batter or scorer and the new score, plus kick-off, half-time, full-time, innings breaks, results and a reminder 15 minutes before a favourite team plays. Choose which moments notify you.\n\nClick the icon for a scoreboard of the featured match: crests, team colours, the batters and bowler, run rates, the last six balls and the chase equation. Below it are the other matches; click one to put it in the menu bar.\n\nPick favourite teams and they are featured first. Major cricket only keeps the list to internationals and the top franchise leagues. Choose your football leagues in Settings, show the score or just the icon in the menu bar, and request the next sport you want.\n\n- Quick toasts below the menu bar icon that fade away by themselves, or standard notifications.\n- Pauses notifications during calendar meetings, and Do Not Disturb is one Option-click away.\n- Launch at login. Lives in the menu bar, no Dock icon.\n\nScores come from ESPN's public scoreboard. Nothing else leaves your Mac, apart from Scorecast checking for its own updates. Calendar access is optional and only used on your Mac to pause notifications during meetings.",
+  "tagline": "Follow live cricket, football and Formula 1 from your menu bar.",
+  "description": "Follow live cricket, football and Formula 1 from your menu bar. The match you follow sits next to the Scorecast icon: the batting side's score and overs for cricket, the scoreline for football.\n\nA notification arrives for every wicket, four, six, goal and red card, with the batter or scorer and the new score, plus kick-off, half-time, full-time, innings breaks, results and a reminder 15 minutes before a favourite team plays. Choose which moments notify you.\n\nClick the icon for a scoreboard of the featured match: crests, team colours, the batters and bowler, run rates, the last six balls and the chase equation. Below it are the other matches; click one to put it in the menu bar.\n\nPick favourite teams and they are featured first. Major cricket only keeps the list to internationals and the top franchise leagues. Choose your football leagues in Settings, show the score or just the icon in the menu bar, and request the next sport you want.\n\n- Quick toasts below the menu bar icon that fade away by themselves, or standard notifications.\n- Pauses notifications during calendar meetings, and Do Not Disturb is one Option-click away.\n- Launch at login. Lives in the menu bar, no Dock icon.\n\nScores come from ESPN's public scoreboard. Nothing else leaves your Mac, apart from Scorecast checking for its own updates. Calendar access is optional and only used on your Mac to pause notifications during meetings.",
   "category": "Utilities",
   "author": "Akhil Chandran",
   "authorEmail": "akhil.chandran.thottathil@gmail.com",
@@ -45,6 +45,19 @@
       "edSignature": "CSb4+YyNvbUhugiwcMwxqQ8fDNsIYGrUINEBQEg83+697Hb7N5lpci1O6iv9yxdlYL8a3LIKQpq9Ff9Pp/KMCw==",
       "minimumSystemVersion": "14.0",
       "notes": "- Richer quick toasts, like the Sports Live droplet's event cards: a big mark for the moment (4, 6, W, the scoring team's crest, a red card), then the event and team, who did it, and the new score.\n- Every kind of moment has its own colour: red for wickets and red cards, green for goals, blue for fours, purple for sixes, and their own colours for kick-off, breaks, results and starting-soon.\n- Toast look in Settings: Liquid Glass or opaque.\n- Match progress bar on the scoreboard: minutes played in football, overs bowled in limited-overs cricket, or the chase against the target. Test matches show the innings and overs instead.\n- Minimal match card: big crests, the batting side's innings large, a pill with the innings and overs, and the two batters. Choose Detailed or Minimal in Settings.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.3.0",
+      "build": "2610112050",
+      "date": "2026-10-11T15:20:53+00:00",
+      "file": "scorecast-1.3.0.zip",
+      "length": 4226599,
+      "sha256": "3920fd66570e1a86eaab70b09f65d36c21bef18122e5c7510f6a827cc8f1b0c0",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "- Formula 1: the race weekend in the popover with the session, the lap and the top five, or the last session's podium before the next one starts. While a session runs and no match is live, the menu bar shows the leader and lap (\"P1 VER \u00b7 L62\").\n- Formula 1 notifications for lights out, a new race leader and the chequered flag, each switchable in Settings.\n- Settings is laid out like Droppy's: a searchable sidebar of General, Notifications, Cricket, Football, Formula 1, Favourite Teams and More Sports, with each page beside it in roomy cards with bold section headings and help tips.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
