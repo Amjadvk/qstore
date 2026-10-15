@@ -16,7 +16,7 @@
       "file": "tilescroll-0.5.2.zip",
       "length": 11541016,
       "sha256": "ebf01dd5a5d3efe864b772fc2f8c4308fbda0301fa9f77b8278aede7acd24b1b",
-      "edSignature": "",
+      "edSignature": "zupR6Vn/himDZtSUyWWrAnn9wMPDm3+dkbYf/uAAPJjueS2y3D5oqDvwOc/i6ivDFg49giJrexpmv5HMKfhBAA==",
       "minimumSystemVersion": "13.0",
       "notes": "- First release (previously listed as Filmstrip).\n- Universal build (Apple Silicon and Intel).\n- Control+Option shortcuts and four-finger swipe preconfigured.\n- Tip: turn off System Settings > Trackpad > More Gestures > Swipe between full-screen applications, it clashes with the swipe.",
       "publishedBy": "Akhil Chandran",
