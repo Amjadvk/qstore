@@ -112,6 +112,19 @@
       "notes": "## 1.1.8\n\n### Fixes\n- The \"Run this command?\" card no longer appears when Claude wouldn't ask you anyway \u2014 in auto or bypass mode, or for commands you've already allowed. It now only shows when Claude Code is about to prompt for permission. Existing setups are upgraded automatically; restart Claude Code once to pick it up.\n- Clicking the menu-bar icon while the panel is open now closes it, instead of closing and reopening it.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.1.9",
+      "build": "2610151216",
+      "date": "2026-10-15T06:46:58+00:00",
+      "file": "claude-track-1.1.9.zip",
+      "length": 3608687,
+      "sha256": "db34d81d292f3f7fd50d31b868047bba2ddd73d76c304c06051a7202b27e4bf8",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "## 1.1.9\n\n### Fixes\n- When the usage service is busy (rate-limited), the panel now says so plainly \u2014 \"usage service busy, retrying soon\" \u2014 and keeps showing your last numbers, instead of a raw server error.\n- After a rate limit, Claude Track waits as long as the server asks (at least 5 minutes) before trying again, rather than retrying into it.\n- Fewer requests overall: opening the panel only fetches when the numbers are more than a minute old, and requests are never closer than 30 seconds apart.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/claude-track.png"
