@@ -146,7 +146,7 @@
       "file": "claude-track-1.2.1.zip",
       "length": 3745551,
       "sha256": "25aa123a36f6acc6bfe06232b016ff04f74ab9a9c122ee1cdf86b47219524631",
-      "edSignature": "",
+      "edSignature": "HluawfIoEvoVSfPAuMg0NwI89oRYAD10zE0rPAUNNJbQ1SlpdW2Hd86rEYQpAR1IEWwqRV933Cktdah8E63LBw==",
       "minimumSystemVersion": "14.0",
       "notes": "## 1.2.1\n\n### Appearance\n- The default accent is now labelled **Claude Orange** (it was \"Clay\") and uses Claude's exact brand orange, #D97757. If you'd picked Clay, you keep it under the new name.",
       "publishedBy": "Akhil Chandran",
