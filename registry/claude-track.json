@@ -94,7 +94,7 @@
       "file": "claude-track-1.1.7.zip",
       "length": 3604104,
       "sha256": "6d643c166e5e3a2585d31eadb265623c831f9a22c130c21bda3cc5ef9e7e114f",
-      "edSignature": "",
+      "edSignature": "8PZEJN9oIoHHtIFJr2hd6w2NeEg4iIoW8hSnmEp2ipvBFMTyzDaH87sEEHmrhFeEn9q7J7lbTZomHmpHFYaQAw==",
       "minimumSystemVersion": "14.0",
       "notes": "## 1.1.7\n\n### Use your Claude Code login\n- New **Use Claude Code login** button (Preferences \u2192 Accounts, and on the sign-in screen). It reads the same login Claude Code already uses, so the numbers match `/usage` exactly and there's nothing to sign in to. When that login expires, Claude Track asks Claude Code to renew it \u2014 it never touches your Claude Code session itself.\n- Usage now refreshes every 2 minutes instead of 5.\n\n### Fixes\n- Low usage was shown wildly too high: 0.5% read as 50%, and 1% as a full 100%. Percentages from the usage service are now always read correctly.\n- A limit whose reset time has passed now shows 0% instead of its old value.\n- Dragging the desktop widget works again, and so does clicking the menu-bar icon on the latest macOS.",
       "publishedBy": "Akhil Chandran",
