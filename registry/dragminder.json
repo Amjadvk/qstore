@@ -34,6 +34,19 @@
       "notes": "- Works on macOS 27: drag-to-create from the menu bar icon is fixed.\n- Timers survive quitting, restarting and sleep; ones that ended while the app was closed alert as \"missed\".\n- Quick entry understands sentences: \"remind me to call mom after 25 mins!\", \"in an hour\", \"half an hour\".\n- The quick-entry shortcut can be changed in Settings (click to record, Delete turns it off).\n- Copy, paste, cut, select all and undo now work in all text fields.\n- The reminders list warns when Reminders or notification access is off, or a sync fails.\n- Settings layout fixes and smaller reliability fixes.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.2.0",
+      "build": "2610151942",
+      "date": "2026-10-15T14:12:52+00:00",
+      "file": "dragminder-1.2.0.zip",
+      "length": 3111804,
+      "sha256": "efb1a162a9cc5b42fb973479e14dbd7cbb625b68142136892a57db06703ba78d",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- Automatic updates are back: \"Check for Updates\u2026\" in the right-click menu, and\n  future versions install themselves. 1.1.0 shipped without the updater, so\n  this one update has to be installed from QStore by hand.\n- The Urgent option on the entry card now notes that it needs an iPhone signed\n  into the same Apple ID.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/dragminder.png"
