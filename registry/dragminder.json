@@ -42,7 +42,7 @@
       "file": "dragminder-1.2.0.zip",
       "length": 3111804,
       "sha256": "efb1a162a9cc5b42fb973479e14dbd7cbb625b68142136892a57db06703ba78d",
-      "edSignature": "",
+      "edSignature": "sruqh14gjE1o+OCpgUUIoI8Z1CI9qqKFyawAVKZgqDc6T6+K2PTHalgCjD32SXavAjci149GfZ3y/FRn48fOAA==",
       "minimumSystemVersion": "13.0",
       "notes": "- Automatic updates are back: \"Check for Updates\u2026\" in the right-click menu, and\n  future versions install themselves. 1.1.0 shipped without the updater, so\n  this one update has to be installed from QStore by hand.\n- The Urgent option on the entry card now notes that it needs an iPhone signed\n  into the same Apple ID.",
       "publishedBy": "Akhil Chandran",
