@@ -107,7 +107,7 @@
       "file": "claude-track-1.1.8.zip",
       "length": 3606246,
       "sha256": "9f837a92811b1c15086fd5f33a23fdb132d55eed05984c93451b6f76275e5cf8",
-      "edSignature": "",
+      "edSignature": "P7F2sDmd4nZ0kUB7epK/OajGfyFs/ONShx6zS0MPeZJRLDeIW8Dm4y10rNNxlYuxFD3HMKOAJ+K50HNq6zPvDQ==",
       "minimumSystemVersion": "14.0",
       "notes": "## 1.1.8\n\n### Fixes\n- The \"Run this command?\" card no longer appears when Claude wouldn't ask you anyway \u2014 in auto or bypass mode, or for commands you've already allowed. It now only shows when Claude Code is about to prompt for permission. Existing setups are upgraded automatically; restart Claude Code once to pick it up.\n- Clicking the menu-bar icon while the panel is open now closes it, instead of closing and reopening it.",
       "publishedBy": "Akhil Chandran",
