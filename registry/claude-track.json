@@ -86,6 +86,19 @@
       "notes": "1.1.6 \u2014 Team & Enterprise spend limits\n- Corporate accounts that bill against a monthly dollar cap (Team/Enterprise) are now shown correctly. These accounts don't have the Pro/Max session and weekly limits \u2014 instead of two empty rings, they now get a spend meter: the amount used against your cap (e.g. \"$3.93 of $20.00\"), the percentage used, and when the cap resets (the 1st of each month).\n- The menu-bar percentage, the color-coded warnings (80% / 90%), the \"limit reached\" banner and the trend line all follow spend for these accounts \u2014 exactly as they do for rate limits on Pro/Max.\n- Subscription (Pro/Max) accounts are unchanged, and if you have both kinds signed in, each one shows the right meter when you switch to it.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.1.7",
+      "build": "2610151117",
+      "date": "2026-10-15T05:47:53+00:00",
+      "file": "claude-track-1.1.7.zip",
+      "length": 3604104,
+      "sha256": "6d643c166e5e3a2585d31eadb265623c831f9a22c130c21bda3cc5ef9e7e114f",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "## 1.1.7\n\n### Use your Claude Code login\n- New **Use Claude Code login** button (Preferences \u2192 Accounts, and on the sign-in screen). It reads the same login Claude Code already uses, so the numbers match `/usage` exactly and there's nothing to sign in to. When that login expires, Claude Track asks Claude Code to renew it \u2014 it never touches your Claude Code session itself.\n- Usage now refreshes every 2 minutes instead of 5.\n\n### Fixes\n- Low usage was shown wildly too high: 0.5% read as 50%, and 1% as a full 100%. Percentages from the usage service are now always read correctly.\n- A limit whose reset time has passed now shows 0% instead of its old value.\n- Dragging the desktop widget works again, and so does clicking the menu-bar icon on the latest macOS.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/claude-track.png"
