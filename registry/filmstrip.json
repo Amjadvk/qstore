@@ -1,0 +1,27 @@
+{
+  "id": "filmstrip",
+  "name": "Filmstrip",
+  "tagline": "Scrolling window tiling: windows side by side in a strip you swipe through.",
+  "description": "Filmstrip arranges your windows side by side in a horizontal strip, like a film strip. New windows open next to the one you're using and nothing gets squeezed. Slide along the strip with a four-finger trackpad swipe or Control+Option+Left/Right.\n\nShortcuts (Control+Option): R cycles width (1/2, 2/3, full), F full width, C center, [ stacks into the column on the left, T floats a window, N sends it to the next display, 1-9 switch workspaces (add Shift to move the window there).\n\nNeeds the Accessibility permission (macOS 27: Privacy & Security > Device Control and Data Access). Settings live in ~/.config/paneru/paneru.toml and reload on save. Built on the open-source Paneru window manager (MIT).",
+  "category": "Productivity",
+  "author": "Akhil Chandran",
+  "authorEmail": "akhil.chandran.thottathil@gmail.com",
+  "repository": "",
+  "bundleId": "com.akhilchandran.filmstrip",
+  "releases": [
+    {
+      "version": "0.5.2",
+      "build": "2610152246",
+      "date": "2026-10-15T17:16:26+00:00",
+      "file": "filmstrip-0.5.2.zip",
+      "length": 11572308,
+      "sha256": "b2fffe89c3300f5ee2887c54953fe09bb45d52dfbbaaaf4f98b71144225d6080",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    }
+  ],
+  "icon": "icons/filmstrip.png"
+}
