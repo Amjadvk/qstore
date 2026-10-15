@@ -29,7 +29,7 @@
       "file": "dragminder-1.1.0.zip",
       "length": 2017439,
       "sha256": "5a090b9f6250d9f87a20875a2413b9ce49da9a3bb267ec599593a55432b33ad2",
-      "edSignature": "",
+      "edSignature": "tdkvyLZtk+MdsyJClzsyfwbr+Lv8A/EEofvXqQA0GgHQTiUq+qow0OW9PqFvWfdiplVX1WEJXmsy7Nn5bpJ0Dw==",
       "minimumSystemVersion": "13.0",
       "notes": "- Works on macOS 27: drag-to-create from the menu bar icon is fixed.\n- Timers survive quitting, restarting and sleep; ones that ended while the app was closed alert as \"missed\".\n- Quick entry understands sentences: \"remind me to call mom after 25 mins!\", \"in an hour\", \"half an hour\".\n- The quick-entry shortcut can be changed in Settings (click to record, Delete turns it off).\n- Copy, paste, cut, select all and undo now work in all text fields.\n- The reminders list warns when Reminders or notification access is off, or a sync fails.\n- Settings layout fixes and smaller reliability fixes.",
       "publishedBy": "Akhil Chandran",
