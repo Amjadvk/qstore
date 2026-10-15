@@ -99,6 +99,19 @@
       "notes": "## 1.1.7\n\n### Use your Claude Code login\n- New **Use Claude Code login** button (Preferences \u2192 Accounts, and on the sign-in screen). It reads the same login Claude Code already uses, so the numbers match `/usage` exactly and there's nothing to sign in to. When that login expires, Claude Track asks Claude Code to renew it \u2014 it never touches your Claude Code session itself.\n- Usage now refreshes every 2 minutes instead of 5.\n\n### Fixes\n- Low usage was shown wildly too high: 0.5% read as 50%, and 1% as a full 100%. Percentages from the usage service are now always read correctly.\n- A limit whose reset time has passed now shows 0% instead of its old value.\n- Dragging the desktop widget works again, and so does clicking the menu-bar icon on the latest macOS.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.1.8",
+      "build": "2610151207",
+      "date": "2026-10-15T06:37:51+00:00",
+      "file": "claude-track-1.1.8.zip",
+      "length": 3606246,
+      "sha256": "9f837a92811b1c15086fd5f33a23fdb132d55eed05984c93451b6f76275e5cf8",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "## 1.1.8\n\n### Fixes\n- The \"Run this command?\" card no longer appears when Claude wouldn't ask you anyway \u2014 in auto or bypass mode, or for commands you've already allowed. It now only shows when Claude Code is about to prompt for permission. Existing setups are upgraded automatically; restart Claude Code once to pick it up.\n- Clicking the menu-bar icon while the panel is open now closes it, instead of closing and reopening it.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/claude-track.png"
