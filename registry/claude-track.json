@@ -125,6 +125,19 @@
       "notes": "## 1.1.9\n\n### Fixes\n- When the usage service is busy (rate-limited), the panel now says so plainly \u2014 \"usage service busy, retrying soon\" \u2014 and keeps showing your last numbers, instead of a raw server error.\n- After a rate limit, Claude Track waits as long as the server asks (at least 5 minutes) before trying again, rather than retrying into it.\n- Fewer requests overall: opening the panel only fetches when the numbers are more than a minute old, and requests are never closer than 30 seconds apart.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.2.0",
+      "build": "2610151337",
+      "date": "2026-10-15T08:07:41+00:00",
+      "file": "claude-track-1.2.0.zip",
+      "length": 3745402,
+      "sha256": "039d1baeb67542d67c1b3e151839abe579d8f619b62a5dd4eecb28d8f8fb471b",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "## 1.2.0\n\n### Zero-setup tracking with Claude Code\n- If Claude Code is signed in on your Mac, Claude Track starts tracking on first launch \u2014 no sign-in step.\n- **Add Claude Code profile** (Preferences \u2192 Accounts) lists your extra Claude Code profiles (`~/.claude-*` folders) so each can be its own account, or pick any folder with \"Choose folder\u2026\".\n- Accounts now show their plan and email (\"Pro \u00b7 you@example.com\"), with a plan badge in the menu-bar panel.\n- When you have extra usage switched on, an **Extra usage** meter shows what you've used against your monthly cap.\n\n### A cleaner, more polished look\n- Redesigned \"Claude needs you\" card: project name and time, an icon per alert type, a scrollable command box with a copy button, clearer Allow / Always / Deny buttons (Return and Esc work), and a 30-second countdown for approvals.\n- Desktop widget: rings and bars in your accent color that shift to amber, coral and red as you near a limit; aligned captions; header buttons appear on hover.\n- Menu-bar panel: tighter layout with hairline dividers, a slim \"Claude finished\" row, compact info rows, and aligned Details.\n\n### Fixes\n- The status line no longer says \"connection issue\" when the numbers were just updated; it only warns once they're over 5 minutes old. Click it to refresh.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/claude-track.png"
