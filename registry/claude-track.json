@@ -120,7 +120,7 @@
       "file": "claude-track-1.1.9.zip",
       "length": 3608687,
       "sha256": "db34d81d292f3f7fd50d31b868047bba2ddd73d76c304c06051a7202b27e4bf8",
-      "edSignature": "",
+      "edSignature": "spsH97kRVBk/8biHjYB4ydlliEol4jsyZkiNrPCEWEoV9l4n1qwiSER7b/fzFAGmDLk0eUtKiDJyunc8X2QXDg==",
       "minimumSystemVersion": "14.0",
       "notes": "## 1.1.9\n\n### Fixes\n- When the usage service is busy (rate-limited), the panel now says so plainly \u2014 \"usage service busy, retrying soon\" \u2014 and keeps showing your last numbers, instead of a raw server error.\n- After a rate limit, Claude Track waits as long as the server asks (at least 5 minutes) before trying again, rather than retrying into it.\n- Fewer requests overall: opening the panel only fetches when the numbers are more than a minute old, and requests are never closer than 30 seconds apart.",
       "publishedBy": "Akhil Chandran",
