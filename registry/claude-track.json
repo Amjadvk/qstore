@@ -138,6 +138,19 @@
       "notes": "## 1.2.0\n\n### Zero-setup tracking with Claude Code\n- If Claude Code is signed in on your Mac, Claude Track starts tracking on first launch \u2014 no sign-in step.\n- **Add Claude Code profile** (Preferences \u2192 Accounts) lists your extra Claude Code profiles (`~/.claude-*` folders) so each can be its own account, or pick any folder with \"Choose folder\u2026\".\n- Accounts now show their plan and email (\"Pro \u00b7 you@example.com\"), with a plan badge in the menu-bar panel.\n- When you have extra usage switched on, an **Extra usage** meter shows what you've used against your monthly cap.\n\n### A cleaner, more polished look\n- Redesigned \"Claude needs you\" card: project name and time, an icon per alert type, a scrollable command box with a copy button, clearer Allow / Always / Deny buttons (Return and Esc work), and a 30-second countdown for approvals.\n- Desktop widget: rings and bars in your accent color that shift to amber, coral and red as you near a limit; aligned captions; header buttons appear on hover.\n- Menu-bar panel: tighter layout with hairline dividers, a slim \"Claude finished\" row, compact info rows, and aligned Details.\n\n### Fixes\n- The status line no longer says \"connection issue\" when the numbers were just updated; it only warns once they're over 5 minutes old. Click it to refresh.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.2.1",
+      "build": "2610151344",
+      "date": "2026-10-15T08:14:26+00:00",
+      "file": "claude-track-1.2.1.zip",
+      "length": 3745551,
+      "sha256": "25aa123a36f6acc6bfe06232b016ff04f74ab9a9c122ee1cdf86b47219524631",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "## 1.2.1\n\n### Appearance\n- The default accent is now labelled **Claude Orange** (it was \"Clay\") and uses Claude's exact brand orange, #D97757. If you'd picked Clay, you keep it under the new name.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/claude-track.png"
