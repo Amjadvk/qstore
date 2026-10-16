@@ -29,7 +29,7 @@
       "file": "tilescroll-0.6.0.zip",
       "length": 11638916,
       "sha256": "6c63ab2e36df760c8d4addf1c53544187af1c1f7e9fcf417cc7788cbe1f2a2f6",
-      "edSignature": "",
+      "edSignature": "lYQA6hRecmlDKOMvLFBkvdlhAjnEyKASATBnMLK0IEczglno62YBr+rkyAb4fbhJw8FPdwf/nltwc6KirGR7Ag==",
       "minimumSystemVersion": "13.0",
       "notes": "- Welcome guide on first launch: checks \"Displays have separate Spaces\", the four-finger trackpad swipe clash and side-by-side displays, and opens the right System Settings page. Reopen it from the menu bar.\n- Menu bar: Keyboard Shortcuts list, Pause/Resume Tiling, Open Settings File, Launch at Login.\n- Pause tiling with Control+Option+P; windows return fully on screen while paused.\n- New: Control+Option+] stacks a window into the column on its right.\n- Existing settings files keep working. For the new shortcuts add under [bindings] in ~/.config/paneru/paneru.toml: window_stackright = \"ctrl + alt - rightbracket\" and pause = \"ctrl + alt - p\".",
       "publishedBy": "Akhil Chandran",
