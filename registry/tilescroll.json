@@ -94,7 +94,7 @@
       "file": "tilescroll-0.8.1.zip",
       "length": 11900393,
       "sha256": "2219350a5b75516d30c2ac6430463755457dbec5e916d29a5c99771ab4461182",
-      "edSignature": "",
+      "edSignature": "iGqIpqBce9XN8qnQicprC9ch5lr+Y9ZJFuzuPjzlvV3LCTXCac7MH+uuICZ72Z4Q0WyOePC3gq/R8OVQy5ptCg==",
       "minimumSystemVersion": "13.0",
       "notes": "- Fixed windows flickering and jumping between screens when an external display sits to the left or right of your Mac. Windows scrolled out of view toward the other screen now tuck into the bottom edge of their own screen instead.",
       "publishedBy": "Akhil Chandran",
