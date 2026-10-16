@@ -34,6 +34,19 @@
       "notes": "- Welcome guide on first launch: checks \"Displays have separate Spaces\", the four-finger trackpad swipe clash and side-by-side displays, and opens the right System Settings page. Reopen it from the menu bar.\n- Menu bar: Keyboard Shortcuts list, Pause/Resume Tiling, Open Settings File, Launch at Login.\n- Pause tiling with Control+Option+P; windows return fully on screen while paused.\n- New: Control+Option+] stacks a window into the column on its right.\n- Existing settings files keep working. For the new shortcuts add under [bindings] in ~/.config/paneru/paneru.toml: window_stackright = \"ctrl + alt - rightbracket\" and pause = \"ctrl + alt - p\".",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "0.6.1",
+      "build": "2610160825",
+      "date": "2026-10-16T03:02:14+00:00",
+      "file": "tilescroll-0.6.1.zip",
+      "length": 11640717,
+      "sha256": "24224b58a988df363e69be408ce5f9f6618a8aa80cf0de418671540f24a130ae",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- The permission dialog now says TileScroll instead of Paneru, and macOS lists the app as TileScroll.\n- If another copy of TileScroll or Paneru is already running, TileScroll now says so instead of closing silently.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/tilescroll.png"
