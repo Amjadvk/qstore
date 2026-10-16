@@ -47,6 +47,19 @@
       "notes": "- The permission dialog now says TileScroll instead of Paneru, and macOS lists the app as TileScroll.\n- If another copy of TileScroll or Paneru is already running, TileScroll now says so instead of closing silently.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "0.7.0",
+      "build": "2610160922",
+      "date": "2026-10-16T03:56:59+00:00",
+      "file": "tilescroll-0.7.0.zip",
+      "length": 11681931,
+      "sha256": "0dc410572fccbc0564c9a40300e74509aa9768b9ebd10d6052743cb03cb6c9ae",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- New welcome guide: an illustrated, gently animated walkthrough of moving, sizing, stacking, floating and workspaces, ending with a check of your Mac's settings and one-click fixes. Open it any time from the menu bar (Welcome Guide\u2026).\n- New menu bar icon: a row of tiles in place of the fish.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/tilescroll.png"
