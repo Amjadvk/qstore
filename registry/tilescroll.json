@@ -68,7 +68,7 @@
       "file": "tilescroll-0.7.1.zip",
       "length": 11686287,
       "sha256": "f40bc32928fbfc014335a1d5a60acf5b048ff58a15cdc442de8f6a65e37b981a",
-      "edSignature": "",
+      "edSignature": "7TPL0li/TBKPdzcK8h0QishElZAXhbGTtnu0ZoNCdqIXiDyZ4x+93t9Gg4Rbg3W+RuK/8Aui/zenqkwFZXCQAA==",
       "minimumSystemVersion": "13.0",
       "notes": "- Swipes now snap: when you lift your fingers, the row glides so the nearest window is centered (snap = false under [swipe] turns it off).\n- Fixed flicker and jumping when swiping with an external display connected.\n- Existing settings files: add [swipe] snap = true to get snapping.",
       "publishedBy": "Akhil Chandran",
