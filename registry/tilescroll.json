@@ -42,7 +42,7 @@
       "file": "tilescroll-0.6.1.zip",
       "length": 11640717,
       "sha256": "24224b58a988df363e69be408ce5f9f6618a8aa80cf0de418671540f24a130ae",
-      "edSignature": "",
+      "edSignature": "m0i6YMlOsrtEQu48JfB1xTgRtwoVglaiViwXpDARW3bJzBBX1jBWGkacG0zWwR/4ReJkY8pvy9/WTu+jr8uDCg==",
       "minimumSystemVersion": "13.0",
       "notes": "- The permission dialog now says TileScroll instead of Paneru, and macOS lists the app as TileScroll.\n- If another copy of TileScroll or Paneru is already running, TileScroll now says so instead of closing silently.",
       "publishedBy": "Akhil Chandran",
