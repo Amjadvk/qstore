@@ -73,6 +73,19 @@
       "notes": "- Swipes now snap: when you lift your fingers, the row glides so the nearest window is centered (snap = false under [swipe] turns it off).\n- Fixed flicker and jumping when swiping with an external display connected.\n- Existing settings files: add [swipe] snap = true to get snapping.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "0.8.0",
+      "build": "2610162027",
+      "date": "2026-10-16T15:02:10+00:00",
+      "file": "tilescroll-0.8.0.zip",
+      "length": 11899047,
+      "sha256": "c44b6477acd2d286b2a1a4b038d4be747ee2885b1e0397fc73f5324e51b6c04d",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- New Settings window (menu bar > Settings\u2026): plain-language controls with live illustrations for swiping, gaps, window widths, dimming and outlines, animations, mouse behaviour and keyboard shortcuts.\n- Click Change next to any shortcut and press the new keys.\n- Changes save to your settings file and apply immediately.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/tilescroll.png"
