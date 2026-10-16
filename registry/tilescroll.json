@@ -86,6 +86,19 @@
       "notes": "- New Settings window (menu bar > Settings\u2026): plain-language controls with live illustrations for swiping, gaps, window widths, dimming and outlines, animations, mouse behaviour and keyboard shortcuts.\n- Click Change next to any shortcut and press the new keys.\n- Changes save to your settings file and apply immediately.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "0.8.1",
+      "build": "2610170012",
+      "date": "2026-10-16T18:47:32+00:00",
+      "file": "tilescroll-0.8.1.zip",
+      "length": 11900393,
+      "sha256": "2219350a5b75516d30c2ac6430463755457dbec5e916d29a5c99771ab4461182",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- Fixed windows flickering and jumping between screens when an external display sits to the left or right of your Mac. Windows scrolled out of view toward the other screen now tuck into the bottom edge of their own screen instead.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/tilescroll.png"
