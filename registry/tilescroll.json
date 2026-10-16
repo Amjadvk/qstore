@@ -81,7 +81,7 @@
       "file": "tilescroll-0.8.0.zip",
       "length": 11899047,
       "sha256": "c44b6477acd2d286b2a1a4b038d4be747ee2885b1e0397fc73f5324e51b6c04d",
-      "edSignature": "",
+      "edSignature": "PjgdCdEACc6+fDOD75hAh+Bu7mALAWdFv4+8DUVhcRjnebDgFhnh0Qzm7tCrjCR9LtQsirvLiDaDhcprFRvYAg==",
       "minimumSystemVersion": "13.0",
       "notes": "- New Settings window (menu bar > Settings\u2026): plain-language controls with live illustrations for swiping, gaps, window widths, dimming and outlines, animations, mouse behaviour and keyboard shortcuts.\n- Click Change next to any shortcut and press the new keys.\n- Changes save to your settings file and apply immediately.",
       "publishedBy": "Akhil Chandran",
