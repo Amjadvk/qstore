@@ -99,6 +99,19 @@
       "notes": "- Fixed windows flickering and jumping between screens when an external display sits to the left or right of your Mac. Windows scrolled out of view toward the other screen now tuck into the bottom edge of their own screen instead.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "0.9.0",
+      "build": "2610191959",
+      "date": "2026-10-19T14:33:12+00:00",
+      "file": "tilescroll-0.9.0.zip",
+      "length": 11921851,
+      "sha256": "89030ec4951e06307fdb52cb69965b2e25f4d37aa025f377003f0703e0ba0ea9",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- New Reset Layout (menu bar, Settings > General, or Control+Option+Shift+R): brings every tiled window back into workspace 1 as one plain row, undoes stacks and removes the emptied workspaces. Floating windows stay where they are.\n- Existing settings files: add reset = \"ctrl + alt + shift - r\" under [bindings] for the shortcut.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/tilescroll.png"
