@@ -107,7 +107,7 @@
       "file": "tilescroll-0.9.0.zip",
       "length": 11921851,
       "sha256": "89030ec4951e06307fdb52cb69965b2e25f4d37aa025f377003f0703e0ba0ea9",
-      "edSignature": "",
+      "edSignature": "/OrMtCLExljYd1ZWaoegDJAPR6c7as1FlKrfV2ZO+3VVdj1ldWQdfRRs71EVLCgjDWIw1mQ3rZ+G/Y18mkZBBg==",
       "minimumSystemVersion": "13.0",
       "notes": "- New Reset Layout (menu bar, Settings > General, or Control+Option+Shift+R): brings every tiled window back into workspace 1 as one plain row, undoes stacks and removes the emptied workspaces. Floating windows stay where they are.\n- Existing settings files: add reset = \"ctrl + alt + shift - r\" under [bindings] for the shortcut.",
       "publishedBy": "Akhil Chandran",
