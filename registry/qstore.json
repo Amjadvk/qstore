@@ -574,6 +574,19 @@
       "notes": "## Fixed\n\n- On a Mac set to Light appearance the app page was unreadable \u2014 black text on the store's own dark background. QStore now has a proper light mode and follows whatever your Mac is set to.\n- The changelog field in App Management was an invisible white-on-white box in Light.\n- App Management offered \"2.9 \u2192 2.10\" for a release that was always going to publish as 3.0.\n- Building an app from App Management could fail inside the Swift standard library on a Mac whose Command Line Tools and Xcode are different versions.\n\n## New\n\n- A NEW tag on any app you have not opened yet. It clears the moment you open that app's page.\n- The list now shows the newest app first instead of alphabetically, so anything new is at the top.\n- Publishing now shows the QStore mark filling in block by block as it works, rather than a scrolling terminal log. The log is still there, under Details.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "3.1",
+      "build": "3.1",
+      "date": "2026-10-21T08:46:11+00:00",
+      "file": "qstore-3.1.zip",
+      "length": 942345,
+      "sha256": "70a04fd3ca6689e2f107baed9d35cbda5310eb875f495de2b4faa9a1330da53a",
+      "edSignature": "K3xNbHZhdW+2ulprbQl6QMg7Mcz2vR68L5TCBTdBrp02Dy//YOyD7PalOqt2p77dQxTocw98Iu/HpPXsiCGrBg==",
+      "minimumSystemVersion": "13.0",
+      "notes": "## Fixed\n\n- The publishing animation looked stuck on its first block for most of a publish. A light now travels round the four blocks continuously while it works.\n- The inside of the bag in that animation spilled onto the Q. It now follows the logo's real outline.\n- Push Update no longer skips a version when a previous publish failed to push. It finishes the stranded release first instead of asking for the next number.\n- When GitHub refuses a publish, the message now says which account it saw and how to switch, instead of just \"Repository not found\".",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
     }
   ]
 }
