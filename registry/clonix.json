@@ -93,6 +93,19 @@
       "notes": "Clones are now fully separate apps \u2014 opening the original no longer shows your clone's data, or the other way round.\nA clone always keeps its own data, even when macOS reopens it at login or the app updates itself.\nClones show their own name and icon while running, in the Dock and app switcher.\nYou can now edit an existing clone's name, icon colour or location, and your data comes with it.\nRenaming a clone keeps its data instead of starting fresh.\nClones made by older versions are flagged and can be rebuilt in one click, keeping their data.\nMac App Store and sandboxed apps can now be cloned; only Apple's own system apps remain unsupported.\nApps with developer-specific entitlements now launch instead of silently failing to start.\nNew compact window and a step-by-step flow: your clones, choose an app, set it up, done.\nNote: push notifications, in-app purchases, iCloud sync and universal links don't work in a clone, and apps that require iCloud at startup can't be cloned \u2014 Clonix warns you before you create one.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadk@qburst.com"
+    },
+    {
+      "version": "2.0",
+      "build": "2610211409",
+      "date": "2026-10-21T08:39:19+00:00",
+      "file": "clonix-2.0.zip",
+      "length": 3274122,
+      "sha256": "0549cb9a1c85350023b6a22e1cd9b8ec6cb26eb1adaa61b1695ebaf364f14b42",
+      "edSignature": "3+wQO0D4PirE+iohNRbIRIRuCGniXzXRg5aQRRkKc76s/8NOMeTZtC3rTA6vg8Nh0Yh8eFV0AqUw2xz8QAhNDw==",
+      "minimumSystemVersion": "14.0",
+      "notes": "- Clones now keep up with the original app: when it updates, closed clones update the next time you open them.\n- If a clone was open during an update, Clonix marks it \u201cupdate available\u201d and updates it in one click: it quits the clone, updates it and reopens it, with your data kept.\n- Fixed clones getting stuck on an older version of the original app.\n- An update can no longer leave a clone unable to start.\n- A clone\u2019s version in Finder now shows the version it actually runs.\n- Clones made with earlier versions get these fixes automatically when Clonix opens.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
     }
   ]
 }
