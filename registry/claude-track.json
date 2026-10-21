@@ -159,7 +159,7 @@
       "file": "claude-track-1.3.0.zip",
       "length": 3811159,
       "sha256": "6c8192a10f03f8eaa08336c7216418acb9a5b2dbfd602ad20c423eb437b4a3d5",
-      "edSignature": "",
+      "edSignature": "IGeyDSAM57xSfzTd499RRU7VAMK0RPivcopZLVxIs5okLN+W9MfMocUGJKNWDnjTDqXFfOrlmhZ+PSsyHGSXAQ==",
       "minimumSystemVersion": "14.0",
       "notes": "## 1.3.0\n\n### Codex and Grok usage\n- The menu-bar panel now shows your **Codex** usage too: 5-hour, weekly and monthly limits with their reset times, plus your plan, read from Codex CLI's own session logs.\n- **Grok** gets a section with tokens and cost for today and the last 7 days. Grok doesn't publish limits locally, so there's no percentage to show.\n- Each section only appears when that CLI is installed on your Mac. Choose what to track in Preferences \u2192 Tracked tools \u2014 switch Codex and Grok off to track Claude only.",
       "publishedBy": "Akhil Chandran",
