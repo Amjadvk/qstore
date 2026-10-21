@@ -1,8 +1,8 @@
 {
   "id": "claude-track",
   "name": "Claude Track",
-  "tagline": "Tracks your Claude usage limits from the menu bar and alerts you the moment Claude needs input.",
-  "description": "Tracks your Claude usage limits from the menu bar and alerts you the moment Claude needs input. Shows your session (5-hour) and weekly usage as color-coded rings or bars \u2014 amber past 90%, red when exhausted, green for a few minutes after a reset \u2014 plus a burn-rate forecast and a local 24h/7-day trend line.\n\nWhen Claude is waiting on you, a floating card appears (even over full-screen apps) with the question, permission request, or option labels, and re-pings until you answer. Optionally, Bash permission prompts can be answered directly from the card \u2014 your Allow/Always/Deny click is the real decision Claude acts on.\n\nAlso optional: an Apple Reminders item auto-created for when a hit limit resets, a custom alert sound, quiet hours/Do Not Disturb, pin-to-desktop, and launch at login.",
+  "tagline": "A native macOS menu-bar app and floating desktop widget that shows how much of your Claude\u2026",
+  "description": "A native macOS menu-bar app and floating desktop widget that shows how much of your Claude usage is left, and makes sure you never miss a prompt Claude is waiting on.\n\nIt mirrors the same `/api/oauth/usage` data as Claude Code's `/usage` panel \u2014 session and weekly limits as rings or bars, a color-coded menu-bar percentage, and a burn-rate forecast. When Claude needs you (a question, a permission prompt, an early warning) an alert card appears even over full-screen apps and repeats until you answer. Optional hooks let you answer Bash permission prompts and see a live \"Claude is working\" dot straight from the widget.",
   "category": "Productivity",
   "author": "Akhil Chandran",
   "authorEmail": "akhil.chandran.thottathil@gmail.com",
@@ -149,6 +149,19 @@
       "edSignature": "HluawfIoEvoVSfPAuMg0NwI89oRYAD10zE0rPAUNNJbQ1SlpdW2Hd86rEYQpAR1IEWwqRV933Cktdah8E63LBw==",
       "minimumSystemVersion": "14.0",
       "notes": "## 1.2.1\n\n### Appearance\n- The default accent is now labelled **Claude Orange** (it was \"Clay\") and uses Claude's exact brand orange, #D97757. If you'd picked Clay, you keep it under the new name.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.3.0",
+      "build": "2610211637",
+      "date": "2026-10-21T11:08:47+00:00",
+      "file": "claude-track-1.3.0.zip",
+      "length": 3811159,
+      "sha256": "6c8192a10f03f8eaa08336c7216418acb9a5b2dbfd602ad20c423eb437b4a3d5",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "## 1.3.0\n\n### Codex and Grok usage\n- The menu-bar panel now shows your **Codex** usage too: 5-hour, weekly and monthly limits with their reset times, plus your plan, read from Codex CLI's own session logs.\n- **Grok** gets a section with tokens and cost for today and the last 7 days. Grok doesn't publish limits locally, so there's no percentage to show.\n- Each section only appears when that CLI is installed on your Mac. Choose what to track in Preferences \u2192 Tracked tools \u2014 switch Codex and Grok off to track Claude only.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
