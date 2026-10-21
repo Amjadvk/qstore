@@ -915,8 +915,7 @@ struct PublishView: View {
                 // The same mark the wait was drawn on, with its last block lit.
                 // It is the payoff for having watched the other three fill.
                 if model.succeeded {
-                    PublishMark(completed: 4, changedAt: Date(), size: 40,
-                                animated: false)
+                    PublishMark(size: 40, animated: false)
                         .frame(width: 40, height: 40)
                 } else {
                     Image(systemName: "exclamationmark.triangle.fill")

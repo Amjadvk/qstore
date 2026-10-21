@@ -65,23 +65,30 @@ enum PublishStage: Int, CaseIterable {
     }
 }
 
-/// The store's own mark, with its four blocks lighting one at a time.
+/// The store's own mark, with a light travelling round its four blocks.
 ///
 /// The geometry is the designer's, out of `Logo/Qstore SVG.svg` by way of
 /// `MarkPath` - an earlier version of this traced an approximation by hand and
 /// what it drew was recognisably a different logo. The Q, its tail and the bag's
 /// handle are dimmed to a ghost so the eye goes to the blocks, which are the
 /// only part that means anything here.
+///
+/// The blocks used to stand for the four publish stages, lighting one per stage.
+/// Truthful, and it looked stuck: "Getting ready" covers the pull and the whole
+/// build, so for most of a publish one block sat there breathing. Waiting needs
+/// to look like something is moving, so the light now goes round continuously
+/// and the stage is left to the words underneath, which say it better anyway.
 struct PublishMark: View {
-    /// How many blocks are finished. The block at this index is the one in
-    /// progress; 4 means everything is done.
-    var completed: Int
-    /// When `completed` last changed, so the hand-off between two blocks can be
-    /// eased instead of snapping.
-    var changedAt: Date
     var size: CGFloat = 120
-    /// Off for the still copy in the success screen.
+    /// Off for the still copy in the success screen, which shows all four lit.
     var animated: Bool = true
+
+    /// Seconds for the light to go once round all four blocks.
+    private static let lap = 1.9
+    /// Each block's place in the circuit. Blocks are stored in reading order
+    /// (top-left, top-right, bottom-left, bottom-right); the light goes round
+    /// clockwise, so the bottom row is visited right to left.
+    private static let slot: [Double] = [0, 1, 3, 2]
 
     private let canvas: CGFloat = 120
 
@@ -92,7 +99,7 @@ struct PublishMark: View {
                     mark(now: context.date)
                 }
             } else {
-                mark(now: changedAt)
+                mark(now: .distantPast)
             }
         }
         .frame(width: size, height: size)
@@ -142,66 +149,73 @@ struct PublishMark: View {
 
     private func block(_ index: Int, now: Date) -> some View {
         let shape = MarkShape(MarkPath.blocks[index])
-        let ease = settle(now: now)
-        let fill = lit(index, now: now, ease: ease)
-        // A finished block gives one small nudge outward and comes back. It is
-        // the only motion in here that is not a slow fade, which is what makes
-        // the moment register at all.
-        let pop = index == completed - 1 ? 0.06 * sin(.pi * ease) : 0
+        let fill = lit(index, now: now)
         return ZStack {
             shape.fill(Theme.markBlockIdle)
             shape.fill(Theme.accent).opacity(fill)
         }
-        .shadow(color: Theme.accent.opacity(0.55 * fill), radius: 7)
-        .scaleEffect(1 + pop, anchor: MarkPath.blockAnchors[index])
+        .shadow(color: Theme.accent.opacity(0.5 * fill), radius: 7)
+        // The block the light is on swells very slightly. Small enough to read
+        // as the light arriving rather than as the block moving.
+        .scaleEffect(1 + 0.045 * fill * fill, anchor: MarkPath.blockAnchors[index])
     }
 
-    /// 0 → 1 across the half-second after a stage changes, smoothed at both ends.
-    private func settle(now: Date) -> Double {
-        guard animated else { return 1 }
-        let k = min(1, max(0, now.timeIntervalSince(changedAt) / 0.55))
-        return k * k * (3 - 2 * k)
-    }
-
-    /// How red a block is, right now.
+    /// How red a block is, right now: a light going round with a fading tail.
     ///
-    /// Everything is a function of the clock rather than of stored animation
-    /// state, so a stage arriving mid-breath cannot leave a repeating animation
-    /// running on a block that has already finished.
-    private func lit(_ index: Int, now: Date, ease: Double) -> Double {
-        if index < completed - 1 { return 1 }
-        if index == completed - 1 { return mix(pulse(at: changedAt), 1, ease) }
-        if index == completed { return mix(0, pulse(at: now), ease) }
-        return 0
-    }
-
-    private func pulse(at date: Date) -> Double {
+    /// A function of the clock and nothing else, so there is no animation state
+    /// to get stuck and the loop has no seam - the block the light is leaving
+    /// fades from exactly where the arriving one has just risen to.
+    private func lit(_ index: Int, now: Date) -> Double {
         guard animated else { return 1 }
-        let t = date.timeIntervalSinceReferenceDate
-        return 0.34 + 0.66 * (0.5 + 0.5 * sin(t * 2 * .pi / 1.9))
-    }
-
-    private func mix(_ a: Double, _ b: Double, _ k: Double) -> Double {
-        a + (b - a) * k
+        let head = (now.timeIntervalSinceReferenceDate / Self.lap)
+            .truncatingRemainder(dividingBy: 1) * 4
+        var behind = head - Self.slot[index]
+        if behind < 0 { behind += 4 }
+        // Just passed: fade out over most of a lap, so two or three blocks are
+        // always warm and the motion reads as one thing going round.
+        if behind < 2.4 {
+            let k = 1 - behind / 2.4
+            return k * k
+        }
+        // About to arrive: rise, eased at both ends, into the head.
+        if behind > 3.5 {
+            let k = (behind - 3.5) / 0.5
+            return k * k * (3 - 2 * k)
+        }
+        return 0
     }
 }
 
-/// The bag's inside, approximated.
+/// The bag's inside, cut from the logo itself.
 ///
 /// The logo draws the Q and the bag as one continuous contour - the outline
-/// travels inward and back out - so there is no separate path to fill. This is
-/// a rounded rect matched to that interior and inset a little, which cannot
-/// spill past the outline surrounding it.
+/// travels inward and back out - so there is no bag path to fill. This used to
+/// be a rounded rectangle fitted by eye, and the bag's bottom-left corner is far
+/// rounder than any rectangle: the fill showed as a pale slab sitting on the Q.
+///
+/// Now it is worked out from the real geometry: a disc that stays inside the
+/// ring's outer edge, trimmed to the bag's bounds, with the Q and its tail taken
+/// away. What is left is exactly the hole.
 struct BagInterior: Shape {
+    private static let hole: CGPath = {
+        let unit = CGRect(origin: .zero, size: MarkPath.viewBox)
+        let body = MarkPath.path(MarkPath.body, in: unit).cgPath
+        let tail = MarkPath.path(MarkPath.tail, in: unit).cgPath
+        // The ring's outer edge is a circle of about 322 round (344, 364).
+        let disc = CGPath(ellipseIn: CGRect(x: 54, y: 74, width: 580, height: 580),
+                          transform: nil)
+        let bagBounds = CGPath(rect: CGRect(x: 140, y: 190, width: 405, height: 415),
+                               transform: nil)
+        return disc.intersection(bagBounds).subtracting(body).subtracting(tail)
+    }()
+
     func path(in rect: CGRect) -> Path {
         let box = MarkPath.viewBox
         let scale = min(rect.width / box.width, rect.height / box.height)
         let dx = rect.minX + (rect.width - box.width * scale) / 2
         let dy = rect.minY + (rect.height - box.height * scale) / 2
-        let inside = CGRect(x: dx + 152 * scale, y: dy + 204 * scale,
-                            width: 382 * scale, height: 388 * scale)
-        return Path(roundedRect: inside, cornerRadius: 50 * scale,
-                    style: .continuous)
+        return Path(Self.hole).applying(
+            CGAffineTransform(a: scale, b: 0, c: 0, d: scale, tx: dx, ty: dy))
     }
 }
 
@@ -229,7 +243,6 @@ struct PublishingView: View {
         insertion: .opacity.animation(.easeIn(duration: 0.3).delay(0.22)),
         removal: .opacity.animation(.easeOut(duration: 0.2)))
 
-    @State private var changedAt = Date()
     @State private var showLog = false
 
     private var stage: PublishStage { model.stage }
@@ -238,7 +251,7 @@ struct PublishingView: View {
         VStack(spacing: 0) {
             Spacer(minLength: 20)
 
-            PublishMark(completed: stage.rawValue, changedAt: changedAt, size: 142)
+            PublishMark(size: 142)
                 .frame(height: 150)
 
             VStack(spacing: 7) {
@@ -281,8 +294,6 @@ struct PublishingView: View {
             .padding(20)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onAppear { changedAt = Date() }
-        .onChange(of: model.stage) { _ in changedAt = Date() }
     }
 }
 
