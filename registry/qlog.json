@@ -190,6 +190,19 @@
       "notes": "- Bug Fixes",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadvktdr@gmail.com"
+    },
+    {
+      "version": "2.8",
+      "build": "42",
+      "date": "2026-10-21T11:38:16+00:00",
+      "file": "qlog-2.8.zip",
+      "length": 4413979,
+      "sha256": "eb0990bd9d0529f9a32b94355e74cd007516a8d9620fc77432ee79cca42ea6eb",
+      "edSignature": "zzsqjL6IM3fpCETY/ViNN5DHgRdRrb0spdX/AZv6yzf2bN2Cx9JjsfKkUGzKoF379et+j507gRytmsbV4GtCAg==",
+      "minimumSystemVersion": "14.0",
+      "notes": "-You can now log extra hours on a day that already has a full 8, instead of being blocked by Space\u2019s duplicate-entry warning.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
     }
   ],
   "icon": "icons/qlog.png"
