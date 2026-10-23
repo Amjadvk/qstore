@@ -172,7 +172,7 @@
       "file": "claude-track-1.4.0.zip",
       "length": 3891529,
       "sha256": "4f2a7168e5173e34995a709753113ec87d744595b4793f4d3ac57ff9208ada1d",
-      "edSignature": "",
+      "edSignature": "fUCt0GgXv6wqGF/FpFmwaOJBuc/jTO0Aql/YIsMEXDeAw8MC7r9iiUIIEvH6EyNajzep3VQx3jLCoNvhejX6BQ==",
       "minimumSystemVersion": "14.0",
       "notes": "Live orchestrator runs in the menu-bar panel (progress, agent per task, tokens per agent; only shown if you use the orchestrator skill). Traybar \u2318K shortcuts for opening Claude Track, switching accounts, showing the widget and compact view.",
       "publishedBy": "Akhil Chandran",
