@@ -203,6 +203,19 @@
       "notes": "-You can now log extra hours on a day that already has a full 8, instead of being blocked by Space\u2019s duplicate-entry warning.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadvktdr@gmail.com"
+    },
+    {
+      "version": "2.9",
+      "build": "44",
+      "date": "2026-10-23T10:06:49+00:00",
+      "file": "qlog-2.9.zip",
+      "length": 4532925,
+      "sha256": "e3a26ec348073ae39fe384dce9d5dfa41999e1eb03826920c38be1b2cb4187a2",
+      "edSignature": "R3HeojTUL01kVggDsTpiqqIjI6XBUSiz0e6itMZ4GLvRIyW4OMf2w8AkZzw36hSsFd6uD+gDOJBOrG0hNu84Dw==",
+      "minimumSystemVersion": "14.0",
+      "notes": "- New \u201cThis week\u201d view: see everything you logged this week, day by day, filtered by project.\n- One-click copy of the week as plain text, for timesheets.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
     }
   ],
   "icon": "icons/qlog.png"
