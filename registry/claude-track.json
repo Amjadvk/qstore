@@ -190,6 +190,19 @@
       "notes": "Orchestrator runs: the run status (\"2/4 \u00b7 Needs you\", \"Done\") is no longer cut off; it now sits beside the run's goal so long project names have room.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.4.2",
+      "build": "2610231406",
+      "date": "2026-10-23T08:37:25+00:00",
+      "file": "claude-track-1.4.2.zip",
+      "length": 3901042,
+      "sha256": "8a553dbbc2fb4f5fe66c8d8b0c9d9435a887cbeeb9c45b8ee515b2a0a5e14dab",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "The desktop widget now shows your orchestrator run under the meters: project name, status (2/4, Needs you, Done) and a progress bar. It only grows while a run is shown.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/claude-track.png"
