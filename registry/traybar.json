@@ -133,7 +133,7 @@
       "file": "traybar-1.3.0.zip",
       "length": 3571560,
       "sha256": "a66092ec1efb9c75fd02d6cf074b676dc5919a417b9fb1a37dd78483593f1757",
-      "edSignature": "",
+      "edSignature": "Lp4BRZvPwQTFl3f0VO5Nykp4FGwL3r+AZ4/O2T1iNYLvKcWIaEgcUXdh5j0apYJ57abD3IHGrlANz40wv4p0DA==",
       "minimumSystemVersion": "14.0",
       "notes": "- \u2318K lists and runs the actions of menu bar apps that publish them (Scorecast, OneToggle, Smart Car, Dragminder, MuteMe), with their shortcuts and a checkmark on toggles that are on.\n- The \u2318K list scrolls to keep the selected action in view.\n- Up and Down always move the selection; the search field no longer takes the key press.\n- Fixed rows that stayed highlighted, or never lit up, after the search changed.",
       "publishedBy": "Akhil Chandran",
