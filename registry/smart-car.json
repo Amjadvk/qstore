@@ -55,7 +55,7 @@
       "file": "smart-car-2.2.0.zip",
       "length": 18472751,
       "sha256": "191aa65962ff47161a5675c56c0c8c70da640149c5170f372fd47ed14923135c",
-      "edSignature": "",
+      "edSignature": "g33vOk3fGUJ3zdNQwuTepgpA1SODcIp8d/IIBoboD99nj34X3NYgcH819O3Mv68AQxegSxkCnPmeNdrshJRaDQ==",
       "minimumSystemVersion": "13.0",
       "notes": "- Traybar's \u2318K pane (Traybar 1.3 or later) now lists Smart Car's actions (lock, unlock, climate presets, refresh, show or hide the widget) and runs them without opening the menu.",
       "publishedBy": "Akhil Chandran",
