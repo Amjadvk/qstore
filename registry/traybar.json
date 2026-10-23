@@ -138,6 +138,19 @@
       "notes": "- \u2318K lists and runs the actions of menu bar apps that publish them (Scorecast, OneToggle, Smart Car, Dragminder, MuteMe), with their shortcuts and a checkmark on toggles that are on.\n- The \u2318K list scrolls to keep the selected action in view.\n- Up and Down always move the selection; the search field no longer takes the key press.\n- Fixed rows that stayed highlighted, or never lit up, after the search changed.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.4.0",
+      "build": "2610231424",
+      "date": "2026-10-23T08:54:22+00:00",
+      "file": "traybar-1.4.0.zip",
+      "length": 3598923,
+      "sha256": "cb109088a48e9b30850f7ec87b23bd1cd90c4b282da1b4875c8334cc7ae81521",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "- The \u2318K pane separates the app's own actions, under its icon and name, from Traybar's \"Menu Bar Item\" actions, which are dimmed with icons and shortcuts.\n- Grouped app actions get sub-headers (for example \"Settings \u203a General\") instead of repeating the path on every row; searching shows the full path again.\n- Traybar's Quit is hidden when the app already offers its own.\n- New shortcuts on the selected item, from the list or \u2318K: \u2318\u21b5 click, \u2303\u21b5 right-click, \u2325\u21b5 option-click, \u21e7\u2318F add or remove a favorite.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/traybar.png"
