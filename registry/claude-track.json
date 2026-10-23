@@ -185,7 +185,7 @@
       "file": "claude-track-1.4.1.zip",
       "length": 3893239,
       "sha256": "8ae7bf0e6f96cac3eb709e17e10382377339d916ec7aaedc2b9bd310da1eca66",
-      "edSignature": "",
+      "edSignature": "Q7JT99BNedRcQRfjpGehGul7Cu2T4Ayhtzn/nrOzKI5Vdl4qkSzqs1lJnX0p6Z9UCXkgUEEvg52qpzrl2dWfDQ==",
       "minimumSystemVersion": "14.0",
       "notes": "Orchestrator runs: the run status (\"2/4 \u00b7 Needs you\", \"Done\") is no longer cut off; it now sits beside the run's goal so long project names have room.",
       "publishedBy": "Akhil Chandran",
