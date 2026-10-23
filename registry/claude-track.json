@@ -164,6 +164,19 @@
       "notes": "## 1.3.0\n\n### Codex and Grok usage\n- The menu-bar panel now shows your **Codex** usage too: 5-hour, weekly and monthly limits with their reset times, plus your plan, read from Codex CLI's own session logs.\n- **Grok** gets a section with tokens and cost for today and the last 7 days. Grok doesn't publish limits locally, so there's no percentage to show.\n- Each section only appears when that CLI is installed on your Mac. Choose what to track in Preferences \u2192 Tracked tools \u2014 switch Codex and Grok off to track Claude only.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.4.0",
+      "build": "2610231211",
+      "date": "2026-10-23T06:42:27+00:00",
+      "file": "claude-track-1.4.0.zip",
+      "length": 3891529,
+      "sha256": "4f2a7168e5173e34995a709753113ec87d744595b4793f4d3ac57ff9208ada1d",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "Live orchestrator runs in the menu-bar panel (progress, agent per task, tokens per agent; only shown if you use the orchestrator skill). Traybar \u2318K shortcuts for opening Claude Track, switching accounts, showing the widget and compact view.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/claude-track.png"
