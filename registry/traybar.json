@@ -146,7 +146,7 @@
       "file": "traybar-1.4.0.zip",
       "length": 3598923,
       "sha256": "cb109088a48e9b30850f7ec87b23bd1cd90c4b282da1b4875c8334cc7ae81521",
-      "edSignature": "",
+      "edSignature": "3bC0O5rXtgfj9iiAQi7BcMFTSyS1keEfa1X0ZZtNE+BC+6UQcDPM+wA8euQTuctUXT2XDNFq8+SBCc3KL0JqCA==",
       "minimumSystemVersion": "14.0",
       "notes": "- The \u2318K pane separates the app's own actions, under its icon and name, from Traybar's \"Menu Bar Item\" actions, which are dimmed with icons and shortcuts.\n- Grouped app actions get sub-headers (for example \"Settings \u203a General\") instead of repeating the path on every row; searching shows the full path again.\n- Traybar's Quit is hidden when the app already offers its own.\n- New shortcuts on the selected item, from the list or \u2318K: \u2318\u21b5 click, \u2303\u21b5 right-click, \u2325\u21b5 option-click, \u21e7\u2318F add or remove a favorite.",
       "publishedBy": "Akhil Chandran",
