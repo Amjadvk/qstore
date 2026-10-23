@@ -177,6 +177,19 @@
       "notes": "Live orchestrator runs in the menu-bar panel (progress, agent per task, tokens per agent; only shown if you use the orchestrator skill). Traybar \u2318K shortcuts for opening Claude Track, switching accounts, showing the widget and compact view.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.4.1",
+      "build": "2610231233",
+      "date": "2026-10-23T07:04:16+00:00",
+      "file": "claude-track-1.4.1.zip",
+      "length": 3893239,
+      "sha256": "8ae7bf0e6f96cac3eb709e17e10382377339d916ec7aaedc2b9bd310da1eca66",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "Orchestrator runs: the run status (\"2/4 \u00b7 Needs you\", \"Done\") is no longer cut off; it now sits beside the run's goal so long project names have room.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/claude-track.png"
