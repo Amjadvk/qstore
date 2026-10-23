@@ -47,6 +47,19 @@
       "notes": "- Automatic updates are back: \"Check for Updates\u2026\" in the right-click menu, and\n  future versions install themselves. 1.1.0 shipped without the updater, so\n  this one update has to be installed from QStore by hand.\n- The Urgent option on the entry card now notes that it needs an iPhone signed\n  into the same Apple ID.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.3.0",
+      "build": "2610231202",
+      "date": "2026-10-23T06:32:35+00:00",
+      "file": "dragminder-1.3.0.zip",
+      "length": 3098120,
+      "sha256": "5d0ba92b50a7bee1368780a54f37c04986c5fb7f2c3a300e80d5a604b8b13edb",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- Traybar's \u2318K pane (Traybar 1.3 or later) now lists Dragminder's actions (quick entry, timer presets, pause, extend or cancel a running timer) and runs them without opening the menu.\n- In-app updates through QStore: Check for Updates\u2026 is in the menu-bar menu (and in Traybar's \u2318K pane).",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/dragminder.png"
