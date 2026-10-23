@@ -99,6 +99,19 @@
       "notes": "\n- Toggles are now grouped under category headings (Display, Focus, Power,\n  Devices, Actions, \u2026) instead of one long flat list \u2014 easier to scan. Search\n  still filters across all groups.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.28.0",
+      "build": "2610231155",
+      "date": "2026-10-23T06:28:51+00:00",
+      "file": "one-toggle-1.28.0.zip",
+      "length": 4340053,
+      "sha256": "75e570a3619a32c0dfe6b85b3a5e2d95e48caf27027feaf4b9869a64fb19c404",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- Traybar's \u2318K pane (Traybar 1.3 or later) now lists every toggle and action, grouped by category, with a checkmark on toggles that are on, and runs them without opening the popover.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/one-toggle.png"
