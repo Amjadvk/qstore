@@ -81,7 +81,7 @@
       "file": "scorecast-1.5.0.zip",
       "length": 4296495,
       "sha256": "bc5c015788bb58639b2c8aa622a676253e916ced9f19aa29c0d74108fe5dd0a6",
-      "edSignature": "",
+      "edSignature": "wxMOPdSF+P3B611cz3+qj70R2c4+3ywdrlQbGts99AEoecZyAbZB93/YkjgXV5vbuwoqIa0+Xt2f8QVBm/IUAQ==",
       "minimumSystemVersion": "14.0",
       "notes": "- Traybar's \u2318K pane (Traybar 1.3 or later) now lists Scorecast's actions (refresh, settings, sports, alerts and followed matches) and runs them without opening the popover.",
       "publishedBy": "Akhil Chandran",
