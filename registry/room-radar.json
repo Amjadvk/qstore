@@ -99,6 +99,19 @@
       "notes": "Guest suggestions in New booking now appear as a dropdown over the form, so the room list no longer jumps.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.6.3",
+      "build": "20261026161844",
+      "date": "2026-10-26T10:49:05+00:00",
+      "file": "room-radar-1.6.3.zip",
+      "length": 3601574,
+      "sha256": "e19a08d075be37954edb3fb1889a91cf31fe62b6f7064d2fd3ffaace6bbd2e36",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "Guest suggestions in New booking now open just below the guests field instead of covering it.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/room-radar.png"
