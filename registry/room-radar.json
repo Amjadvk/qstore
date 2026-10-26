@@ -81,7 +81,7 @@
       "file": "room-radar-1.6.1.zip",
       "length": 3598028,
       "sha256": "9c297f35995d3bdce595d021562364c290004b2d1d3a05241a2d3f30aafeb68c",
-      "edSignature": "",
+      "edSignature": "lptm8v9owFKBRLcz+hC0yme0KoQCWkyDQXqJdfcZaydXcWRvO7NjLBTwJLABWuZ6Dd8WzixmcEA2oQYS7/JcCg==",
       "minimumSystemVersion": "14.0",
       "notes": "New booking, Settings and the floor map now open in front of the Room Radar popover instead of behind it.",
       "publishedBy": "Akhil Chandran",
