@@ -68,7 +68,7 @@
       "file": "room-radar-1.6.0.zip",
       "length": 3597273,
       "sha256": "19d8a1f01e7b365c76d17a27de1806ba964e64fdaa0cde21dec3db22dfde68db",
-      "edSignature": "",
+      "edSignature": "Ygdubhc0chUWq74ZCt3noNlQqiN5qRk4eHD/E5QpoSIn8rEaQb2BJdcAL7ftb1I8edI3CKL/trn/jSQ4K7IYAw==",
       "minimumSystemVersion": "14.0",
       "notes": "Redesigned New booking window. A clear 'Send to phone' button on the floor map (send a picture or open it on your phone). Redesigned Settings, with default building, floor and size for the room filter.",
       "publishedBy": "Akhil Chandran",
