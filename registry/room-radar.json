@@ -94,7 +94,7 @@
       "file": "room-radar-1.6.2.zip",
       "length": 3601054,
       "sha256": "92bfc598a38a74d64796a508224f809660c1f6911ffff2ad47b1057f1353b6de",
-      "edSignature": "",
+      "edSignature": "m0dWdovPyuZ3Uyt31RuoNuTrgkTodz9iUUSzWjFW2POEZh+InpOwhtgzUBhOLgYX4VboZHJlMBcDISANF4ZbDg==",
       "minimumSystemVersion": "14.0",
       "notes": "Guest suggestions in New booking now appear as a dropdown over the form, so the room list no longer jumps.",
       "publishedBy": "Akhil Chandran",
