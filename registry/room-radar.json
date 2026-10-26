@@ -60,6 +60,19 @@
       "notes": "New booking (\u2318N): book like Google Calendar, time first. Pick date and time, see which rooms are free for that slot (list or map), add guests with free/busy dots, repeat daily, weekdays or weekly, add Google Meet and a description. Send to phone: share a picture of the map and directions by AirDrop or Messages. Phone links and invites now explain the private-tab fix for 'unable to open the file'. The office poster is removed.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.6.0",
+      "build": "20261026155853",
+      "date": "2026-10-26T10:29:34+00:00",
+      "file": "room-radar-1.6.0.zip",
+      "length": 3597273,
+      "sha256": "19d8a1f01e7b365c76d17a27de1806ba964e64fdaa0cde21dec3db22dfde68db",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "Redesigned New booking window. A clear 'Send to phone' button on the floor map (send a picture or open it on your phone). Redesigned Settings, with default building, floor and size for the room filter.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/room-radar.png"
