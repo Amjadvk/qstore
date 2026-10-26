@@ -73,6 +73,19 @@
       "notes": "Redesigned New booking window. A clear 'Send to phone' button on the floor map (send a picture or open it on your phone). Redesigned Settings, with default building, floor and size for the room filter.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.6.1",
+      "build": "20261026160131",
+      "date": "2026-10-26T10:31:52+00:00",
+      "file": "room-radar-1.6.1.zip",
+      "length": 3598028,
+      "sha256": "9c297f35995d3bdce595d021562364c290004b2d1d3a05241a2d3f30aafeb68c",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "New booking, Settings and the floor map now open in front of the Room Radar popover instead of behind it.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/room-radar.png"
