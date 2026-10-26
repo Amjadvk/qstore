@@ -21,6 +21,19 @@
       "notes": "First release: live room availability, quick booking, extend and cancel, booking with guests and Google Meet, and light and dark themes.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.3.0",
+      "build": "20261026123820",
+      "date": "2026-10-26T07:08:52+00:00",
+      "file": "room-radar-1.3.0.zip",
+      "length": 3274467,
+      "sha256": "cb2d2bf3e03c1add7aa81eab89bbe04f6517276818555646f7d00bdc94d388fd",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "Floor map of Lulu Cyber Tower 1 \u00b7 L 9: see every room's live status and book from the map. Directions from the Main Door to any room or booking, and a \"Show me the way\" reminder 5 minutes before your booking starts.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/room-radar.png"
