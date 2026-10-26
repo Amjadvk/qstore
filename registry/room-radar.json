@@ -47,6 +47,19 @@
       "notes": "Directions on your phone: scan the QR code in Directions (opens with your QBurst Google account; if you see 'unable to open the file', open it in a private tab). Bookings made with Room Radar now include 'How to get there' steps and a map link in the invite. Book with details from the \u2026 button on every room. Print an office QR poster from Settings.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.5.0",
+      "build": "20261026152727",
+      "date": "2026-10-26T09:57:47+00:00",
+      "file": "room-radar-1.5.0.zip",
+      "length": 3477114,
+      "sha256": "62429483c1624a4b3c2f0eb6054aa4756448bc82b7835258f601df5251464b71",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "New booking (\u2318N): book like Google Calendar, time first. Pick date and time, see which rooms are free for that slot (list or map), add guests with free/busy dots, repeat daily, weekdays or weekly, add Google Meet and a description. Send to phone: share a picture of the map and directions by AirDrop or Messages. Phone links and invites now explain the private-tab fix for 'unable to open the file'. The office poster is removed.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/room-radar.png"
