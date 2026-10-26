@@ -86,6 +86,19 @@
       "notes": "New booking, Settings and the floor map now open in front of the Room Radar popover instead of behind it.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.6.2",
+      "build": "20261026161348",
+      "date": "2026-10-26T10:44:09+00:00",
+      "file": "room-radar-1.6.2.zip",
+      "length": 3601054,
+      "sha256": "92bfc598a38a74d64796a508224f809660c1f6911ffff2ad47b1057f1353b6de",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "Guest suggestions in New booking now appear as a dropdown over the form, so the room list no longer jumps.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/room-radar.png"
