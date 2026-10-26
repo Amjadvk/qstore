@@ -16,7 +16,7 @@
       "file": "room-radar-1.2.0.zip",
       "length": 3097040,
       "sha256": "c663bc0c14e75da608db38d074a1e10a6008f1510603f0a7b1e334f1da252eac",
-      "edSignature": "",
+      "edSignature": "FjnoVuRbStfk1wD7kO+Zx5190aFcMW9ZIkRaTGhZ18CQYnspeMmRS4BvH3ZPdFMHj6nw1JsEK2eDZt0a7I7MDQ==",
       "minimumSystemVersion": "14.0",
       "notes": "First release: live room availability, quick booking, extend and cancel, booking with guests and Google Meet, and light and dark themes.",
       "publishedBy": "Akhil Chandran",
