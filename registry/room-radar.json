@@ -34,6 +34,19 @@
       "notes": "Floor map of Lulu Cyber Tower 1 \u00b7 L 9: see every room's live status and book from the map. Directions from the Main Door to any room or booking, and a \"Show me the way\" reminder 5 minutes before your booking starts.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.4.0",
+      "build": "20261026131825",
+      "date": "2026-10-26T07:48:50+00:00",
+      "file": "room-radar-1.4.0.zip",
+      "length": 3329308,
+      "sha256": "694bef9dfa22090a962844ef0f51c3f3e7f76bfe15f9f69a8d64d7df1529d812",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "Directions on your phone: scan the QR code in Directions (opens with your QBurst Google account; if you see 'unable to open the file', open it in a private tab). Bookings made with Room Radar now include 'How to get there' steps and a map link in the invite. Book with details from the \u2026 button on every room. Print an office QR poster from Settings.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/room-radar.png"
