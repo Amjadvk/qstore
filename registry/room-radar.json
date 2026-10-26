@@ -55,7 +55,7 @@
       "file": "room-radar-1.5.0.zip",
       "length": 3477114,
       "sha256": "62429483c1624a4b3c2f0eb6054aa4756448bc82b7835258f601df5251464b71",
-      "edSignature": "",
+      "edSignature": "qzXGPtMv1CKACF0cpdMcoNRZ3kg1ZY3UtRMNQJiCztPigkGeXhCYGP5ojWKUQ9vKs5bDbHo1DBXSGWHkE5u4Dg==",
       "minimumSystemVersion": "14.0",
       "notes": "New booking (\u2318N): book like Google Calendar, time first. Pick date and time, see which rooms are free for that slot (list or map), add guests with free/busy dots, repeat daily, weekdays or weekly, add Google Meet and a description. Send to phone: share a picture of the map and directions by AirDrop or Messages. Phone links and invites now explain the private-tab fix for 'unable to open the file'. The office poster is removed.",
       "publishedBy": "Akhil Chandran",
