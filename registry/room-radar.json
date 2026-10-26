@@ -1,0 +1,27 @@
+{
+  "id": "room-radar",
+  "name": "Room Radar",
+  "tagline": "Find and book a free meeting room from your menu bar.",
+  "description": "See which QBurst meeting rooms are free right now, book one in a click, or book with guests and a Google Meet link. Works with your own Google Calendar: sign in once, nothing else to set up.",
+  "category": "Productivity",
+  "author": "Akhil Chandran",
+  "authorEmail": "akhil.chandran.thottathil@gmail.com",
+  "repository": "",
+  "bundleId": "com.qburst.roomradar",
+  "releases": [
+    {
+      "version": "1.2.0",
+      "build": "20261026120923",
+      "date": "2026-10-26T06:39:49+00:00",
+      "file": "room-radar-1.2.0.zip",
+      "length": 3097040,
+      "sha256": "c663bc0c14e75da608db38d074a1e10a6008f1510603f0a7b1e334f1da252eac",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "First release: live room availability, quick booking, extend and cancel, booking with guests and Google Meet, and light and dark themes.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    }
+  ],
+  "icon": "icons/room-radar.png"
+}
