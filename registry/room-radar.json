@@ -112,6 +112,19 @@
       "notes": "Guest suggestions in New booking now open just below the guests field instead of covering it.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.7.0",
+      "build": "20261102150832",
+      "date": "2026-11-02T09:39:44+00:00",
+      "file": "room-radar-1.7.0.zip",
+      "length": 3726054,
+      "sha256": "393b105fbf62f6e314b56b66f96ececc7242a02471fe9ca73454f456c91079fb",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "3D floor map with a moving walker and a Walk me there fly-through (switch 2D | 3D on the map). The map now opens inside the Room Radar window. Mark my seat so directions start from where you sit. Updated Lulu Tower L 9 layout with ODC 1-5, desks and all current rooms.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/room-radar.png"
