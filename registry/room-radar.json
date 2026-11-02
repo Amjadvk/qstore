@@ -120,7 +120,7 @@
       "file": "room-radar-1.7.0.zip",
       "length": 3726054,
       "sha256": "393b105fbf62f6e314b56b66f96ececc7242a02471fe9ca73454f456c91079fb",
-      "edSignature": "",
+      "edSignature": "YZA3UXKC5YL84fb/lw/jUNMOE8qSCnU181W4deS3qYpRzqh0qoOBXhqdffDcJbFsFSEsJhmYVK7vA/eTRCdGDg==",
       "minimumSystemVersion": "14.0",
       "notes": "3D floor map with a moving walker and a Walk me there fly-through (switch 2D | 3D on the map). The map now opens inside the Room Radar window. Mark my seat so directions start from where you sit. Updated Lulu Tower L 9 layout with ODC 1-5, desks and all current rooms.",
       "publishedBy": "Akhil Chandran",
