@@ -133,7 +133,7 @@
       "file": "room-radar-1.7.1.zip",
       "length": 3726315,
       "sha256": "a64624ae49d9710f9387829145383753be6eb5aaad5b7ce813ed6f27b00f6915",
-      "edSignature": "",
+      "edSignature": "RYryd2L8KmvEamAuGwVPXSS0/Agdah9v7PQxopSuQpsVcUUoJ3jU8BHWzAg/dg0+ucLMerhWIz26ukzy6FK4BA==",
       "minimumSystemVersion": "14.0",
       "notes": "Floor map with all doors: routes now start at the Main Door above Reception and use the ODC 1-5, Pantry, Sopanam and Chithira doors. Re-mark your seat after updating.",
       "publishedBy": "Akhil Chandran",
