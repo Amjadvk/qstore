@@ -146,7 +146,7 @@
       "file": "room-radar-1.7.2.zip",
       "length": 3726668,
       "sha256": "579f5e6d74f5a32f7d793f1a5417ba760151e875218f6d28ea6b2ef4555f0399",
-      "edSignature": "",
+      "edSignature": "ZrQmnMera6sFXgXByupEmoQh0O7X76iTMXXvW+qN7HNzDFcjq0GSKEZvVMRz4XNti74NaXCIXpt8W4R8co12AQ==",
       "minimumSystemVersion": "14.0",
       "notes": "Fixes a blank 'Room Radar is connected' window that could appear on screen at launch, mostly with two displays.",
       "publishedBy": "Akhil Chandran",
