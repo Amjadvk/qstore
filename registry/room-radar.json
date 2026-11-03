@@ -138,6 +138,19 @@
       "notes": "Floor map with all doors: routes now start at the Main Door above Reception and use the ODC 1-5, Pantry, Sopanam and Chithira doors. Re-mark your seat after updating.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.7.2",
+      "build": "20261103104303",
+      "date": "2026-11-03T05:14:12+00:00",
+      "file": "room-radar-1.7.2.zip",
+      "length": 3726668,
+      "sha256": "579f5e6d74f5a32f7d793f1a5417ba760151e875218f6d28ea6b2ef4555f0399",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "Fixes a blank 'Room Radar is connected' window that could appear on screen at launch, mostly with two displays.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/room-radar.png"
