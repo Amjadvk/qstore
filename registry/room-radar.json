@@ -172,7 +172,7 @@
       "file": "room-radar-1.8.1.zip",
       "length": 3732194,
       "sha256": "7ebba8982ba182380a5d7e98d325e336045128aed4293f9db5396a2359582b4b",
-      "edSignature": "",
+      "edSignature": "1l1gT8MfiwVvceiYLDpKnMr6yPK/SRMNE1LFHKpp0NwmBDzKgZMphqQXvlVWxAsfA/mtK959hSJo0VNHzxwsBQ==",
       "minimumSystemVersion": "14.0",
       "notes": "Fixes a stray shadow left behind the popover after closing the floor map.",
       "publishedBy": "Akhil Chandran",
