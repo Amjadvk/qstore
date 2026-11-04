@@ -164,6 +164,19 @@
       "notes": "New: 10 minutes into a booking, Room Radar asks if you're still using the room. Tap Release room to free it for others when nobody shows up. Turn it off in Settings \u203a Notifications.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.8.1",
+      "build": "20261104140236",
+      "date": "2026-11-04T08:33:04+00:00",
+      "file": "room-radar-1.8.1.zip",
+      "length": 3732194,
+      "sha256": "7ebba8982ba182380a5d7e98d325e336045128aed4293f9db5396a2359582b4b",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "Fixes a stray shadow left behind the popover after closing the floor map.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/room-radar.png"
