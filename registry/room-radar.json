@@ -159,7 +159,7 @@
       "file": "room-radar-1.8.0.zip",
       "length": 3731307,
       "sha256": "f9a5488a9a7c3a3c41ea3bf964ff83de3614277ccdfd77e8efb47c275ab75912",
-      "edSignature": "",
+      "edSignature": "bcxGWC0/8ytxVuJMdNLa5Ug2ouYRTQaRQAobqKho++gEG9+LsujrFNGDr9wBbG5nwS2B6yfX8DXl5fQYCp87CQ==",
       "minimumSystemVersion": "14.0",
       "notes": "New: 10 minutes into a booking, Room Radar asks if you're still using the room. Tap Release room to free it for others when nobody shows up. Turn it off in Settings \u203a Notifications.",
       "publishedBy": "Akhil Chandran",
