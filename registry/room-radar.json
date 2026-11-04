@@ -185,7 +185,7 @@
       "file": "room-radar-1.8.2.zip",
       "length": 3732592,
       "sha256": "117fa512bb8e5856d379493f7e7052b861afcf09b6a20c66c282a0a8fa505220",
-      "edSignature": "",
+      "edSignature": "kQPIVtjKtoLVtOjPNzyPwhrtTKx2cfgaEMx7ciGKuTetjeWNouItlANAIl48CzlYYSCGt3uWALrduYmsPKMBAA==",
       "minimumSystemVersion": "14.0",
       "notes": "The 15m booking button no longer wraps onto two lines.",
       "publishedBy": "Akhil Chandran",
