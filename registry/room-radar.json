@@ -177,6 +177,19 @@
       "notes": "Fixes a stray shadow left behind the popover after closing the floor map.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.8.2",
+      "build": "20261104140752",
+      "date": "2026-11-04T08:38:14+00:00",
+      "file": "room-radar-1.8.2.zip",
+      "length": 3732592,
+      "sha256": "117fa512bb8e5856d379493f7e7052b861afcf09b6a20c66c282a0a8fa505220",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "The 15m booking button no longer wraps onto two lines.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/room-radar.png"
