@@ -151,6 +151,19 @@
       "notes": "Fixes a blank 'Room Radar is connected' window that could appear on screen at launch, mostly with two displays.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.8.0",
+      "build": "20261104094910",
+      "date": "2026-11-04T04:23:12+00:00",
+      "file": "room-radar-1.8.0.zip",
+      "length": 3731307,
+      "sha256": "f9a5488a9a7c3a3c41ea3bf964ff83de3614277ccdfd77e8efb47c275ab75912",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "New: 10 minutes into a booking, Room Radar asks if you're still using the room. Tap Release room to free it for others when nobody shows up. Turn it off in Settings \u203a Notifications.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/room-radar.png"
