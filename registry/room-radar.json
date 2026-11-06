@@ -190,6 +190,19 @@
       "notes": "The 15m booking button no longer wraps onto two lines.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.8.3",
+      "build": "20261106154311",
+      "date": "2026-11-06T10:13:44+00:00",
+      "file": "room-radar-1.8.3.zip",
+      "length": 3736814,
+      "sha256": "7287929697224dff6addd26160bd3f245dbb3bf0b8c1f41cb26bd065325e52d6",
+      "edSignature": "",
+      "minimumSystemVersion": "14.0",
+      "notes": "The popover no longer keeps a large empty shadow after closing the floor map. The map button now shows when the map is open; click it again to go back to rooms.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/room-radar.png"
