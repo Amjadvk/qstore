@@ -198,7 +198,7 @@
       "file": "room-radar-1.8.3.zip",
       "length": 3736814,
       "sha256": "7287929697224dff6addd26160bd3f245dbb3bf0b8c1f41cb26bd065325e52d6",
-      "edSignature": "",
+      "edSignature": "8t7Tz5c6PR92YLQydX3Rt4EAuZ8Z2ZzmTlg6ojkBENApY0U4x0OWcKBbiUGwgGL9TymRyVgOQXEAtTpTEFLWCA==",
       "minimumSystemVersion": "14.0",
       "notes": "The popover no longer keeps a large empty shadow after closing the floor map. The map button now shows when the map is open; click it again to go back to rooms.",
       "publishedBy": "Akhil Chandran",
