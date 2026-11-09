@@ -119,6 +119,19 @@
       "notes": "- Clones now update themselves in the background, with no need to reopen them or open Clonix\n- Open clones are never interrupted: you get one notification and they update as soon as you quit them\n- A clone can no longer be refreshed twice at the same time, by the launcher and the background updater\n- Finder and \u201cOpen With\u201d now show each clone\u2019s real version",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadvktdr@gmail.com"
+    },
+    {
+      "version": "2.2",
+      "build": "2611091258",
+      "date": "2026-11-09T07:28:14+00:00",
+      "file": "clonix-2.2.zip",
+      "length": 3295162,
+      "sha256": "3ed311b075d41f93d8407d63e719f96f8107ad84c697bf20f30a22bd2bebbb07",
+      "edSignature": "9ydCNqpXidZAZZMvFZWMnZPVr57MGudjqpyb/ZWPl/LG6GvJZMuOcVkn5VRiUY85DpztpXVQpiv0CdxC1JfSBQ==",
+      "minimumSystemVersion": "14.0",
+      "notes": "- New custom theme options for clone icons",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
     }
   ]
 }
