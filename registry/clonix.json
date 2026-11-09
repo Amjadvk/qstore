@@ -106,6 +106,19 @@
       "notes": "- Clones now keep up with the original app: when it updates, closed clones update the next time you open them.\n- If a clone was open during an update, Clonix marks it \u201cupdate available\u201d and updates it in one click: it quits the clone, updates it and reopens it, with your data kept.\n- Fixed clones getting stuck on an older version of the original app.\n- An update can no longer leave a clone unable to start.\n- A clone\u2019s version in Finder now shows the version it actually runs.\n- Clones made with earlier versions get these fixes automatically when Clonix opens.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadvktdr@gmail.com"
+    },
+    {
+      "version": "2.1",
+      "build": "2611091135",
+      "date": "2026-11-09T06:05:17+00:00",
+      "file": "clonix-2.1.zip",
+      "length": 3284109,
+      "sha256": "d124dd32d5960a3dc6545aaa3dc14d06d9e4323b47228eb52b4b571c8879896a",
+      "edSignature": "qTGUgfEpsw2UwdlIYRepRBVpkPG62dodytId6FsOJZklBGGVDm/BEdT+NiSpXZa/ssgQgh6HhFCC6nffhX8aCA==",
+      "minimumSystemVersion": "14.0",
+      "notes": "- Clones now update themselves in the background, with no need to reopen them or open Clonix\n- Open clones are never interrupted: you get one notification and they update as soon as you quit them\n- A clone can no longer be refreshed twice at the same time, by the launcher and the background updater\n- Finder and \u201cOpen With\u201d now show each clone\u2019s real version",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
     }
   ]
 }
