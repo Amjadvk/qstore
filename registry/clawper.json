@@ -1,0 +1,27 @@
+{
+  "id": "clawper",
+  "name": "Clawper",
+  "tagline": "A live wallpaper where Claude's little mascot travels between seven places, drawn in real time on your Mac's GPU.",
+  "description": "A live wallpaper where Claude's little mascot travels between seven places, drawn in real time on your Mac's GPU.\n\nIt spends a while in each place (a meadow, deep space, the deep sea, a night train, a rainy window, an aurora lake and above the clouds) and then travels on to the next. Lighting follows your own clock, so mornings look like morning and nights get dark. Now and then something rare happens.\n\nEverything lives in the menu-bar sparkle icon: go to a place, change the pace, turn on ambient sound, pick a quality level, or use it on your lock screen. It pauses on its own when the desktop is covered, so it costs almost nothing while you work.\n\nCreated By Amjad.",
+  "category": "Utilities",
+  "author": "Amjad VK",
+  "authorEmail": "amjadvktdr@gmail.com",
+  "repository": "",
+  "bundleId": "local.claude.journey",
+  "releases": [
+    {
+      "version": "3.1.0",
+      "build": "2612030050",
+      "date": "2026-12-02T19:57:09+00:00",
+      "file": "clawper-3.1.0.zip",
+      "length": 16265682,
+      "sha256": "6114662da20701d15656c069508c86b395a0eca798b46096d28485931c09b3c3",
+      "edSignature": "1qsCfJAyZTxBasB5x1cU4KVH7lHNH5RgtZwyj5ra53oNHuM+khlLre6SJ1gExCreZsuteCy60BhoxMJBlb//DA==",
+      "minimumSystemVersion": "13.0",
+      "notes": "# Changelog\n\n## 3.1.0\n\n- First QStore release, under its new name: Clawper (formerly Claude Journey).\n- Runs on Intel Macs as well as Apple Silicon.\n- Updates itself from QStore (menu \u2192 Check for Updates\u2026).\n- The deep sea is far more detailed: real-looking fish of three kinds, a manta ray, kelp forests, a sandy floor with moving light, and varied jellyfish.\n- Stays in front of other wallpaper apps after a restart.\n- New About window and app icon.\n- The \u2303\u2318J lock shortcut is only active once you turn on \"Use on Lock Screen\".\n- \"Open at Login\" is on by default once installed (you can still turn it off from the menu).",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
+    }
+  ],
+  "icon": "icons/clawper.png"
+}
