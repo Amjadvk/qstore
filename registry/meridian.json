@@ -29,7 +29,7 @@
       "file": "meridian-1.1.0.zip",
       "length": 2269241,
       "sha256": "bc4f38b2c3fb99eb8de4ee0e39aef4296cbb3513ed339def4c7667a4cd85429e",
-      "edSignature": "",
+      "edSignature": "ZainNJlpgYsMsDCnKVMiZSDQE66kOhlbOz1Cw8lAjIYxZ7pvo5qr5jXCOIh405lQhrAmCdhiHoz5Qh6uetSlAg==",
       "minimumSystemVersion": "13.0",
       "notes": "- Three new faces with complications: Corners, Tiles and Dashboard\n- Complications show the date, battery level, a world clock (pick from ten cities), the moon phase and the week and day of the year\n- New option: Main display only, which keeps every other monitor black\n- Fixed: the options row in the settings panel was unreadable when macOS is in dark mode",
       "publishedBy": "Akhil Chandran",
