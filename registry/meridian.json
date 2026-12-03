@@ -34,6 +34,19 @@
       "notes": "- Three new faces with complications: Corners, Tiles and Dashboard\n- Complications show the date, battery level, a world clock (pick from ten cities), the moon phase and the week and day of the year\n- New option: Main display only, which keeps every other monitor black\n- Fixed: the options row in the settings panel was unreadable when macOS is in dark mode",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.1.1",
+      "build": "2612031014",
+      "date": "2026-12-03T11:26:30+00:00",
+      "file": "meridian-1.1.1.zip",
+      "length": 2270823,
+      "sha256": "273474ede5a50a6c5d631ca9fc83941e9b742d64c7398cbac8806dcef2c309f0",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "The options panel now fits the screen. Cancel and OK stay pinned at the bottom, so the Dock can't hide them, and the other options scroll.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/meridian.png"
