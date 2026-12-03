@@ -47,6 +47,19 @@
       "notes": "The options panel now fits the screen. Cancel and OK stay pinned at the bottom, so the Dock can't hide them, and the other options scroll.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.2.0",
+      "build": "2612031144",
+      "date": "2026-12-03T11:52:33+00:00",
+      "file": "meridian-1.2.0.zip",
+      "length": 2288767,
+      "sha256": "b933df41d63118ef2c9c7e7722c56648fe5b32c7e1fad8a45b96be9f253e680d",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "Wheels face: the rings are now frosted glass. Only the current hour and minute show through two clear glass lenses; the other numbers blur behind the glass. The seconds next to the date are gone.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/meridian.png"
