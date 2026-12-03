@@ -16,7 +16,7 @@
       "file": "meridian-1.0.0.zip",
       "length": 2211374,
       "sha256": "ab3649153fb1ef70d7b36e6a4652a2e016dd0067afab7b4f3b5966485f1b4526",
-      "edSignature": "",
+      "edSignature": "WceV0aoj2WIBmKUBUpYfjLK0iQ628KJWX1/6BCIKS9Vdc+w6w0YZ1YlxaQ1YbIgPvY956vsTvDCofdJKTpikAg==",
       "minimumSystemVersion": "13.0",
       "notes": "## 1.0.0\n- Nine clock faces: Bauhaus, Spotlight, Mono, Digital, Matrix, Clocks, Wheels, Orbit, Words\n- Day, Night and System appearance, with seven dial colours and fifteen lume colours\n- Options panel with live previews of every choice\n- Quartz, Mechanical and Sweep second hands, or none\n- Burn-in protection and low-power redrawing\n- The app installs the screen saver and keeps it updated",
       "publishedBy": "Akhil Chandran",
