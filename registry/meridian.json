@@ -42,7 +42,7 @@
       "file": "meridian-1.1.1.zip",
       "length": 2270823,
       "sha256": "273474ede5a50a6c5d631ca9fc83941e9b742d64c7398cbac8806dcef2c309f0",
-      "edSignature": "",
+      "edSignature": "bu72w/O1bnAazTgJPGRA5TMvyDPk162/Yzi+yVAalBx5hqLkS70RIQWpnJLymwijR0fLQhnIgyxyZxqcjSGNCQ==",
       "minimumSystemVersion": "13.0",
       "notes": "The options panel now fits the screen. Cancel and OK stay pinned at the bottom, so the Dock can't hide them, and the other options scroll.",
       "publishedBy": "Akhil Chandran",
