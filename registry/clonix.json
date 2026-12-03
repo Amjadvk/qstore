@@ -132,6 +132,19 @@
       "notes": "- New custom theme options for clone icons",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadvktdr@gmail.com"
+    },
+    {
+      "version": "2.3",
+      "build": "2612031818",
+      "date": "2026-12-03T12:56:28+00:00",
+      "file": "clonix-2.3.zip",
+      "length": 3254079,
+      "sha256": "c796e31cb35200271ee10cc641817809072ca92680b8f2775ba7cd96e36d9b3c",
+      "edSignature": "OzZOJ4vb5z4cTpXy0N3Ia6FWrQb3RU3qJXp3IUUZT86cyOhmXR9wdhYLc0YNzOyIvHJTmItWZWMl0pII+4BmDQ==",
+      "minimumSystemVersion": "14.0",
+      "notes": "- New metal icon themes: Gold, Rose Gold, Champagne, Silver, Platinum, Gunmetal, Bronze and Copper\n- Clone icons and themes can now be changed while the clone is open\n- Claude clones that turn on beta updates in their settings now get beta builds\n- macOS permissions now stay granted when a clone updates\n- Clones no longer appear twice in Spotlight search",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
     }
   ]
 }
