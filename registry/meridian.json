@@ -1,8 +1,8 @@
 {
   "id": "meridian",
   "name": "Meridian",
-  "tagline": "A clock screen saver with nine faces, in day and night.",
-  "description": "# Meridian\n\nA clock screen saver with nine faces, in day and night versions.\n\n- **Spotlight**: a dark dial lit only where the hands are, with glowing lume.\n- **Matrix**: a flip-dot display whose dots flip in a wave when the minute changes.\n- **Clocks**: a wall of tiny clocks whose hands swing round to draw the time.\n- **Wheels**: hour and minute wheels that turn past two windows.\n- **Bauhaus, Mono, Digital, Orbit, Words**: glowing, plain, numeric, ring and written-out faces.\n\nChoose Day, Night or System appearance, seven dial colours, fifteen lume colours, Classic or\nCompact size, and a Quartz, Mechanical or Sweep second hand. All of it is picked from an\noptions panel with live previews. Burn-in protection is built in, and the saver redraws only\nas often as its face needs.\n\nOpen the app once: it installs the screen saver and opens Screen Saver settings. Then choose\n**Meridian** and click **Options\u2026**. The app also keeps the screen saver up to date.",
+  "tagline": "A clock screen saver with twelve faces, in day and night versions.",
+  "description": "# Meridian\n\nA clock screen saver with twelve faces, in day and night versions.\n\n- **Spotlight**: a dark dial lit only where the hands are, with glowing lume.\n- **Matrix**: a flip-dot display whose dots flip in a wave when the minute changes.\n- **Clocks**: a wall of tiny clocks whose hands swing round to draw the time.\n- **Wheels**: hour and minute wheels that turn past two windows.\n- **Corners, Tiles, Dashboard**: modern faces with complications for the date, battery, a world clock and the moon phase.\n- **Bauhaus, Mono, Digital, Orbit, Words**: glowing, plain, numeric, ring and written-out faces.\n\nChoose Day, Night or System appearance, seven dial colours, fifteen lume colours, Classic or\nCompact size, a world-clock city, Main display only for multiple monitors, and a Quartz, Mechanical or Sweep second hand. All of it is picked from an\noptions panel with live previews. Burn-in protection is built in, and the saver redraws only\nas often as its face needs.\n\nOpen the app once: it installs the screen saver and opens Screen Saver settings. Then choose\n**Meridian** and click **Options\u2026**. The app also keeps the screen saver up to date.",
   "category": "Utilities",
   "author": "Akhil Chandran",
   "authorEmail": "akhil.chandran.thottathil@gmail.com",
@@ -19,6 +19,19 @@
       "edSignature": "WceV0aoj2WIBmKUBUpYfjLK0iQ628KJWX1/6BCIKS9Vdc+w6w0YZ1YlxaQ1YbIgPvY956vsTvDCofdJKTpikAg==",
       "minimumSystemVersion": "13.0",
       "notes": "## 1.0.0\n- Nine clock faces: Bauhaus, Spotlight, Mono, Digital, Matrix, Clocks, Wheels, Orbit, Words\n- Day, Night and System appearance, with seven dial colours and fifteen lume colours\n- Options panel with live previews of every choice\n- Quartz, Mechanical and Sweep second hands, or none\n- Burn-in protection and low-power redrawing\n- The app installs the screen saver and keeps it updated",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.1.0",
+      "build": "2612030932",
+      "date": "2026-12-03T10:06:56+00:00",
+      "file": "meridian-1.1.0.zip",
+      "length": 2269241,
+      "sha256": "bc4f38b2c3fb99eb8de4ee0e39aef4296cbb3513ed339def4c7667a4cd85429e",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- Three new faces with complications: Corners, Tiles and Dashboard\n- Complications show the date, battery level, a world clock (pick from ten cities), the moon phase and the week and day of the year\n- New option: Main display only, which keeps every other monitor black\n- Fixed: the options row in the settings panel was unreadable when macOS is in dark mode",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
