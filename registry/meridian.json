@@ -99,6 +99,19 @@
       "notes": "Eight new faces (Sheen, Rings, Split, Summit, Rays, Lights, World, Lunar), each with three styles. The 1.4 faces are redrawn with much more detail: textured dials, recessed sub-dials, raised indices with lume and shadowed hands. Typeset, Perimeter and California get new looks. Fixed: Wheels no longer crops the numbers beside its windows.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.5.1",
+      "build": "2612040923",
+      "date": "2026-12-04T09:24:50+00:00",
+      "file": "meridian-1.5.1.zip",
+      "length": 2584701,
+      "sha256": "4c512358688eda53f24e88e517afdd75beebae435b77899617946bbdd29afa22",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "Fixed: on Wheels, the glass rim of each window was cut flat along its top and bottom, so the number looked cropped. The rim now runs all the way round and the highlight no longer veils the number. Glass edges on Lumen, Aura, Fill, Split, Summit and California are crisper too.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/meridian.png"
