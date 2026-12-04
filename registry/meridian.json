@@ -107,7 +107,7 @@
       "file": "meridian-1.5.1.zip",
       "length": 2584701,
       "sha256": "4c512358688eda53f24e88e517afdd75beebae435b77899617946bbdd29afa22",
-      "edSignature": "",
+      "edSignature": "7KAPPU06exVZn9Xxrlgcs1XT8t/pEACUEWll/DuWbKTL6M+pOLV4EbCM8yxTiFvovZA7KMbitVvCryE7m58TDQ==",
       "minimumSystemVersion": "13.0",
       "notes": "Fixed: on Wheels, the glass rim of each window was cut flat along its top and bottom, so the number looked cropped. The rim now runs all the way round and the highlight no longer veils the number. Glass edges on Lumen, Aura, Fill, Split, Summit and California are crisper too.",
       "publishedBy": "Akhil Chandran",
