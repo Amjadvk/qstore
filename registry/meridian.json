@@ -112,6 +112,19 @@
       "notes": "Fixed: on Wheels, the glass rim of each window was cut flat along its top and bottom, so the number looked cropped. The rim now runs all the way round and the highlight no longer veils the number. Glass edges on Lumen, Aura, Fill, Split, Summit and California are crisper too.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.5.2",
+      "build": "2612040932",
+      "date": "2026-12-04T09:34:35+00:00",
+      "file": "meridian-1.5.2.zip",
+      "length": 2586254,
+      "sha256": "2ebd07b30608ddcbc99b8d5d2c4ce205cc7c87feec80e76cd920d046de7f46b7",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "Wheels: the frosted glass now blurs progressively, so numbers near the current time stay clearer and those farther away get blurrier. A new Style option lets you pick Progressive or the previous Even frost.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/meridian.png"
