@@ -73,6 +73,19 @@
       "notes": "Four new faces inspired by Apple Watch, each with its own styles: Numerals, California, Stripes and Solar, plus a Style picker in Options. Fixed: Options would not open again after Preview, and Preview could show a different face from the one saved.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.4.0",
+      "build": "2612040657",
+      "date": "2026-12-04T07:02:12+00:00",
+      "file": "meridian-1.4.0.zip",
+      "length": 2418641,
+      "sha256": "89d93fe449b537d029b5a6dd074de5916fff87789a8949c81266b72bf6fa0e96",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "Ten new faces inspired by Apple Watch, each with three styles: Regulator, Lumen, Typeset, Perimeter, Aura, Fill, Dual Time, Chrono, Elastic and Bloom.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/meridian.png"
