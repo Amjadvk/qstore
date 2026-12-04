@@ -120,7 +120,7 @@
       "file": "meridian-1.5.2.zip",
       "length": 2586254,
       "sha256": "2ebd07b30608ddcbc99b8d5d2c4ce205cc7c87feec80e76cd920d046de7f46b7",
-      "edSignature": "",
+      "edSignature": "kdXY6SQVY0Z4+Kr865sYZEPIbM3Bwc3PxXw6PHH1FMsg8pq4pgSvOnY0X6WR5q1hpBv9nkflQkm26jfcltsgDA==",
       "minimumSystemVersion": "13.0",
       "notes": "Wheels: the frosted glass now blurs progressively, so numbers near the current time stay clearer and those farther away get blurrier. A new Style option lets you pick Progressive or the previous Even frost.",
       "publishedBy": "Akhil Chandran",
