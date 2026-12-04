@@ -86,6 +86,19 @@
       "notes": "Ten new faces inspired by Apple Watch, each with three styles: Regulator, Lumen, Typeset, Perimeter, Aura, Fill, Dual Time, Chrono, Elastic and Bloom.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.5.0",
+      "build": "2612040908",
+      "date": "2026-12-04T09:10:08+00:00",
+      "file": "meridian-1.5.0.zip",
+      "length": 2584676,
+      "sha256": "869e6eba4ea72d7061a854d89aa1dd1502cb6fcc931e2ae3083ac3331c962e7f",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "Eight new faces (Sheen, Rings, Split, Summit, Rays, Lights, World, Lunar), each with three styles. The 1.4 faces are redrawn with much more detail: textured dials, recessed sub-dials, raised indices with lume and shadowed hands. Typeset, Perimeter and California get new looks. Fixed: Wheels no longer crops the numbers beside its windows.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/meridian.png"
