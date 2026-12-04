@@ -60,6 +60,19 @@
       "notes": "Wheels face: the rings are now frosted glass. Only the current hour and minute show through two clear glass lenses; the other numbers blur behind the glass. The seconds next to the date are gone.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.3.0",
+      "build": "2612040626",
+      "date": "2026-12-04T06:27:25+00:00",
+      "file": "meridian-1.3.0.zip",
+      "length": 2328099,
+      "sha256": "cd8b74e5e15e23851e6b6130014fa5a38625351e70058936f2cf2ed5861765b1",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "Four new faces inspired by Apple Watch, each with its own styles: Numerals, California, Stripes and Solar, plus a Style picker in Options. Fixed: Options would not open again after Preview, and Preview could show a different face from the one saved.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/meridian.png"
