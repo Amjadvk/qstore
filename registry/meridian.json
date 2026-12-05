@@ -125,6 +125,19 @@
       "notes": "Wheels: the frosted glass now blurs progressively, so numbers near the current time stay clearer and those farther away get blurrier. A new Style option lets you pick Progressive or the previous Even frost.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.6.0",
+      "build": "2612051731",
+      "date": "2026-12-05T17:32:22+00:00",
+      "file": "meridian-1.6.0.zip",
+      "length": 2884456,
+      "sha256": "7fe27b4be1a79f4121b1b330cd893963af16ed65e8d815a661de98b2595c22e3",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "StandBy: your clock face beside your calendar, reminders and weather, like StandBy on iPhone. Choose Split, Agenda or Dashboard in Options, or leave it off for the full-screen clock as before. Includes a countdown before meetings, red at night, privacy settings and an only-on-power option. Open the Meridian app and click StandBy\u2026 to allow Calendar and Reminders and pick a weather place. Two new faces, Float and Big, and larger small text on smaller displays.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/meridian.png"
