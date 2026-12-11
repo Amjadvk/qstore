@@ -21,6 +21,19 @@
       "notes": "# Changelog\n\n## 3.1.0\n\n- First QStore release, under its new name: Clawper (formerly Claude Journey).\n- Runs on Intel Macs as well as Apple Silicon.\n- Updates itself from QStore (menu \u2192 Check for Updates\u2026).\n- The deep sea is far more detailed: real-looking fish of three kinds, a manta ray, kelp forests, a sandy floor with moving light, and varied jellyfish.\n- Stays in front of other wallpaper apps after a restart.\n- New About window and app icon.\n- The \u2303\u2318J lock shortcut is only active once you turn on \"Use on Lock Screen\".\n- \"Open at Login\" is on by default once installed (you can still turn it off from the menu).",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadvktdr@gmail.com"
+    },
+    {
+      "version": "3.2.0",
+      "build": "2612111211",
+      "date": "2026-12-11T06:42:47+00:00",
+      "file": "clawper-3.2.0.zip",
+      "length": 16217508,
+      "sha256": "19ad69a8314341fe48862c72153876189dbfdbab39b3aa3c32dd63ed73916f2f",
+      "edSignature": "R56wj1E8vZWIM5GYp9DUOA3PPNXtOXU+pUwyWw5x/Nr9KgXdaAf7SyNJbZTZ0rhOtFmWuw/BHGkiEVLrYvNSCw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "- Deep Space has a new look: the mascot now floats just above a giant planet's rings, with icy chunks drifting past and the banded planet filling the sky.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
     }
   ],
   "icon": "icons/clawper.png"
