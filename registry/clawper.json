@@ -60,6 +60,19 @@
       "notes": "- On battery with 20% or less left (or with Low Power Mode on), the wallpaper holds the current scene as a still until you plug in.\n- Uses much less power: the lock screen runs at 30 fps and holds still after two minutes with nobody at the Mac, and the desktop drops to 30 fps while you're away or the Mac runs hot.\n- Smarter frame rate on every screen: it slows down when windows cover most of the desktop, on screens you aren't working on, on battery, and when you're away. Uncovering the desktop or coming back brings it straight back to full speed.\n- Other Screens can now be turned off, so the wallpaper plays on the main screen only.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadvktdr@gmail.com"
+    },
+    {
+      "version": "3.3.2",
+      "build": "2612151530",
+      "date": "2026-12-15T10:02:03+00:00",
+      "file": "clawper-3.3.2.zip",
+      "length": 16551852,
+      "sha256": "a9cd0e3eb9397a5e1cf3e58fd1934bfea4453000a2b1dbe0c37b425b4b5fe11b",
+      "edSignature": "CYKPzanRAke9FoIIN2nVvNJv4iXpXrp76mwEtJ46eb4Ui5LgcdbtAVMxqD1Qd3XyD3ecWyjRrBbD5dqQC9nXCw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "- Fixed the screen saver and lock screen keeping a whole processor core busy (and the fan running) the entire time they were loaded. The screen saver now uses about 5% CPU while it animates.\n- The screen saver now animates while it's on and holds still after 15 minutes. The lock screen on its own still holds still after two idle minutes.\n- After an update, Clawper makes sure macOS picks up the new lock screen and screen saver, instead of quietly falling back to Apple's aerial screen saver.\n- Fixed a black screen when you opened the lid (or woke the display) while the animation was paused.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
     }
   ],
   "icon": "icons/clawper.png"
