@@ -34,6 +34,19 @@
       "notes": "- Deep Space has a new look: the mascot now floats just above a giant planet's rings, with icy chunks drifting past and the banded planet filling the sky.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadvktdr@gmail.com"
+    },
+    {
+      "version": "3.3.0",
+      "build": "2612151144",
+      "date": "2026-12-15T06:16:13+00:00",
+      "file": "clawper-3.3.0.zip",
+      "length": 16502676,
+      "sha256": "ba09b69975c0a0fedc485aa446541b3800824882ce02ffef8215398b8b87898b",
+      "edSignature": "NOxnJDGTYvTmpe8fNnlE4EpJ2jBxVFkn0xwZ09qxDyTGJN4hq8LLpOSjmRaZc1pqPqxEzTkeTHS9hA5CMm19DQ==",
+      "minimumSystemVersion": "13.0",
+      "notes": "- Every day is a new journey: the route, the order of places and how long the mascot stays change daily. Everyone in the same time zone sees the same route, so colleagues share the trip.\n- Each visit looks a little different: the light, the camera angle, rain heaviness, aurora colours, how clear the sea is.\n- Seasons follow where you are. In Kerala that means monsoon rain and mist, a cool season with a paper star lantern for Christmas, and golden kanikonna flowers around Vishu, with no autumn leaves or snow. Temperate places get snow, autumn leaves and spring blossom. Change it from the menu (Seasons).\n- The train ride is now on the roof of a calm night train, under the stars and the moon in its real phase.\n- The mascot has more life: it naps, hums, leans back to watch the sky, yawns late at night, stretches on Monday mornings and is extra happy when you come back from lunch.\n- Rare moments: one special moment a day (sometimes a legendary meteor shower or red aurora) is shown in the menu with its time and place, and the new Sightings menu keeps track of what you have found.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
     }
   ],
   "icon": "icons/clawper.png"
