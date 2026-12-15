@@ -47,6 +47,19 @@
       "notes": "- Every day is a new journey: the route, the order of places and how long the mascot stays change daily. Everyone in the same time zone sees the same route, so colleagues share the trip.\n- Each visit looks a little different: the light, the camera angle, rain heaviness, aurora colours, how clear the sea is.\n- Seasons follow where you are. In Kerala that means monsoon rain and mist, a cool season with a paper star lantern for Christmas, and golden kanikonna flowers around Vishu, with no autumn leaves or snow. Temperate places get snow, autumn leaves and spring blossom. Change it from the menu (Seasons).\n- The train ride is now on the roof of a calm night train, under the stars and the moon in its real phase.\n- The mascot has more life: it naps, hums, leans back to watch the sky, yawns late at night, stretches on Monday mornings and is extra happy when you come back from lunch.\n- Rare moments: one special moment a day (sometimes a legendary meteor shower or red aurora) is shown in the menu with its time and place, and the new Sightings menu keeps track of what you have found.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadvktdr@gmail.com"
+    },
+    {
+      "version": "3.3.1",
+      "build": "2612151429",
+      "date": "2026-12-15T09:00:37+00:00",
+      "file": "clawper-3.3.1.zip",
+      "length": 16540949,
+      "sha256": "4aa29444d086138d53c69ab75bd92aa1584fa8468652fe6eff32a9bbff8ad97e",
+      "edSignature": "KUSsrlB6NHeNbOWnD62GtqXDEEGgCvFBwj1FhY3/um0K337aa9FxK98VLOcAufx0L4afpecH+s9+YXhgbq8SDg==",
+      "minimumSystemVersion": "13.0",
+      "notes": "- On battery with 20% or less left (or with Low Power Mode on), the wallpaper holds the current scene as a still until you plug in.\n- Uses much less power: the lock screen runs at 30 fps and holds still after two minutes with nobody at the Mac, and the desktop drops to 30 fps while you're away or the Mac runs hot.\n- Smarter frame rate on every screen: it slows down when windows cover most of the desktop, on screens you aren't working on, on battery, and when you're away. Uncovering the desktop or coming back brings it straight back to full speed.\n- Other Screens can now be turned off, so the wallpaper plays on the main screen only.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
     }
   ],
   "icon": "icons/clawper.png"
