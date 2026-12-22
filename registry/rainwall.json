@@ -2,7 +2,7 @@
   "id": "rainwall",
   "name": "RainWall",
   "tagline": "Rain running down your Mac's desktop, over any photo, with a matching screen saver.",
-  "description": "RainWall runs rain down your Mac's desktop, over your wallpaper or any photo.\n\n- Draws behind your desktop icons on every display.\n- Choose Drizzle, Rain or Downpour, or set intensity, speed, fog, wind and drop size yourself.\n- Use your current wallpaper, one photo, or a folder that changes every few minutes.\n- Turn on rain, thunder and wind sounds, each with its own volume, with soft lightning and gusts to match.\n- Includes a matching screen saver, installed from RainWall's settings.\n- Pauses when the display sleeps, the Mac locks or a window covers the desktop, and slows down on battery.\n\nRainWall lives in the menu bar under the cloud icon. macOS may ask once to let it access data from other apps: that is how it shares your photos with its screen saver.",
+  "description": "RainWall runs rain down your Mac's desktop, over your wallpaper or any photo.\n\n- Draws behind your desktop icons on every display.\n- Choose Drizzle, Rain or Downpour, or set intensity, speed, fog, wind and drop size yourself.\n- Use your current wallpaper, one photo, or a folder that changes every few minutes.\n- Turn on rain, thunder and wind sounds, each with its own volume, with soft lightning and gusts to match.\n- Includes a matching screen saver, installed from RainWall's settings.\n- Pauses when the display sleeps, the Mac locks or a window covers the desktop. On battery, the rain freezes to a still picture.\n\nRainWall lives in the menu bar under the cloud icon. macOS may ask once to let it access data from other apps: that is how it shares your photos with its screen saver.",
   "category": "Utilities",
   "author": "Akhil Chandran",
   "authorEmail": "akhil.chandran.thottathil@gmail.com",
@@ -45,6 +45,19 @@
       "edSignature": "caS4nem0sU8RuFn8b7KjBpk9QIhpdPS6VqlLhvtPdttf6nC4NzcUaSsQ8Y3a1CAY6shQw4yHmjh4FCZv1PxKDQ==",
       "minimumSystemVersion": "13.0",
       "notes": "- New rain sound, with its own volume.\n- New lightning and thunder: a soft glow on the glass, and you choose how often it strikes.\n- New wind gusts that push the drops and blow a little spray.\n- Lightning and gusts also show in the screen saver.\n- All of these are off until you turn them on, in Settings under Sound and storm or from the menu bar.\n- Updating the app now updates the installed screen saver too.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.1.1",
+      "build": "4",
+      "date": "2026-12-22T07:13:44+00:00",
+      "file": "rainwall-1.1.1.zip",
+      "length": 3066305,
+      "sha256": "8941136596680cfb42aa57c373cde11cca4493a11f5b92c41207585cf550f84d",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- The desktop rain now pauses on battery and stays as a still picture, so it uses no graphics power. It starts again when you plug in.\n- You can turn this off in Settings, under Performance.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
