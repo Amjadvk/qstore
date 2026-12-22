@@ -172,7 +172,7 @@
       "file": "rainwall-1.5.zip",
       "length": 3550081,
       "sha256": "797fad8696940826b7ec4534a30c8952b253cf7c37297cc1aa40343eb3490136",
-      "edSignature": "",
+      "edSignature": "kCwZTnsvLiOATOcjVi6Aeq+hDtRIcAIAu1obqHEDSzXHhiy7w6CT4BynW6AKCvWkOwme4tKe5UiQ8BPxC5+KDg==",
       "minimumSystemVersion": "13.0",
       "notes": "- New Light menu: Automatic changes the light on your photo with the time of day.\n- Or keep one light all day: Morning, Daylight, Golden hour, Dusk or Night. Original leaves the photo as it is.\n- The screen saver follows it, or can have its own light.",
       "publishedBy": "Akhil Chandran",
