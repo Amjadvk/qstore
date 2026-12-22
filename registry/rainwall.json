@@ -133,7 +133,7 @@
       "file": "rainwall-1.3.1.zip",
       "length": 3465794,
       "sha256": "f7868533dbfa234c80f58a2dedf432338fc655d067fd0a3d6e5feed2811ceb47",
-      "edSignature": "",
+      "edSignature": "cUWC/ejxYlsha64mU3o1q6mHReCy4UsCMJnPUY/WUSy4bgglTMiG1qBdyC0Mvu6AmKiiBamwsU3yz6JFQgVuBw==",
       "minimumSystemVersion": "13.0",
       "notes": "- The screen saver now shows the photos you chose for your wallpaper, instead of a plain background.\n- It also follows your desktop rain, wind and lightning settings, unless you give it its own look.\n- Changes made with Options in System Settings now reach the RainWall app.",
       "publishedBy": "Akhil Chandran",
