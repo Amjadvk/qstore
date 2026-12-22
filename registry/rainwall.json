@@ -16,7 +16,7 @@
       "file": "rainwall-1.0.zip",
       "length": 544635,
       "sha256": "389a35c5f5578cdd063114c7bba276b071ff0f0334e50bd3295abc10abfcd764",
-      "edSignature": "",
+      "edSignature": "ZKt/Gb7x8H+mLYIMcBL3byW7Zx3nlYFeUVVbXg9NpDXXckL9sh+Cpqh5ABCjkYsYngpg83YMKDtDKdw8FYHoCg==",
       "minimumSystemVersion": "13.0",
       "notes": "First release.\n- Animated rain on your desktop, on every display.\n- A matching screen saver.\n- Drizzle, Rain and Downpour presets, plus your own settings.\n- Pauses or slows down to save battery.",
       "publishedBy": "Akhil Chandran",
