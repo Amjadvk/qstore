@@ -151,6 +151,19 @@
       "notes": "- The screen saver now shows the same photo on every screen, and they change together.\n- A screen covered by apps now gets each new wallpaper photo too, instead of keeping an old one or staying black.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.4",
+      "build": "12",
+      "date": "2026-12-22T10:31:16+00:00",
+      "file": "rainwall-1.4.zip",
+      "length": 3490668,
+      "sha256": "ca093ff724f43cc35818f75570c34f44dcd1206f9e9e5e20028db994b71da28d",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- New Slide speed slider in the menu bar panel: choose how fast drops run down the glass, from tortoise to hare.\n- It changes only the sliding drops, and presets leave it alone.\n- The screen saver follows it, or can have its own speed.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/rainwall.png"
