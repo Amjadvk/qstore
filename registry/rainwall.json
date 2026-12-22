@@ -68,7 +68,7 @@
       "file": "rainwall-1.1.2.zip",
       "length": 3070395,
       "sha256": "5474763fb9b0db6613609e24394f0f4879f32665e47bd8ca7432d267d6e2f0cd",
-      "edSignature": "",
+      "edSignature": "v0r6w1durPGqy4oS7/Wcz5VEoniHywJoEiaO7GAV0zkgGnFf93xB15vKThkN2/c+eiZj4fUzxBbTEvN/8ZdqCw==",
       "minimumSystemVersion": "13.0",
       "notes": "- Big raindrops now look like water on glass: uneven shapes, a clear middle and a thin glint instead of a white dot.\n- Small drops no longer show through big ones.\n- Highlights are softer on dark photos.\n- The screen saver has the new drops too.",
       "publishedBy": "Akhil Chandran",
