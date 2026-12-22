@@ -55,7 +55,7 @@
       "file": "rainwall-1.1.1.zip",
       "length": 3066305,
       "sha256": "8941136596680cfb42aa57c373cde11cca4493a11f5b92c41207585cf550f84d",
-      "edSignature": "",
+      "edSignature": "iJAkL2MFWjKSfsomT8BLbC7O19YHbVJu/Tk0nb6SVoQme/A2retnKlJoE1sjdyKr1L0rRbyOaGTLCNWjXc0mAQ==",
       "minimumSystemVersion": "13.0",
       "notes": "- The desktop rain now pauses on battery and stays as a still picture, so it uses no graphics power. It starts again when you plug in.\n- You can turn this off in Settings, under Performance.",
       "publishedBy": "Akhil Chandran",
