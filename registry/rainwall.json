@@ -81,7 +81,7 @@
       "file": "rainwall-1.1.3.zip",
       "length": 3070414,
       "sha256": "7af0ab0d37c146c86212a2ae59814e5f01118121caddd605900d77b9c39a2a24",
-      "edSignature": "",
+      "edSignature": "/lSUvGKTstrddGBswfTI+EzHD8kiB5i4znV6s4UP81m7AM43c1xPiylKGD6CgznI2xl5AJss4XLYaSef7LPVBw==",
       "minimumSystemVersion": "13.0",
       "notes": "- Sliding raindrops are about half the size, closer to real drops on a window.\n- Their trails are thinner to match.\n- The screen saver has the smaller drops too.",
       "publishedBy": "Akhil Chandran",
