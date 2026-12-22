@@ -42,7 +42,7 @@
       "file": "rainwall-1.1.zip",
       "length": 3062056,
       "sha256": "e74687d71feea5f6d5f5ec881f038bfc9a02b3cc663d357ae321f15ce54d5051",
-      "edSignature": "",
+      "edSignature": "caS4nem0sU8RuFn8b7KjBpk9QIhpdPS6VqlLhvtPdttf6nC4NzcUaSsQ8Y3a1CAY6shQw4yHmjh4FCZv1PxKDQ==",
       "minimumSystemVersion": "13.0",
       "notes": "- New rain sound, with its own volume.\n- New lightning and thunder: a soft glow on the glass, and you choose how often it strikes.\n- New wind gusts that push the drops and blow a little spray.\n- Lightning and gusts also show in the screen saver.\n- All of these are off until you turn them on, in Settings under Sound and storm or from the menu bar.\n- Updating the app now updates the installed screen saver too.",
       "publishedBy": "Akhil Chandran",
