@@ -159,7 +159,7 @@
       "file": "rainwall-1.4.zip",
       "length": 3490668,
       "sha256": "ca093ff724f43cc35818f75570c34f44dcd1206f9e9e5e20028db994b71da28d",
-      "edSignature": "",
+      "edSignature": "PMJr6jUaodr3V7ahiFjy53rJW4nsGVW3SqiygZLGCGZ3Q9akdajJSBPKi3/AK31Lr3X0tW0CxJ04A1PvQoIpBA==",
       "minimumSystemVersion": "13.0",
       "notes": "- New Slide speed slider in the menu bar panel: choose how fast drops run down the glass, from tortoise to hare.\n- It changes only the sliding drops, and presets leave it alone.\n- The screen saver follows it, or can have its own speed.",
       "publishedBy": "Akhil Chandran",
