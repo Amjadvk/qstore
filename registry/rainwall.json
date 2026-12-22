@@ -21,6 +21,20 @@
       "notes": "First release.\n- Animated rain on your desktop, on every display.\n- A matching screen saver.\n- Drizzle, Rain and Downpour presets, plus your own settings.\n- Pauses or slows down to save battery.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.0.1",
+      "build": "2",
+      "date": "2026-12-22T06:36:05+00:00",
+      "file": "rainwall-1.0.1.zip",
+      "length": 2992477,
+      "sha256": "aeb75268d47fa7328373c710d6cb6e497dbba1cbea23212c1917cdb245efa24a",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- RainWall now updates itself. You can also use Check for Updates in its menu.\n- New app icon.\n- If you have 1.0, install this version once from QStore. Later versions arrive on their own.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
-  ]
+  ],
+  "icon": "icons/rainwall.png"
 }
