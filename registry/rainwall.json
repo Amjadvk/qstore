@@ -125,6 +125,19 @@
       "notes": "- When the wind picks up, each drop bends from where it is and old trails stay put.\n- Six background sounds: fireplace, stream, ocean waves, crickets, wind chimes and brown noise.\n- A new control panel under the menu bar icon, and tidier settings.\n- The screen saver can have its own look, in RainWall or with Options in System Settings.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.3.1",
+      "build": "10",
+      "date": "2026-12-22T09:34:55+00:00",
+      "file": "rainwall-1.3.1.zip",
+      "length": 3465794,
+      "sha256": "f7868533dbfa234c80f58a2dedf432338fc655d067fd0a3d6e5feed2811ceb47",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- The screen saver now shows the photos you chose for your wallpaper, instead of a plain background.\n- It also follows your desktop rain, wind and lightning settings, unless you give it its own look.\n- Changes made with Options in System Settings now reach the RainWall app.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/rainwall.png"
