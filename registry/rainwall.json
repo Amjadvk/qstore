@@ -99,6 +99,19 @@
       "notes": "- Wind now makes the raindrops slide diagonally, leaning further in strong gusts.\n- Lightning now flashes across the whole scene, with thunder right behind it.\n- Lightning strikes a little more often at every setting.\n- Flashes are much dimmer if Dim flashing lights is on in macOS.\n- The screen saver has the same effects.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.2",
+      "build": "8",
+      "date": "2026-12-22T08:54:19+00:00",
+      "file": "rainwall-1.2.zip",
+      "length": 3128035,
+      "sha256": "74445757b3c533a48b1c87a0a25bcbbef0ac8916ad2b4fd2da43e47e415028ee",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- Easter eggs: now and then something small happens on the glass. Wind, lightning and mist each bring their own.\n- Can't wait? Use Show One Now in the settings, or turn them off there.\n- Lightning is gentler on bright photos.\n- The screen saver has them too.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/rainwall.png"
