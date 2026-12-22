@@ -1,0 +1,26 @@
+{
+  "id": "rainwall",
+  "name": "RainWall",
+  "tagline": "Rain running down your Mac's desktop, over any photo, with a matching screen saver.",
+  "description": "RainWall runs rain down your Mac's desktop, over your wallpaper or any photo.\n\n- Draws behind your desktop icons on every display.\n- Choose Drizzle, Rain or Downpour, or set intensity, speed, fog, wind and drop size yourself.\n- Use your current wallpaper, one photo, or a folder that changes every few minutes.\n- Includes a matching screen saver, installed from RainWall's settings.\n- Pauses when the display sleeps, the Mac locks or a window covers the desktop, and slows down on battery.\n\nRainWall lives in the menu bar under the cloud icon. macOS may ask once to let it access data from other apps: that is how it shares your photos with its screen saver.",
+  "category": "Utilities",
+  "author": "Akhil Chandran",
+  "authorEmail": "akhil.chandran.thottathil@gmail.com",
+  "repository": "",
+  "bundleId": "local.rainwall.app",
+  "releases": [
+    {
+      "version": "1.0",
+      "build": "1",
+      "date": "2026-12-22T06:28:55+00:00",
+      "file": "rainwall-1.0.zip",
+      "length": 544635,
+      "sha256": "389a35c5f5578cdd063114c7bba276b071ff0f0334e50bd3295abc10abfcd764",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "First release.\n- Animated rain on your desktop, on every display.\n- A matching screen saver.\n- Drizzle, Rain and Downpour presets, plus your own settings.\n- Pauses or slows down to save battery.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    }
+  ]
+}
