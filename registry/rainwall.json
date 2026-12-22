@@ -60,6 +60,19 @@
       "notes": "- The desktop rain now pauses on battery and stays as a still picture, so it uses no graphics power. It starts again when you plug in.\n- You can turn this off in Settings, under Performance.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.1.2",
+      "build": "5",
+      "date": "2026-12-22T08:22:33+00:00",
+      "file": "rainwall-1.1.2.zip",
+      "length": 3070395,
+      "sha256": "5474763fb9b0db6613609e24394f0f4879f32665e47bd8ca7432d267d6e2f0cd",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- Big raindrops now look like water on glass: uneven shapes, a clear middle and a thin glint instead of a white dot.\n- Small drops no longer show through big ones.\n- Highlights are softer on dark photos.\n- The screen saver has the new drops too.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/rainwall.png"
