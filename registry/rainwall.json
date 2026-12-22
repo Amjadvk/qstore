@@ -86,6 +86,19 @@
       "notes": "- Sliding raindrops are about half the size, closer to real drops on a window.\n- Their trails are thinner to match.\n- The screen saver has the smaller drops too.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.1.4",
+      "build": "7",
+      "date": "2026-12-22T08:38:22+00:00",
+      "file": "rainwall-1.1.4.zip",
+      "length": 3074068,
+      "sha256": "05a299fa129ec7cb335b8a1ef707bd74a7d0072efbc6b4f1de8aed203a5e67ed",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- Wind now makes the raindrops slide diagonally, leaning further in strong gusts.\n- Lightning now flashes across the whole scene, with thunder right behind it.\n- Lightning strikes a little more often at every setting.\n- Flashes are much dimmer if Dim flashing lights is on in macOS.\n- The screen saver has the same effects.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/rainwall.png"
