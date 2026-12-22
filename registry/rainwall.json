@@ -29,7 +29,7 @@
       "file": "rainwall-1.0.1.zip",
       "length": 2992477,
       "sha256": "aeb75268d47fa7328373c710d6cb6e497dbba1cbea23212c1917cdb245efa24a",
-      "edSignature": "",
+      "edSignature": "ko87T65rZxxqTV+E6CRh7Q3srJW4VwrPNkHbbKFQhdcSBTkOzA/bIAQvGCNj2zSIhVYY/59XZXLVPIb76XOXAA==",
       "minimumSystemVersion": "13.0",
       "notes": "- RainWall now updates itself. You can also use Check for Updates in its menu.\n- New app icon.\n- If you have 1.0, install this version once from QStore. Later versions arrive on their own.",
       "publishedBy": "Akhil Chandran",
