@@ -185,7 +185,7 @@
       "file": "rainwall-1.6.zip",
       "length": 3690719,
       "sha256": "c2f4a3fde227d4d75025af47f73844488a91edb61d4f45e38a3662f7b6fd60d0",
-      "edSignature": "",
+      "edSignature": "bDc86DUVW/AhQGkEpAGof3GnhSKvM6SfthorHWcmDhU6PQwrfSOdl9tvLujrjGaqHlTUtvxUhgM9uo2p5ZPqDQ==",
       "minimumSystemVersion": "13.0",
       "notes": "- New rain sound: a drizzle is scattered drops, rain is fuller, and a downpour is a deep rush.\n- Looping videos as backgrounds: choose one video or a folder of them. They play without sound.\n- The screen saver can show your videos too.",
       "publishedBy": "Akhil Chandran",
