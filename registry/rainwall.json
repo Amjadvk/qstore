@@ -211,7 +211,7 @@
       "file": "rainwall-1.7.0.zip",
       "length": 9463254,
       "sha256": "318cb3da54dc81eb04e3a916fb39c9ac9ee8f1c72edb31d8c71b1caa2f742171",
-      "edSignature": "",
+      "edSignature": "tifJ3kq7QsB/YGYjG4a9Ln2SLNB4Yd+gwyix4p5szCbY/YfkzSMmWdY1TQ10UtCmSc0+W4RmaztmogZoygoWBQ==",
       "minimumSystemVersion": "13.0",
       "notes": "- Five effects: Rain, Storm, Lightning, Wind and Frost, each with its own controls. The screen saver can use a different one.\n- New recorded rain, wind and thunder sounds that match the effect.\n- Settings are easier to find, with Effect and Background tabs.",
       "publishedBy": "Akhil Chandran",
