@@ -255,6 +255,19 @@
       "notes": "Three new effects: Snow drifts past and gathers on the sill, Autumn sends gold and rust leaves tumbling down, and Fireflies turns the picture into a dark summer night. Each has its own controls, sound and Easter eggs, on the desktop and in the screen saver.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.8",
+      "build": "20",
+      "date": "2026-12-23T19:03:07+00:00",
+      "file": "rainwall-1.8.zip",
+      "length": 15410379,
+      "sha256": "92222017ca8db53feb4046dc2f37fa555b08212fd4ff33d86a971f25307d4f30",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- New What's New page in Settings: every version of RainWall and what changed in it.\n- Settings has a new look, with an icon for each page.\n- The menu bar panel is tidier, and fits small screens even with every sound on.\n- Wind sliders show which way it blows, and settle on still air in the middle.\n- The menu bar icon dims when you pause RainWall or turn it off.\n- Command-W closes the settings window.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/rainwall.png"
