@@ -216,6 +216,19 @@
       "notes": "- Five effects: Rain, Storm, Lightning, Wind and Frost, each with its own controls. The screen saver can use a different one.\n- New recorded rain, wind and thunder sounds that match the effect.\n- Settings are easier to find, with Effect and Background tabs.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.7.1",
+      "build": "17",
+      "date": "2026-12-23T11:14:32+00:00",
+      "file": "rainwall-1.7.1.zip",
+      "length": 9532456,
+      "sha256": "b552d5eaa66856d488d87463333eaa40471fa693214dc34989853f8cf7224128",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- On battery: choose Pause, Low power or Full for every effect and its sounds, in Settings, General.\n- Frost starts on clear glass and slowly creeps in. Choose how long it takes.\n- New Easter eggs for Storm, Lightning, Wind and Frost.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/rainwall.png"
