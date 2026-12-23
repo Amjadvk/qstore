@@ -242,6 +242,19 @@
       "notes": "Real recordings: rain, thunder, fireplace, stream, waves, crickets and wind chimes are now genuine field recordings, so they sound natural. Drizzle, rain and downpour are three different recordings, and there are nine thunderclaps from six storms.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.7.3",
+      "build": "19",
+      "date": "2026-12-23T16:04:19+00:00",
+      "file": "rainwall-1.7.3.zip",
+      "length": 15325987,
+      "sha256": "cba348ca3f684a5aeec2d4c50551871c2238093e4bfe4230c289fe93d04f28d1",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "Three new effects: Snow drifts past and gathers on the sill, Autumn sends gold and rust leaves tumbling down, and Fireflies turns the picture into a dark summer night. Each has its own controls, sound and Easter eggs, on the desktop and in the screen saver.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/rainwall.png"
