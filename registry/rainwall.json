@@ -229,6 +229,19 @@
       "notes": "- On battery: choose Pause, Low power or Full for every effect and its sounds, in Settings, General.\n- Frost starts on clear glass and slowly creeps in. Choose how long it takes.\n- New Easter eggs for Storm, Lightning, Wind and Frost.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.7.2",
+      "build": "18",
+      "date": "2026-12-23T12:15:39+00:00",
+      "file": "rainwall-1.7.2.zip",
+      "length": 15296421,
+      "sha256": "0dc80bdf4bae8c6023e479e17fed4e463a6e5274d916cca0193ee08cab715fba",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "Real recordings: rain, thunder, fireplace, stream, waves, crickets and wind chimes are now genuine field recordings, so they sound natural. Drizzle, rain and downpour are three different recordings, and there are nine thunderclaps from six storms.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/rainwall.png"
