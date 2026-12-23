@@ -177,6 +177,19 @@
       "notes": "- New Light menu: Automatic changes the light on your photo with the time of day.\n- Or keep one light all day: Morning, Daylight, Golden hour, Dusk or Night. Original leaves the photo as it is.\n- The screen saver follows it, or can have its own light.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.6",
+      "build": "14",
+      "date": "2026-12-23T06:00:17+00:00",
+      "file": "rainwall-1.6.zip",
+      "length": 3690719,
+      "sha256": "c2f4a3fde227d4d75025af47f73844488a91edb61d4f45e38a3662f7b6fd60d0",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- New rain sound: a drizzle is scattered drops, rain is fuller, and a downpour is a deep rush.\n- Looping videos as backgrounds: choose one video or a folder of them. They play without sound.\n- The screen saver can show your videos too.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/rainwall.png"
