@@ -190,6 +190,19 @@
       "notes": "- New rain sound: a drizzle is scattered drops, rain is fuller, and a downpour is a deep rush.\n- Looping videos as backgrounds: choose one video or a folder of them. They play without sound.\n- The screen saver can show your videos too.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.6.1",
+      "build": "15",
+      "date": "2026-12-23T06:23:18+00:00",
+      "file": "rainwall-1.6.1.zip",
+      "length": 3704744,
+      "sha256": "1e6eb0438dd2f6d8c68a2cd88727afac215e2106bfc623ac4e7b959c774b51a7",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- Videos fade smoothly from their end into their beginning, so loops no longer jump.\n- When one video changes to another, the old one keeps moving as it fades out.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/rainwall.png"
