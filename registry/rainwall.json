@@ -268,6 +268,19 @@
       "notes": "- New What's New page in Settings: every version of RainWall and what changed in it.\n- Settings has a new look, with an icon for each page.\n- The menu bar panel is tidier, and fits small screens even with every sound on.\n- Wind sliders show which way it blows, and settle on still air in the middle.\n- The menu bar icon dims when you pause RainWall or turn it off.\n- Command-W closes the settings window.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.8.1",
+      "build": "21",
+      "date": "2026-12-23T19:09:51+00:00",
+      "file": "rainwall-1.8.1.zip",
+      "length": 15408558,
+      "sha256": "905c9fb2128c0ec8b72d47a079aa316f6a029b0802d4a4eabf15721f9eee58c9",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- Autumn is calmer: fewer, smaller leaves that fall and turn more slowly. Use the Leaves slider for more.\n- The kite is gone from Wind and Autumn.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/rainwall.png"
