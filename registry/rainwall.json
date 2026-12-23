@@ -198,7 +198,7 @@
       "file": "rainwall-1.6.1.zip",
       "length": 3704744,
       "sha256": "1e6eb0438dd2f6d8c68a2cd88727afac215e2106bfc623ac4e7b959c774b51a7",
-      "edSignature": "",
+      "edSignature": "lFDEQZ/SzCdAz81+WPgDjkrCBEr9RIg/tAlZcbpv30+kSDhHCaFyRDbdlcje7BT3ZqeAgYZvAtiKXdkynkJmAQ==",
       "minimumSystemVersion": "13.0",
       "notes": "- Videos fade smoothly from their end into their beginning, so loops no longer jump.\n- When one video changes to another, the old one keeps moving as it fades out.",
       "publishedBy": "Akhil Chandran",
