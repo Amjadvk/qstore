@@ -263,7 +263,7 @@
       "file": "rainwall-1.8.zip",
       "length": 15410379,
       "sha256": "92222017ca8db53feb4046dc2f37fa555b08212fd4ff33d86a971f25307d4f30",
-      "edSignature": "",
+      "edSignature": "QpiBvsKL+Ru+1aypDxrIyyIGTT6lARktEt/JbTjRjRdwGeC0fgMSniQFsrCGU+8pavlYaYZZ7iFBajeNnQnlAQ==",
       "minimumSystemVersion": "13.0",
       "notes": "- New What's New page in Settings: every version of RainWall and what changed in it.\n- Settings has a new look, with an icon for each page.\n- The menu bar panel is tidier, and fits small screens even with every sound on.\n- Wind sliders show which way it blows, and settle on still air in the middle.\n- The menu bar icon dims when you pause RainWall or turn it off.\n- Command-W closes the settings window.",
       "publishedBy": "Akhil Chandran",
