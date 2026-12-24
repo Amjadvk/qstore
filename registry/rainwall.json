@@ -307,6 +307,19 @@
       "notes": "- Now and then, something natural happens: a cloud's shadow drifts over (Wind and Autumn), or soft sunbeams come and go (Autumn).\n- On pictures with open sky, a far-off flock of starlings may cross it, or a shooting star at night and with Fireflies.\n- RainWall finds the sky in your picture or video by itself, so birds pass behind trees and never cross a close-up.\n- See one right away with Show One Now in Settings. The Easter eggs switch turns them all off.",
       "publishedBy": "Akhil Chandran",
       "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+    },
+    {
+      "version": "1.9.1",
+      "build": "24",
+      "date": "2026-12-24T14:21:47+00:00",
+      "file": "rainwall-1.9.1.zip",
+      "length": 15624322,
+      "sha256": "901cc5a2cb02e25256a030767500ffa2cddb799794cc9b8aa683faa6ce25e58d",
+      "edSignature": "",
+      "minimumSystemVersion": "13.0",
+      "notes": "- New background: a koi pond seen from above. Koi swim under lily pads, and it never loops. Choose it in Settings, then Background.\n- There is no glass over the pond. Rain makes rings on the water, Storm reflects its lightning, Wind ruffles the surface, and in Autumn a leaf comes down now and then.\n- The dark birds in a lightning flash are gone. The lightning itself hasn't changed.",
+      "publishedBy": "Akhil Chandran",
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
     }
   ],
   "icon": "icons/rainwall.png"
