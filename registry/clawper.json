@@ -2,7 +2,7 @@
   "id": "clawper",
   "name": "Clawper",
   "tagline": "A live wallpaper where Claude's little mascot travels between different places, drawn in real time on your Mac's GPU.",
-  "description": "A live wallpaper where Claude's little mascot travels between different places, drawn in real time on your Mac's GPU.\n\nIt spends a while in each place and then travels on to the next. Lighting follows your own clock, so mornings look like morning and nights get dark. Now and then something rare happens.\n\nEverything lives in the menu-bar sparkle icon: go to a place, change the pace, turn on ambient sound, pick a quality level, or use it on your lock screen. It pauses on its own when the desktop is covered, so it costs almost nothing while you work.\n\nCreated By Amjad.",
+  "description": "A live wallpaper where Claude's little mascot travels between different places, drawn in real time on your Mac's GPU.\n\nIt spends a while in each place and then travels on to the next. Lighting follows your own clock, so mornings look like morning and nights get dark. Now and then something rare happens.\n\nIt knows your desktop, too. Wipe the misted window with your pointer, stir the water, write in the sand. And every now and then the mascot climbs up behind one of your windows and looks over the edge. When it snows, the snow settles on your windows, and sometimes a small bird sits down there.\n\nEverything lives in the menu-bar sparkle icon: go to a place, change the pace, turn on ambient sound, pick a quality level, or use it on your lock screen. It pauses on its own when the desktop is covered, so it costs almost nothing while you work.\n\nCreated By Amjad.",
   "category": "Utilities",
   "author": "Amjad VK",
   "authorEmail": "amjadvktdr@gmail.com",
@@ -84,6 +84,19 @@
       "edSignature": "YYgsHZavz6cealQMFis13TyoXqw6xqW7pnzoLcdNHxj+dasExEOiwUnNkc0JTnh4A0vAnW3p5Ic/w+MqUgJNAQ==",
       "minimumSystemVersion": "13.0",
       "notes": "- Fixed the wallpaper sometimes freezing right after it started or after a display change (a bug in 3.3.2).",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
+    },
+    {
+      "version": "3.4.0",
+      "build": "2612272310",
+      "date": "2026-12-27T17:46:41+00:00",
+      "file": "clawper-3.4.0.zip",
+      "length": 22209675,
+      "sha256": "8fa87b12897a0f8936e12334c09fbd5642bebc0ade416856f6f57681aca693fb",
+      "edSignature": "dJ3MzsK3HseAKBWSv9CXrchwV5GWD/P38t8UoH/g04sbERViItoq6onGA+r/isbp3WGVPBZjA1hriDno3wTHAg==",
+      "minimumSystemVersion": "13.0",
+      "notes": "The biggest update so far.\n\n- Four new places: Koi Pond, Glowing Shore, Paper Valley and Clockwork, a watch that shows the real time.\n- Every other place is rebuilt. Above the Clouds is now The Highlands, a green mountain valley with a balloon flying through it. The Train is gone.\n- Your desktop is part of it: wipe the misted window, stir the water, write in the sand. Clawper sometimes climbs up behind one of your windows, and snow settles on them.\n- You really travel between the places now, without long dark stretches.\n- New Year: fireworks at midnight, and a paper hat for Clawper.\n- Each screen has its own frame rate, up to 120 fps on a MacBook Pro's display. Two screens that show the same view run evenly side by side.\n- Much less memory: about 500 to 700 MB instead of more than a gigabyte.\n- Fixed: the journey could stay in one place after midnight, an old copy of Clawper could take over the lock screen, and more.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadvktdr@gmail.com"
     }
