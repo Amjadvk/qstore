@@ -99,6 +99,19 @@
       "notes": "The biggest update so far.\n\n- Four new places: Koi Pond, Glowing Shore, Paper Valley and Clockwork, a watch that shows the real time.\n- Every other place is rebuilt. Above the Clouds is now The Highlands, a green mountain valley with a balloon flying through it. The Train is gone.\n- Your desktop is part of it: wipe the misted window, stir the water, write in the sand. Clawper sometimes climbs up behind one of your windows, and snow settles on them.\n- You really travel between the places now, without long dark stretches.\n- New Year: fireworks at midnight, and a paper hat for Clawper.\n- Each screen has its own frame rate, up to 120 fps on a MacBook Pro's display. Two screens that show the same view run evenly side by side.\n- Much less memory: about 500 to 700 MB instead of more than a gigabyte.\n- Fixed: the journey could stay in one place after midnight, an old copy of Clawper could take over the lock screen, and more.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadvktdr@gmail.com"
+    },
+    {
+      "version": "3.4.1",
+      "build": "2612280129",
+      "date": "2026-12-27T20:21:28+00:00",
+      "file": "clawper-3.4.1.zip",
+      "length": 22228588,
+      "sha256": "ee5fc3dc210efcc464fca250eeb814c893fd0dd33645f6ef6065ba59e7a23df1",
+      "edSignature": "7c92e7PsGha5qCPmiDheImmB5KGsQ/c4GxJ4FOkFY3H3JqO/9M2T4l5vrYfhqLiguQjg4KnaNng7YgNiuFMIAg==",
+      "minimumSystemVersion": "13.0",
+      "notes": "- Away from your Mac at midnight? The first time you are back between 1 and 7 January, Clawper puts on its paper hat, travels to Aurora Lake and lets off the New Year's fireworks once more, just for you. (Only if you missed them, and not with Seasons Off.)",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
     }
   ],
   "icon": "icons/clawper.png"
