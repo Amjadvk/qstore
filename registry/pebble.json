@@ -1,0 +1,27 @@
+{
+  "id": "pebble",
+  "name": "Pebble",
+  "tagline": "A softer cursor for your Mac, in your own colour.",
+  "description": "Pebble swaps your Mac's cursor for a softer one, in your own colour.\n\n- Pick a shape: Pebble, Arrow, Dart, Drop or Dot, or use your own picture.\n- Fill it with a solid colour, a gradient or glass, and add an outline and a soft shadow.\n- The link hand and text beam match, so the whole set looks like one.\n- Save your looks and switch between them in a click.\n- Nothing follows your mouse around, so it uses almost no CPU.\n\nSet it once and close the window: your cursor stays, with nothing left in the Dock or menu bar. Turn on Open at login to keep it after a restart. Open Pebble again whenever you want a change.\n\nQuit Pebble and your usual cursors come straight back. If it's ever force quit, open it and quit it once more to restore them.\n\nGood to know: resize arrows and the grab hand stay Apple's. If you've set a custom pointer colour in System Settings, Pebble asks you to reset it first.\n\nNeeds an Apple silicon Mac with macOS 26 or later. Tested on macOS 27.",
+  "category": "Utilities",
+  "author": "Amjad VK",
+  "authorEmail": "amjadvktdr@gmail.com",
+  "repository": "",
+  "bundleId": "local.pebble.cursor",
+  "releases": [
+    {
+      "version": "2.0",
+      "build": "2612281125",
+      "date": "2026-12-28T05:55:49+00:00",
+      "file": "pebble-2.0.zip",
+      "length": 1197119,
+      "sha256": "1b41b093aa1a07d0f8928f16f12bcd7ea43ad8b20220513108b1ab068035e7bc",
+      "edSignature": "p0nS2vJ7ZUiYJzCQk9knt87M4m9MsewDOa90WXWXVLS16PkPHB2l8NKtH74+wo9wevDc+P3BMGjOq4BC+t50Aw==",
+      "minimumSystemVersion": "26.0",
+      "notes": "- First release on QStore.\n- Five cursor shapes, or your own picture.\n- Solid, gradient and glass fills, with an outline and a soft shadow.\n- A matching link hand and text beam.\n- Saved looks you can switch between in a click.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
+    }
+  ],
+  "icon": "icons/pebble.png"
+}
