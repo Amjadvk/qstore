@@ -125,6 +125,19 @@
       "notes": "- Fixed: the screen saver and the lock screen always showed the same picture, the Meadow in the evening. The screen saver moves again, and keeps up with the day's route while you are away.\n- The lock screen follows your settings: the same place as your desktop, with your journey pace, seasons and lighting.\n- Before the lock screen starts moving, you see the last place it showed instead of a fixed picture.\n- With several screens, the lock screen draws its picture once for all of them, which takes less graphics work.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadvktdr@gmail.com"
+    },
+    {
+      "version": "3.5.0",
+      "build": "2612291939",
+      "date": "2026-12-30T07:13:23+00:00",
+      "file": "clawper-3.5.0.zip",
+      "length": 22795630,
+      "sha256": "b53165e273318c982c44e553b6f36bdc47e91b9c1117362cca5f3b9edb0f3c0a",
+      "edSignature": "mp59V6HavXfWhzUzuzPAbcd/6OmJU8nfs2V/D3gVKWFVXt1nDQWg9QeCYGk0Cc0sdtmIX3DxrF4pnNFUAv4rDw==",
+      "minimumSystemVersion": "13.0",
+      "notes": "- Deep Space has a second view. On about one day in three Clawper sits on a pile of ice in the rings of a giant planet, with slow whirls in its clouds, long shadows in the evening, and only a thin sunlit edge at night. Move the pointer through the ice near you: the pieces drift apart, bump into each other and settle again.\n- When the scene runs across two or more screens, the room around the Rainy Window goes on, with Clawper's raincoat and umbrella, a shelf, plants and a blanket.\n- On battery, or when your Mac runs hot, the High setting draws a slightly smaller picture. It is hard to see, and the graphics chip often needs less than half the power.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
     }
   ],
   "icon": "icons/clawper.png"
