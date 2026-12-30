@@ -27,7 +27,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.1",
@@ -40,7 +41,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Adds automatic in-app updates.\n\nFrom this version on, Clonix checks QStore for new releases on its own and offers to install them. You can also check any time from the Clonix menu: Check for Updates.\n\nUpdates are verified against the store's signing key before anything is installed.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.2",
@@ -53,7 +55,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Fixes 1.1 failing to launch.\n\n1.1 was signed with hardened runtime while its embedded Sparkle framework was ad-hoc signed. macOS library validation requires both to share a team identity, so it refused to load the framework and the app quit immediately on open.\n\nIf you updated to 1.1 and Clonix stopped opening, this release fixes it. Nothing else has changed.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.3",
@@ -66,7 +69,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "-New Icon.\n-Bug Fixes.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.4",
@@ -79,7 +83,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "instance-separation fix",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.9",
@@ -92,7 +97,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Clones are now fully separate apps \u2014 opening the original no longer shows your clone's data, or the other way round.\nA clone always keeps its own data, even when macOS reopens it at login or the app updates itself.\nClones show their own name and icon while running, in the Dock and app switcher.\nYou can now edit an existing clone's name, icon colour or location, and your data comes with it.\nRenaming a clone keeps its data instead of starting fresh.\nClones made by older versions are flagged and can be rebuilt in one click, keeping their data.\nMac App Store and sandboxed apps can now be cloned; only Apple's own system apps remain unsupported.\nApps with developer-specific entitlements now launch instead of silently failing to start.\nNew compact window and a step-by-step flow: your clones, choose an app, set it up, done.\nNote: push notifications, in-app purchases, iCloud sync and universal links don't work in a clone, and apps that require iCloud at startup can't be cloned \u2014 Clonix warns you before you create one.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.0",
@@ -105,7 +111,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "- Clones now keep up with the original app: when it updates, closed clones update the next time you open them.\n- If a clone was open during an update, Clonix marks it \u201cupdate available\u201d and updates it in one click: it quits the clone, updates it and reopens it, with your data kept.\n- Fixed clones getting stuck on an older version of the original app.\n- An update can no longer leave a clone unable to start.\n- A clone\u2019s version in Finder now shows the version it actually runs.\n- Clones made with earlier versions get these fixes automatically when Clonix opens.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.1",
@@ -118,7 +125,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "- Clones now update themselves in the background, with no need to reopen them or open Clonix\n- Open clones are never interrupted: you get one notification and they update as soon as you quit them\n- A clone can no longer be refreshed twice at the same time, by the launcher and the background updater\n- Finder and \u201cOpen With\u201d now show each clone\u2019s real version",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.2",
@@ -131,7 +139,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "- New custom theme options for clone icons",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.3",
@@ -144,7 +153,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "- New metal icon themes: Gold, Rose Gold, Champagne, Silver, Platinum, Gunmetal, Bronze and Copper\n- Clone icons and themes can now be changed while the clone is open\n- Claude clones that turn on beta updates in their settings now get beta builds\n- macOS permissions now stay granted when a clone updates\n- Clones no longer appear twice in Spotlight search",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     }
   ]
 }

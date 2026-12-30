@@ -20,7 +20,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "First release.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.1",
@@ -33,7 +34,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "New\n- Sign in with ChatGPT: use your Plus/Pro plan instead of an API key.\n- Hold-to-trigger shortcut: hold a key like Right \u2318, then let go.\nImproved\n- Accessibility permission no longer resets after updates.\n- Plan models load automatically, shown by name.\n- Error alerts link straight to the fix.\n- Menu bar shows your current shortcut.\n- Tidier model picker.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     }
   ],
   "icon": "icons/perfy.png"

@@ -20,7 +20,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "First release.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.1.1",
@@ -33,7 +34,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "New option to stack the two numbers when showing both \u2014 session over weekly on two lines in a smaller font, so the menu-bar item stays narrow instead of spelling out \"10% \u00b7 80%\". Turn it on under Preferences \u2192 Menu bar (defaults to off).",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.1.2",
@@ -46,7 +48,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "One-click alert setup\n- The hooks that power the alert cards and the \"Claude is working\" dot now install straight from the app \u2014 a Set up alerts button in the widget (and under Preferences \u2192 Claude Code hooks), no terminal step. The scripts ship inside the app, get copied into ~/.claude, and are merged into settings.json without disturbing hooks you already have. Restart Claude Code afterwards to activate them.\nFixes\n- No longer shows a stale \"limit reached\" (a red 100%) after a window has actually reset but the app couldn't refresh in time \u2014 e.g. during a temporary rate-limit (429) from the usage service. A window past its reset now shows \"\u2014\" until fresh numbers arrive, and the menu bar no longer turns red for it.\n- Long commands in the \"Claude is waiting\" card (like a Bash-permission prompt showing a whole script) now scroll inside the card instead of stretching the popup to full height.\n- \u2318V now works in the sign-in code field \u2014 pasting the authorization code no longer requires right-click \u2192 Paste.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.1.3",
@@ -59,7 +62,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Per-model weekly (Opus / Sonnet) \u2014 Details breaks out separate Opus/Sonnet weekly limits when your plan reports them.\nMore reliable refresh \u2014 auto-retry with backoff after a 429 instead of waiting the full poll, plus a quiet \"Updated Xm ago\" freshness line.\nAll accounts at a glance \u2014 every signed-in account's last-known Session/Weekly usage in Details, no switching.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.1.4",
@@ -72,7 +76,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "New Preferences \u2192 Appearance: accent color (Clay/Blue/Purple/Pink/Green/Graphite), Fluid motion (press feedback + spring transitions, auto-off under Reduce Motion), and Reduce transparency.\nTighter typography on the big ring/bar number",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.1.6",
@@ -85,7 +90,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "1.1.6 \u2014 Team & Enterprise spend limits\n- Corporate accounts that bill against a monthly dollar cap (Team/Enterprise) are now shown correctly. These accounts don't have the Pro/Max session and weekly limits \u2014 instead of two empty rings, they now get a spend meter: the amount used against your cap (e.g. \"$3.93 of $20.00\"), the percentage used, and when the cap resets (the 1st of each month).\n- The menu-bar percentage, the color-coded warnings (80% / 90%), the \"limit reached\" banner and the trend line all follow spend for these accounts \u2014 exactly as they do for rate limits on Pro/Max.\n- Subscription (Pro/Max) accounts are unchanged, and if you have both kinds signed in, each one shows the right meter when you switch to it.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.1.7",
@@ -98,7 +104,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "## 1.1.7\n\n### Use your Claude Code login\n- New **Use Claude Code login** button (Preferences \u2192 Accounts, and on the sign-in screen). It reads the same login Claude Code already uses, so the numbers match `/usage` exactly and there's nothing to sign in to. When that login expires, Claude Track asks Claude Code to renew it \u2014 it never touches your Claude Code session itself.\n- Usage now refreshes every 2 minutes instead of 5.\n\n### Fixes\n- Low usage was shown wildly too high: 0.5% read as 50%, and 1% as a full 100%. Percentages from the usage service are now always read correctly.\n- A limit whose reset time has passed now shows 0% instead of its old value.\n- Dragging the desktop widget works again, and so does clicking the menu-bar icon on the latest macOS.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.1.8",
@@ -111,7 +118,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "## 1.1.8\n\n### Fixes\n- The \"Run this command?\" card no longer appears when Claude wouldn't ask you anyway \u2014 in auto or bypass mode, or for commands you've already allowed. It now only shows when Claude Code is about to prompt for permission. Existing setups are upgraded automatically; restart Claude Code once to pick it up.\n- Clicking the menu-bar icon while the panel is open now closes it, instead of closing and reopening it.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.1.9",
@@ -124,7 +132,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "## 1.1.9\n\n### Fixes\n- When the usage service is busy (rate-limited), the panel now says so plainly \u2014 \"usage service busy, retrying soon\" \u2014 and keeps showing your last numbers, instead of a raw server error.\n- After a rate limit, Claude Track waits as long as the server asks (at least 5 minutes) before trying again, rather than retrying into it.\n- Fewer requests overall: opening the panel only fetches when the numbers are more than a minute old, and requests are never closer than 30 seconds apart.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.2.0",
@@ -137,7 +146,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "## 1.2.0\n\n### Zero-setup tracking with Claude Code\n- If Claude Code is signed in on your Mac, Claude Track starts tracking on first launch \u2014 no sign-in step.\n- **Add Claude Code profile** (Preferences \u2192 Accounts) lists your extra Claude Code profiles (`~/.claude-*` folders) so each can be its own account, or pick any folder with \"Choose folder\u2026\".\n- Accounts now show their plan and email (\"Pro \u00b7 you@example.com\"), with a plan badge in the menu-bar panel.\n- When you have extra usage switched on, an **Extra usage** meter shows what you've used against your monthly cap.\n\n### A cleaner, more polished look\n- Redesigned \"Claude needs you\" card: project name and time, an icon per alert type, a scrollable command box with a copy button, clearer Allow / Always / Deny buttons (Return and Esc work), and a 30-second countdown for approvals.\n- Desktop widget: rings and bars in your accent color that shift to amber, coral and red as you near a limit; aligned captions; header buttons appear on hover.\n- Menu-bar panel: tighter layout with hairline dividers, a slim \"Claude finished\" row, compact info rows, and aligned Details.\n\n### Fixes\n- The status line no longer says \"connection issue\" when the numbers were just updated; it only warns once they're over 5 minutes old. Click it to refresh.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.2.1",
@@ -150,7 +160,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "## 1.2.1\n\n### Appearance\n- The default accent is now labelled **Claude Orange** (it was \"Clay\") and uses Claude's exact brand orange, #D97757. If you'd picked Clay, you keep it under the new name.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.3.0",
@@ -163,7 +174,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "## 1.3.0\n\n### Codex and Grok usage\n- The menu-bar panel now shows your **Codex** usage too: 5-hour, weekly and monthly limits with their reset times, plus your plan, read from Codex CLI's own session logs.\n- **Grok** gets a section with tokens and cost for today and the last 7 days. Grok doesn't publish limits locally, so there's no percentage to show.\n- Each section only appears when that CLI is installed on your Mac. Choose what to track in Preferences \u2192 Tracked tools \u2014 switch Codex and Grok off to track Claude only.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.4.0",
@@ -176,7 +188,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Live orchestrator runs in the menu-bar panel (progress, agent per task, tokens per agent; only shown if you use the orchestrator skill). Traybar \u2318K shortcuts for opening Claude Track, switching accounts, showing the widget and compact view.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.4.1",
@@ -189,7 +202,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Orchestrator runs: the run status (\"2/4 \u00b7 Needs you\", \"Done\") is no longer cut off; it now sits beside the run's goal so long project names have room.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.4.2",
@@ -202,7 +216,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "The desktop widget now shows your orchestrator run under the meters: project name, status (2/4, Needs you, Done) and a progress bar. It only grows while a run is shown.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     }
   ],
   "icon": "icons/claude-track.png"

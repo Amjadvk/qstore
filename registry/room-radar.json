@@ -20,7 +20,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "First release: live room availability, quick booking, extend and cancel, booking with guests and Google Meet, and light and dark themes.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.3.0",
@@ -33,7 +34,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Floor map of Lulu Cyber Tower 1 \u00b7 L 9: see every room's live status and book from the map. Directions from the Main Door to any room or booking, and a \"Show me the way\" reminder 5 minutes before your booking starts.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.4.0",
@@ -46,7 +48,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Directions on your phone: scan the QR code in Directions (opens with your QBurst Google account; if you see 'unable to open the file', open it in a private tab). Bookings made with Room Radar now include 'How to get there' steps and a map link in the invite. Book with details from the \u2026 button on every room. Print an office QR poster from Settings.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.5.0",
@@ -59,7 +62,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "New booking (\u2318N): book like Google Calendar, time first. Pick date and time, see which rooms are free for that slot (list or map), add guests with free/busy dots, repeat daily, weekdays or weekly, add Google Meet and a description. Send to phone: share a picture of the map and directions by AirDrop or Messages. Phone links and invites now explain the private-tab fix for 'unable to open the file'. The office poster is removed.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.6.0",
@@ -72,7 +76,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Redesigned New booking window. A clear 'Send to phone' button on the floor map (send a picture or open it on your phone). Redesigned Settings, with default building, floor and size for the room filter.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.6.1",
@@ -85,7 +90,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "New booking, Settings and the floor map now open in front of the Room Radar popover instead of behind it.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.6.2",
@@ -98,7 +104,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Guest suggestions in New booking now appear as a dropdown over the form, so the room list no longer jumps.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.6.3",
@@ -111,7 +118,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Guest suggestions in New booking now open just below the guests field instead of covering it.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.7.0",
@@ -124,7 +132,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "3D floor map with a moving walker and a Walk me there fly-through (switch 2D | 3D on the map). The map now opens inside the Room Radar window. Mark my seat so directions start from where you sit. Updated Lulu Tower L 9 layout with ODC 1-5, desks and all current rooms.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.7.1",
@@ -137,7 +146,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Floor map with all doors: routes now start at the Main Door above Reception and use the ODC 1-5, Pantry, Sopanam and Chithira doors. Re-mark your seat after updating.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.7.2",
@@ -150,7 +160,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Fixes a blank 'Room Radar is connected' window that could appear on screen at launch, mostly with two displays.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.8.0",
@@ -163,7 +174,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "New: 10 minutes into a booking, Room Radar asks if you're still using the room. Tap Release room to free it for others when nobody shows up. Turn it off in Settings \u203a Notifications.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.8.1",
@@ -176,7 +188,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Fixes a stray shadow left behind the popover after closing the floor map.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.8.2",
@@ -189,7 +202,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "The 15m booking button no longer wraps onto two lines.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.8.3",
@@ -202,7 +216,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "The popover no longer keeps a large empty shadow after closing the floor map. The map button now shows when the map is open; click it again to go back to rooms.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     }
   ],
   "icon": "icons/room-radar.png"

@@ -20,7 +20,8 @@
       "minimumSystemVersion": "26.0",
       "notes": "- First release on QStore.\n- Five cursor shapes, or your own picture.\n- Solid, gradient and glass fills, with an outline and a soft shadow.\n- A matching link hand and text beam.\n- Saved looks you can switch between in a click.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     }
   ],
   "icon": "icons/pebble.png"

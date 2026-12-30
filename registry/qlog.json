@@ -20,7 +20,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Initial release.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.0.1",
@@ -33,7 +34,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "-Fixed a blank screen on launch; QLog now shows a connecting state and remembers you're signed in.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.1",
@@ -46,7 +48,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "-Calendar rings \u2014 Complete days get a full green ring and a green bold number; partial days show the true fraction; empty weekdays get a hollow amber ring\n-Per-date progress under the Hours field \u2014 follows the selected date, so picking a partial day from the calendar tells you what that day still needs",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.2",
@@ -59,7 +62,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "App no longer quits on its own \u2014 SwiftUI was terminating it when the card closed, since a menu bar app has no other window\nWindow can't resize past the screen \u2014 \nSign-in screen with a spinner instead of sitting there looking idle while it auto-logs-in\nSign out in Preferences \u2192 Account",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.8",
@@ -72,7 +76,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "- UI enhancements\n- Fixed app crashes on certain devices\n- Resolved an issue preventing default project selection\n- Added a next-day reminder for missed logins\n- General bug fixes and performance improvements",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.9",
@@ -85,7 +90,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "- Fixed the reminder bug",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.0",
@@ -98,7 +104,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "You can now log the full day & half day leave in the App (Kept in QLog only).",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.1",
@@ -111,7 +118,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "-QBurst holidays built in. The 2026 holiday calendar is now marked directly on the mini-calendar. Holidays are skipped by reminders and never counted as missed days, with a heads-up countdown for upcoming ones.\n-Quick submit. File a day and stay on the form, so you can log a whole week in one sitting without stepping through the confirmation screen each time.\n-Status at a glance in the menu bar. The QLog icon now reflects today: grey when nothing's logged, yellow when partway, green when done, and a red pulse once you're past your reminder time.\n-Reminders that fire in the background. The daily reminder now triggers reliably even when QLog is tucked away and you haven't opened it.\n-Better \"remind me later.\" One-tap options \u2014 30 minutes, 1 hour, 2 hours, or tomorrow morning.\n-Submit sound. A short confirmation sound when you log your status.\n-12-hour time throughout the reminder settings.\n-Simpler settings. Removed the redundant Hours default (it follows your \"A full day\" setting), and \"Weekdays only\" is now \"Mute on weekends.\"",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.2",
@@ -124,7 +132,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Menu-bar icon is now the QLog mark itself, coloured by today's status \u2014 grey when nothing's logged, yellow when partway, green when done, red when you're overdue.\nNew submit sound.\nFixed: holiday names now show when you hover them in the calendar.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.3",
@@ -137,7 +146,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "-Updated the new space link.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.4",
@@ -150,7 +160,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Bug Fixes. ",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.5",
@@ -163,7 +174,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "-Bug FIxes",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.6",
@@ -176,7 +188,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "-Bug fixes",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.7",
@@ -189,7 +202,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "- Bug Fixes",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.8",
@@ -202,7 +216,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "-You can now log extra hours on a day that already has a full 8, instead of being blocked by Space\u2019s duplicate-entry warning.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.9",
@@ -215,7 +230,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "- New \u201cThis week\u201d view: see everything you logged this week, day by day, filtered by project.\n- One-click copy of the week as plain text, for timesheets.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     }
   ],
   "icon": "icons/qlog.png"

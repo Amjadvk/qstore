@@ -20,7 +20,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "# Changelog\n\n## 3.1.0\n\n- First QStore release, under its new name: Clawper (formerly Claude Journey).\n- Runs on Intel Macs as well as Apple Silicon.\n- Updates itself from QStore (menu \u2192 Check for Updates\u2026).\n- The deep sea is far more detailed: real-looking fish of three kinds, a manta ray, kelp forests, a sandy floor with moving light, and varied jellyfish.\n- Stays in front of other wallpaper apps after a restart.\n- New About window and app icon.\n- The \u2303\u2318J lock shortcut is only active once you turn on \"Use on Lock Screen\".\n- \"Open at Login\" is on by default once installed (you can still turn it off from the menu).",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "3.2.0",
@@ -33,7 +34,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "- Deep Space has a new look: the mascot now floats just above a giant planet's rings, with icy chunks drifting past and the banded planet filling the sky.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "3.3.0",
@@ -46,7 +48,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "- Every day is a new journey: the route, the order of places and how long the mascot stays change daily. Everyone in the same time zone sees the same route, so colleagues share the trip.\n- Each visit looks a little different: the light, the camera angle, rain heaviness, aurora colours, how clear the sea is.\n- Seasons follow where you are. In Kerala that means monsoon rain and mist, a cool season with a paper star lantern for Christmas, and golden kanikonna flowers around Vishu, with no autumn leaves or snow. Temperate places get snow, autumn leaves and spring blossom. Change it from the menu (Seasons).\n- The train ride is now on the roof of a calm night train, under the stars and the moon in its real phase.\n- The mascot has more life: it naps, hums, leans back to watch the sky, yawns late at night, stretches on Monday mornings and is extra happy when you come back from lunch.\n- Rare moments: one special moment a day (sometimes a legendary meteor shower or red aurora) is shown in the menu with its time and place, and the new Sightings menu keeps track of what you have found.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "3.3.1",
@@ -59,7 +62,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "- On battery with 20% or less left (or with Low Power Mode on), the wallpaper holds the current scene as a still until you plug in.\n- Uses much less power: the lock screen runs at 30 fps and holds still after two minutes with nobody at the Mac, and the desktop drops to 30 fps while you're away or the Mac runs hot.\n- Smarter frame rate on every screen: it slows down when windows cover most of the desktop, on screens you aren't working on, on battery, and when you're away. Uncovering the desktop or coming back brings it straight back to full speed.\n- Other Screens can now be turned off, so the wallpaper plays on the main screen only.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "3.3.2",
@@ -72,7 +76,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "- Fixed the screen saver and lock screen keeping a whole processor core busy (and the fan running) the entire time they were loaded. The screen saver now uses about 5% CPU while it animates.\n- The screen saver now animates while it's on and holds still after 15 minutes. The lock screen on its own still holds still after two idle minutes.\n- After an update, Clawper makes sure macOS picks up the new lock screen and screen saver, instead of quietly falling back to Apple's aerial screen saver.\n- Fixed a black screen when you opened the lid (or woke the display) while the animation was paused.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "3.3.3",
@@ -85,7 +90,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "- Fixed the wallpaper sometimes freezing right after it started or after a display change (a bug in 3.3.2).",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "3.4.0",
@@ -98,7 +104,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "The biggest update so far.\n\n- Four new places: Koi Pond, Glowing Shore, Paper Valley and Clockwork, a watch that shows the real time.\n- Every other place is rebuilt. Above the Clouds is now The Highlands, a green mountain valley with a balloon flying through it. The Train is gone.\n- Your desktop is part of it: wipe the misted window, stir the water, write in the sand. Clawper sometimes climbs up behind one of your windows, and snow settles on them.\n- You really travel between the places now, without long dark stretches.\n- New Year: fireworks at midnight, and a paper hat for Clawper.\n- Each screen has its own frame rate, up to 120 fps on a MacBook Pro's display. Two screens that show the same view run evenly side by side.\n- Much less memory: about 500 to 700 MB instead of more than a gigabyte.\n- Fixed: the journey could stay in one place after midnight, an old copy of Clawper could take over the lock screen, and more.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "3.4.1",
@@ -111,7 +118,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "- Away from your Mac at midnight? The first time you are back between 1 and 7 January, Clawper puts on its paper hat, travels to Aurora Lake and lets off the New Year's fireworks once more, just for you. (Only if you missed them, and not with Seasons Off.)",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "3.4.2",
@@ -124,7 +132,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "- Fixed: the screen saver and the lock screen always showed the same picture, the Meadow in the evening. The screen saver moves again, and keeps up with the day's route while you are away.\n- The lock screen follows your settings: the same place as your desktop, with your journey pace, seasons and lighting.\n- Before the lock screen starts moving, you see the last place it showed instead of a fixed picture.\n- With several screens, the lock screen draws its picture once for all of them, which takes less graphics work.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "3.5.0",
@@ -137,7 +146,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "- Deep Space has a second view. On about one day in three Clawper sits on a pile of ice in the rings of a giant planet, with slow whirls in its clouds, long shadows in the evening, and only a thin sunlit edge at night. Move the pointer through the ice near you: the pieces drift apart, bump into each other and settle again.\n- When the scene runs across two or more screens, the room around the Rainy Window goes on, with Clawper's raincoat and umbrella, a shelf, plants and a blanket.\n- On battery, or when your Mac runs hot, the High setting draws a slightly smaller picture. It is hard to see, and the graphics chip often needs less than half the power.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "3.6.0",
@@ -150,7 +160,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "- A new place: the Forgotten Field. An old paddy field at the edge of the jungle, and in the middle of it a sports car somebody left there many years ago, with moss, creepers and a broken wing. Clawper sits on the bonnet.\n- The wind runs over the rice in waves, and your pointer leaves a path through it that slowly stands up again. An egret, a frog and a water buffalo come by. On a rare night, one of the old lamps opens.\n- A place chosen in the menu now stays for its full time. Sometimes it was left again after about a minute.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     }
   ],
   "icon": "icons/clawper.png"

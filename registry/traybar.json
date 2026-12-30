@@ -20,7 +20,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "\u2022\tThe app, its menu, the Settings window and the error messages are all named Traybar.\n\u2022\tThe menu bar icon's menu now starts with \"About Traybar\", which shows the version and copyright.\n\u2022\tThe app and the DMG both use your pink icon, and the mounted DMG shows it as its disk icon. Your image already had a transparent background, so no cleanup was needed.\n\u2022\trelease.sh builds the app, packages the DMG, and prints its checksum.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.0.1",
@@ -33,7 +34,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Bug fixes",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.0.2",
@@ -46,7 +48,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "\u2022\tThe permission message now has a Grant Access button. It clears Traybar's own outdated entry, asks macOS again, and opens the right Settings page. Switching it on once then works.\n\u2022\tThe message now says what to do if the switch already looks on.\n\u2022\tTraybar checks once a second and loads the list as soon as access is granted, so there's no need to press Try Again.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.1.0",
@@ -59,7 +62,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Traybar 1.1.0 is built with all three features, and the QStore checker says it's ready to publish. I tested the fuzzy search on sample words, but I haven't tried the notch detection or the item shortcuts in the running app.\nMemory (#7): adding CPU and memory per app wouldn't make Traybar heavier. The numbers would be read only while the panel is open, costing a few KB, with nothing running in the background. I didn't add it this round.\nBehind the notch: icons that macOS hides behind the MacBook notch now appear in a \"Behind the Notch\" group, and Return opens them. The Raycast extension shows the same group.\n\u2022\tClicking where the notch is does nothing, so for these Traybar asks the app to open its menu directly and moves the popup to the top right.\n\u2022\tThe notch position logic was written without a notched display to test on. On a MacBook with the notch, check whether hidden icons actually show up in that group.\nSearch:\n\u2022\tTypos and shorthand: \"btry\" finds Battery, \"wifi\" finds Wi-Fi, \"cc\" finds Control Centre.\n\u2022\tFrequently used items rise to the top. The boost fades if you stop using an item.\n\u2022\tRecent group: with an empty search, up to 5 items you opened lately appear at the top.\nItem shortcuts:\n\u2022\tPress \u2318K (or right-click) on an item, then choose Assign Shortcut\u2026. Settings opens with a recorder ready for that item.\n\u2022\tThe shortcut works even when the item is hidden, and shows next to the item in the list.\n\u2022\tSettings has a new Item Shortcuts section where you can change or remove them. A shortcut already in use is refused.\n\u2022\tIf an app's icon isn't in the menu bar when you press its shortcut, Traybar tells you so.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.1.1",
@@ -72,7 +76,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "\u2022 CPU and memory next to each app, so heavy menu bar apps stand out (busy ones turn orange). Read only while the panel is open.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.1.2",
@@ -85,7 +90,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "\u2022 System items such as Bluetooth, Clock, Wi-Fi, Battery and Control Centre now show their real macOS icons instead of a blank placeholder.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.2.0",
@@ -98,7 +104,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "\u2022 Search the menu commands of the app you were using: type \"export\" or \"new tab\" and press Return to run it.\n\u2022 Right-Click and Option-Click actions (\u2318K) for menu bar items, for the extra options many icons hide there.\n\u2022 Favorites: pin items to the top of the list with \u2318K \u203a Add to Favorites.\n\u2022 Hide from Traybar: drop items you never want in the list; bring them back in Settings.\n\u2022 The search panel is shorter, showing about 8 to 10 items.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.2.1",
@@ -111,7 +118,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "\u2022 \u2318K now shows actions inside the panel, like Raycast: type to filter, Return to run, Esc to go back to the list.\n\u2022 The first section heading no longer scrolls out of view.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.2.2",
@@ -124,7 +132,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "\u2022 \u2318K now lists the item's own menu entries (for apps that expose them), with their shortcuts, above Traybar's actions. Type to filter, Return to run.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.3.0",
@@ -137,7 +146,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "- \u2318K lists and runs the actions of menu bar apps that publish them (Scorecast, OneToggle, Smart Car, Dragminder, MuteMe), with their shortcuts and a checkmark on toggles that are on.\n- The \u2318K list scrolls to keep the selected action in view.\n- Up and Down always move the selection; the search field no longer takes the key press.\n- Fixed rows that stayed highlighted, or never lit up, after the search changed.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.4.0",
@@ -150,7 +160,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "- The \u2318K pane separates the app's own actions, under its icon and name, from Traybar's \"Menu Bar Item\" actions, which are dimmed with icons and shortcuts.\n- Grouped app actions get sub-headers (for example \"Settings \u203a General\") instead of repeating the path on every row; searching shows the full path again.\n- Traybar's Quit is hidden when the app already offers its own.\n- New shortcuts on the selected item, from the list or \u2318K: \u2318\u21b5 click, \u2303\u21b5 right-click, \u2325\u21b5 option-click, \u21e7\u2318F add or remove a favorite.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     }
   ],
   "icon": "icons/traybar.png"

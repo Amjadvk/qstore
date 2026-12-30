@@ -27,7 +27,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "First release. Browse, search, install and update; handles qstore:// links from the website.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.1.0",
@@ -40,7 +41,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "## 1.1.0\n\n### Added\n- **App details.** Click any app to see its full description, version history with release notes, and facts like size, publisher and which version you have installed. Previously the app was a list of Install buttons with no way to find out what anything did.\n- **Publishing from the app.** A Publish button opens a panel where you drag in your built `.app`, fill in what the command line would have asked, and it publishes for you. It detects whether the app is new or an update by its bundle id.\n\n### Notes\n- Publishing needs a QStore checkout on your Mac, since it builds, signs and pushes. You are asked for that folder once. Installing apps needs nothing.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.1.1",
@@ -53,7 +55,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "## 1.1.1\n\n### Fixed\n- Updating QStore from inside QStore closed the app instead of updating it. The app was quitting itself before it could finish replacing its own bundle; the swap is now handed to a helper that waits for the app to exit and then reopens it.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.1.2",
@@ -66,7 +69,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "## 1.1.2\n\n### Added\n- Updating QStore now asks first, and says that the app will close and reopen, instead of the window disappearing without explanation.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.2.0",
@@ -79,7 +83,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "## 1.2.0\n\n### Added\n- **Update an app from inside QStore.** The publish panel now opens on \"Update an app\": pick one from the list, see the version it will go to, and it builds the app from source and publishes it. No building it yourself and no dragging a file in.\n- Adding a brand-new app is still there, on the second tab.\n\n### Changed\n- Stale staging folders left by an interrupted install are cleared when the app opens.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.2.1",
@@ -92,7 +97,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "## 1.2.1\n\n### Fixed\n- Releasing QStore from the store's own tooling built the wrong version. Its build script was reading the version from a positional argument while everything else uses the environment, so it quietly produced 1.0.0 no matter what was asked for.\n\n### Added\n- Stale staging folders are now cleared on launch. An install interrupted part-way used to leave a full copy of an app behind in temporary storage.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.2.2",
@@ -105,7 +111,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "## 1.2.2\n\n### Fixed\n- A failed release showed a log that stopped mid-build, hiding the actual error. The panel now captures the end of the output and reports the exit status.\n- Builds launched from this app are given a UTF-8 locale. Without one, a build script containing accented characters or symbols in its messages could fail with a confusing \"unbound variable\" error that never happened in Terminal.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.3.0",
@@ -118,7 +125,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "## 1.3.0\n\n### Changed\n- App details now open in the same window, with a back button, instead of a separate panel. The awkward stacked Close and Open buttons are gone; Escape or the back control returns you to the list.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.4.0",
@@ -131,7 +139,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "## 1.4.0\n\n### Added\n- **Guided setup for publishing.** The Publish panel now checks what your Mac actually needs \u2014 the GitHub tool, the signing library, a GitHub sign-in, the store folder and your name \u2014 and shows which of them are missing rather than a list of instructions that may not apply.\n- One button writes a setup script covering only the missing pieces and opens it in Terminal, where the steps that need a password or a browser can work properly. Press Re-check when it finishes.\n\n### Notes\n- The store repo is private, so you also need to be added as a collaborator before the download step can succeed. The setup script says so if it fails there.\n- None of this is needed to install apps. It is only for publishing.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.5.0",
@@ -144,7 +153,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "## 1.5.0\n\n### Added\n- **Uninstall.** Installed apps now offer Uninstall on their page, and right-clicking any row gives Show in Finder and Move to Trash. Apps go to the Trash rather than being deleted, so a mistake is recoverable and you can put one back.\n\n### Changed\n- Setup no longer tells you to sign in to GitHub when you do not need to. It now tests whether your Mac can actually reach the store repo \u2014 through git credentials you already have, or an SSH key \u2014 and skips the sign-in and the GitHub tool entirely if so. It also clones over whichever of those already works.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.6.0",
@@ -157,7 +167,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "## 1.6.0\n\n### Added\n- When publishing fails, the app now offers to copy instructions for Claude instead of leaving you with a technical log. Paste them into Claude in your app's project and it will fix what the store needs \u2014 signing, version numbers, automatic updates \u2014 then come back and publish. The log is still there under Technical details if you want it.\n\n### Changed\n- Those instructions stop short of publishing. They make your app ready; you publish it here by dragging it in, as before.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.7.0",
@@ -170,7 +181,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Shows how many times each app has been downloaded, on the card and on the app's page. Installing counts; updating does not.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.8.0",
@@ -183,7 +195,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Fixes installed apps showing as not installed when the app's filename differs from its store name - they now offer Update and Uninstall correctly. Download counts also show in the list.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.9.0",
@@ -196,7 +209,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Publishing now offers to build only apps whose source is on this Mac, and the drag-in tab is clearer that it publishes updates as well as new apps.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.9.1",
@@ -209,7 +223,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Fixes an empty list in Publish, and makes installed apps recognised reliably - QStore now remembers where it put each app.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.9.2",
@@ -222,7 +237,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Publishing recognises an app whose bundle identifier changed between builds, instead of treating it as a brand new app.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.10.0",
@@ -235,7 +251,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Adds Copy diagnostics to the publish panel, so a problem on one Mac can be reported precisely. You can also point QStore at an app's project folder to build and publish it in one step.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.10.1",
@@ -248,7 +265,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "The publish panel now offers to set up one-step builds only for the apps you published.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.11.0",
@@ -261,7 +279,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Publishing now remembers the folder your app was built in, so building and publishing in one step starts working by itself. The folder picker is gone.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.11.1",
@@ -274,7 +293,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Publishing now updates the store tools first, so a checkout older than the app no longer fails with a confusing error.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.11.2",
@@ -287,7 +307,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "General improvements.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.12.0",
@@ -300,7 +321,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Adds a share button to each app's page, for passing a link to a colleague.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.13.0",
@@ -313,7 +335,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Fixes a failure when releasing an app whose project folder QStore learned. Publishing now shows who the release is credited to, and lets you change it.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.14.0",
@@ -326,7 +349,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Apps published from the terminal now remember where they were built, projects using build-app.sh are recognised, and Find my projects locates folders for apps published earlier.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.15.0",
@@ -339,7 +363,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "QStore can now tell you when an app you have installed gets a new version. Turn it on with the bell in the toolbar.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.16.0",
@@ -352,7 +377,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Update notifications are now on by default: QStore tells you when an app you have installed gets a new version.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.16.1",
@@ -365,7 +391,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Fixes update notifications not starting. They begin working after your next login.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.17.0",
@@ -378,7 +405,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "You can now remove an app you published yourself, from its page in the store.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.17.1",
@@ -391,7 +419,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Fixes a crash when opening the publish panel. It is now called App Management, and lets you remove an app you published.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.17.2",
@@ -404,7 +433,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Clearer names in App Management: Push Update, Upload a Build, Remove App.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.18.0",
@@ -417,7 +447,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "App Management is now a screen in the app rather than a popup, and the tabs read Push Update, Publish New App and Remove App.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "1.19.0",
@@ -430,7 +461,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "The toolbar button now reads App Management, and QStore shows its logo briefly while it starts.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.0",
@@ -443,7 +475,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Short version numbers from here on, and a quicker splash.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.1",
@@ -456,7 +489,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "About now shows just the version.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.2",
@@ -469,7 +503,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "A darker, frosted look for the store.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.3",
@@ -482,7 +517,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Install is green, destructive actions are the only red ones, and the search field matches the window.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.4",
@@ -495,7 +531,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "The window is one surface now, and the note fields match the rest of it.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.5",
@@ -508,7 +545,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "Search puts the closest match first, and the title bar keeps its colour when you switch back to QStore.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.6",
@@ -521,7 +559,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "The title bar keeps its colour when you switch back to QStore.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.7",
@@ -534,7 +573,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "### Changed\n- Release notes now render properly. Bullets, headings and bold from a CHANGELOG.md show as formatting rather than raw text, on the store page, in version history and in the update prompt.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.8",
@@ -547,7 +587,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "### Fixed\n- Pasting a changelog keeps its bullets. Copying a rendered list from a chat or a browser used to drop the markers, leaving one run-on block; the list now survives the paste.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "2.9",
@@ -560,7 +601,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "### Changed\n- QStore no longer lists itself among the apps. A new version now appears as a banner at the top with Update and Restart, and the website leads with a get-started strip instead of a card in the grid.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "3.0",
@@ -573,7 +615,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "## Fixed\n\n- On a Mac set to Light appearance the app page was unreadable \u2014 black text on the store's own dark background. QStore now has a proper light mode and follows whatever your Mac is set to.\n- The changelog field in App Management was an invisible white-on-white box in Light.\n- App Management offered \"2.9 \u2192 2.10\" for a release that was always going to publish as 3.0.\n- Building an app from App Management could fail inside the Swift standard library on a Mac whose Command Line Tools and Xcode are different versions.\n\n## New\n\n- A NEW tag on any app you have not opened yet. It clears the moment you open that app's page.\n- The list now shows the newest app first instead of alphabetically, so anything new is at the top.\n- Publishing now shows the QStore mark filling in block by block as it works, rather than a scrolling terminal log. The log is still there, under Details.",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadk@qburst.com"
+      "publishedByEmail": "amjadk@qburst.com",
+      "assetTag": "app-files"
     },
     {
       "version": "3.1",
@@ -586,7 +629,8 @@
       "minimumSystemVersion": "13.0",
       "notes": "## Fixed\n\n- The publishing animation looked stuck on its first block for most of a publish. A light now travels round the four blocks continuously while it works.\n- The inside of the bag in that animation spilled onto the Q. It now follows the logo's real outline.\n- Push Update no longer skips a version when a previous publish failed to push. It finishes the stranded release first instead of asking for the next number.\n- When GitHub refuses a publish, the message now says which account it saw and how to switch, instead of just \"Repository not found\".",
       "publishedBy": "Amjad VK",
-      "publishedByEmail": "amjadvktdr@gmail.com"
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     }
   ]
 }

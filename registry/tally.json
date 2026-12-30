@@ -20,7 +20,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "First release. Menu bar agent, microphone/camera/calendar/app sensing, meeting detection for Zoom, Teams and Google Meet, and QR pairing for the iPhone panel.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "0.2",
@@ -33,7 +34,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Adds an app icon and Sparkle in-app updates. Future versions install themselves instead of needing a manual reinstall.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "0.3",
@@ -46,7 +48,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "New WORKING status, shown while Figma is the app in front. It is frontmost-only on purpose \u2014 leaving Figma open all day should not claim you are working in it.\n\nApp rules moved into the shared framework and are now matched by a pure function, so 'running' and 'in front' are covered by tests rather than by hand.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "0.4",
@@ -59,7 +62,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Focus sessions now report their start, so paired panels can fill the sign as the session runs.\n\nCalendar meetings show who you're with \u2014 the attendees' names on a small call, the meeting title on a big one.\n\nNew, opt-in: 'Name who I'm on a call with' reads the call window's title (Accessibility) to name the person on an ad-hoc Zoom/Meet/Teams call, falling back to the app name when the title has nothing usable.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     },
     {
       "version": "0.5",
@@ -72,7 +76,8 @@
       "minimumSystemVersion": "14.0",
       "notes": "Names who you're on an ad-hoc Zoom call with: when the window title has no name, Tally snapshots the Zoom window and reads the participant tiles (opt-in; asks for Screen Recording). Meet and Teams still use the window title.",
       "publishedBy": "Akhil Chandran",
-      "publishedByEmail": "akhil.chandran.thottathil@gmail.com"
+      "publishedByEmail": "akhil.chandran.thottathil@gmail.com",
+      "assetTag": "app-files"
     }
   ],
   "icon": "icons/tally.png"
