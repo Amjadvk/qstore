@@ -138,6 +138,19 @@
       "notes": "- Deep Space has a second view. On about one day in three Clawper sits on a pile of ice in the rings of a giant planet, with slow whirls in its clouds, long shadows in the evening, and only a thin sunlit edge at night. Move the pointer through the ice near you: the pieces drift apart, bump into each other and settle again.\n- When the scene runs across two or more screens, the room around the Rainy Window goes on, with Clawper's raincoat and umbrella, a shelf, plants and a blanket.\n- On battery, or when your Mac runs hot, the High setting draws a slightly smaller picture. It is hard to see, and the graphics chip often needs less than half the power.",
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadvktdr@gmail.com"
+    },
+    {
+      "version": "3.6.0",
+      "build": "2612301738",
+      "date": "2026-12-30T12:13:33+00:00",
+      "file": "clawper-3.6.0.zip",
+      "length": 23015384,
+      "sha256": "f9047c7286484fcce9c19049840e220dd5e996e70929c22f6cc24180db28f39a",
+      "edSignature": "eOBrMH0ZBZ1rmH+07m5LInIWqkX6SvP+R3dJw7sArGUv4ceK7oAjpeat9Q6bOebKb7XAbZLthFPg8KelyHhlCg==",
+      "minimumSystemVersion": "13.0",
+      "notes": "- A new place: the Forgotten Field. An old paddy field at the edge of the jungle, and in the middle of it a sports car somebody left there many years ago, with moss, creepers and a broken wing. Clawper sits on the bonnet.\n- The wind runs over the rice in waves, and your pointer leaves a path through it that slowly stands up again. An egret, a frog and a water buffalo come by. On a rare night, one of the old lamps opens.\n- A place chosen in the menu now stays for its full time. Sometimes it was left again after about a minute.",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com"
     }
   ],
   "icon": "icons/clawper.png"
