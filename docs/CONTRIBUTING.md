@@ -4,10 +4,9 @@ For QBurst developers who have built a Mac app and want colleagues to install it
 
 ## First time
 
-**Before anything else: you need access to the store repo.** It is private, so
-ask the maintainer to add you as a collaborator. Without that, cloning fails
-with `Repository not found` — GitHub reports private repos you cannot see as
-missing rather than forbidden, so it reads like a typo when it is not.
+**Before anything else: you need write access to the store repo.** Anyone can
+clone it, because it is public, but publishing pushes to it. Ask the maintainer
+to add you as a collaborator.
 
 ```bash
 brew install gh
@@ -18,8 +17,8 @@ python3 -m pip install --user cryptography
 gh auth login
 ```
 
-Pick **GitHub.com**, then **HTTPS**, and authenticate in the browser. The repo
-is private, so the clone below does not work until this is done.
+Pick **GitHub.com**, then **HTTPS**, and authenticate in the browser. The
+clone works without this; publishing does not.
 
 ```bash
 gh repo clone <owner>/qstore
@@ -239,7 +238,7 @@ signed by *Apple*, which is what the $99/year buys.
 
 | Symptom | Cause |
 |---|---|
-| `Repository not found` on clone | The repo is private and you have no access, or you have not run `gh auth login`. It is not a typo. |
+| `Repository not found` on clone | You are signed in to GitHub as a different account, or the address is wrong. Check with `gh auth status`. |
 | `already published` | Bump `CFBundleVersion`, or pass `--force` to replace |
 | App missing from the store | It was published unsigned — run `./bin/qstore sign` then `deploy` |
 | `Set your git identity first` | Run the two `git config` commands above |

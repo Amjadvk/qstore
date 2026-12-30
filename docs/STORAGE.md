@@ -1,24 +1,37 @@
 # Storage: where the .zip archives live
 
-The store site is tiny — around 350 KB including fonts and the logo. The app
-archives are the only thing that grows, and they are the only thing that runs
-into a limit.
+**App archives live on GitHub Releases, in this repo**, on a release tagged
+`app-files`. The store site itself stays on Cloudflare Pages. It is free, needs
+no card, and takes files up to 2 GB.
 
-## The limit you will actually hit
+- `qstore ship` uploads the new archive and checks its SHA-256 *before* pushing,
+  so the store never lists a download that is not there.
+- Each release in `registry/` records where its archive went as `assetTag`.
+- A Mac with no GitHub sign-in that can upload sends the archive through git
+  instead, and CI uploads it. That route is limited to 100 MB.
+- A file already on GitHub is never replaced. Republishing a version with
+  different contents uploads it under a new name.
+- One GitHub release holds 1,000 files. When it is full, `app-files-2` is started
+  automatically. Nothing already published moves.
+- Old `/downloads/...` links redirect to the new address.
 
-**Cloudflare Pages rejects any single file over 25 MiB.** From their docs: *"The
-maximum file size for a single Cloudflare Pages site asset is 25 MiB."*
+This only works while the repo is **public**. Making it private would break
+every install and update, because GitHub serves private files through links that
+expire.
 
-Most real `.app` bundles are 20–150 MB, so this bites on your first real app,
-not later. There is no total-storage cap to worry about — Pages does not publish
-one, and the file *count* cap (20,000 on the free plan) is thousands of releases
-away.
+```bash
+./bin/qstore storage          # what is configured, and does it work
+./bin/qstore upload           # send anything not uploaded yet
+./bin/qstore verify --remote  # download every archive and check it
+```
 
-There is a second, independent ceiling: `artifacts/` is committed to git, and
-**GitHub hard-rejects any file over 100 MB**, with repo size warnings past 1 GB.
+The rest of this page is background: the limits, and the alternatives.
 
-`qstore publish` warns as soon as an archive crosses 25 MiB, rather than letting
-you discover it as an opaque deploy failure.
+## Why not Cloudflare Pages alone
+
+Cloudflare Pages rejects any single file over 25 MiB, and one oversized file
+fails the deploy for the whole store. Separately, anything committed to git is
+capped at 100 MB by GitHub.
 
 ## The fix: one config key
 
@@ -61,15 +74,12 @@ That third point is what disqualifies most consumer file-sharing services.
 
 ## Options, ranked for this store
 
-### 0. Do nothing — Cloudflare Pages, free, no card
+### 0. Cloudflare Pages alone, free, no card
 
-Where the store is today. Free, no payment method, works from anywhere over
-HTTPS. The only constraint is 25 MiB per file, which nothing here is close to.
+Where the store was until December 2026. Free, no payment method, works from anywhere over
+HTTPS. The only constraint is 25 MiB per file.
 
-**Stay here until an app actually exceeds 25 MiB.** Everything below is for that
-day, not before it.
-
-### 1. GitHub Releases on a public repo — the card-free option
+### 1. GitHub Releases on a public repo — in use
 
 The only option that is genuinely free with **no payment method at all** and
 still meets all three requirements above.
@@ -82,8 +92,8 @@ do not count against repo size.
 {
   "artifactStore": {
     "backend": "gh-release",
-    "repo": "Amjadvk/qstore-artifacts",
-    "tag": "artifacts"
+    "repo": "Amjadvk/qstore",
+    "tag": "app-files"
   }
 }
 ```
@@ -99,12 +109,9 @@ expects.
 ./bin/qstore deploy
 ```
 
-**The trade-off, stated plainly: the compiled binaries become publicly
-downloadable by anyone who knows the URL.** Your source repo stays private —
-this is a second, separate repo holding only the archives. Whether that is
-acceptable depends on the apps. It is fine for internal productivity tools; it
-is not fine for anything with embedded secrets, credentials, or customer data.
-Nothing should have those baked in anyway, but this makes it consequential.
+**The trade-off: anyone can download the archives.** That was already true, since
+this repo and the site are both public. Never build secrets, credentials or
+customer data into an app.
 
 `qstore upload` and `qstore storage` both **refuse to run if the repo is not
 public**, because assets on a private repo are served through expiring signed

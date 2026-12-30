@@ -7,9 +7,9 @@
   "baseUrl": "https://qstore.pages.dev",
   "artifactBaseUrl": "",
   "artifactStore": {
-    "backend": "",
-    "repo": "",
-    "tag": "artifacts",
+    "backend": "gh-release",
+    "repo": "Amjadvk/qstore",
+    "tag": "app-files",
     "bucket": "",
     "endpoint": "",
     "region": ""

@@ -87,6 +87,15 @@ jobs:
         if: env.IS_RELEASE == 'true'
         run: ./bin/qstore sign
 
+      - name: Upload any archive that arrived through git
+        # Usually nothing: `qstore ship` uploads before it pushes. This covers a
+        # publisher whose Mac has no GitHub sign-in that can upload, or whose
+        # QStore is older than the move to GitHub. Only the repo's own token.
+        if: env.IS_RELEASE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./bin/qstore upload
+
       - name: Commit the signatures back
         # Without this the signature lives only in this throwaway workspace. The
         # store looked right because CI happened to deploy last, but the registry
@@ -100,7 +109,7 @@ jobs:
         if: env.IS_RELEASE == 'true'
         run: |
           if git diff --quiet -- registry; then
-            echo "Nothing newly signed."
+            echo "Nothing newly signed or uploaded."
             exit 0
           fi
           git config user.name "QStore CI"

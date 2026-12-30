@@ -16,10 +16,10 @@
 /apps/*/install.sh
   Cache-Control: no-cache, must-revalidate
 
-# Archives are immutable - their name contains the version - so let them cache
-# hard. This is what keeps repeat installs fast.
+# Archives live on GitHub; most of these paths only redirect there. Cached
+# briefly, so a link that moves is not remembered for a year.
 /downloads/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=3600
 
 # Fonts and the logo never change without a new filename either.
 /assets/*

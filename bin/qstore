@@ -287,19 +287,17 @@ def ed_verify(path: Path, signature: str) -> bool:
 # requires.
 
 
-def gh_release_base(store: dict) -> str:
+def gh_release_base(store: dict, tag: str = "") -> str:
     """The public, non-expiring download prefix for a GitHub release.
 
     Assets of a release on a *public* repo are served from a permanent CDN URL
     with no auth and no expiry, which is exactly what Sparkle and the installer
-    need. Everything hangs off one rolling tag so the URL keeps the
-    <base>/<filename> shape the rest of the pipeline assumes.
+    need.
     """
     repo = store.get("repo", "").strip("/")
-    tag = store.get("tag", "artifacts")
     if not repo:
         return ""
-    return f"https://github.com/{repo}/releases/download/{tag}"
+    return f"https://github.com/{repo}/releases/download/{tag or store.get('tag', 'artifacts')}"
 
 
 def storage_config(cfg: dict) -> dict:
@@ -333,6 +331,340 @@ def resolve_artifact_base(cfg: dict) -> str:
     if store["backend"] == "gh-release":
         return gh_release_base(store)
     return ""
+
+
+# GitHub allows 1,000 assets on one release. Past that, new archives go to a
+# second release with "-2" on the tag, and so on. Each registry entry records the
+# tag its archive went to, so older links never move.
+GH_ASSETS_PER_RELEASE = 1000
+GH_ASSET_LIMIT = 2 * 1024 ** 3
+# What git itself will accept. Only matters when an archive has to travel
+# through git because this Mac could not upload it.
+GIT_FILE_LIMIT = 100 * 1000 * 1000
+
+
+class NoUploadAccess(Exception):
+    """Nothing on this Mac can upload to the store's release."""
+
+
+def archive_limit(cfg: dict) -> int:
+    """The largest archive the configured host will serve."""
+    if resolve_artifact_base(cfg):
+        return GH_ASSET_LIMIT
+    return SITE_HOST_FILE_LIMIT
+
+
+def uses_gh_release(cfg: dict) -> bool:
+    return (not cfg.get("artifactBaseUrl")
+            and storage_config(cfg)["backend"] == "gh-release")
+
+
+def release_url(cfg: dict, release: dict) -> str:
+    """Where this release's archive is downloaded from.
+
+    Per release, not per store: an archive is on GitHub only once its upload has
+    been checked, which is what `assetTag` records. Until then it is served from
+    the site, as everything used to be.
+    """
+    if uses_gh_release(cfg):
+        tag = release.get("assetTag")
+        if tag:
+            base = gh_release_base(storage_config(cfg), tag)
+            return f"{base}/{urllib.parse.quote(release['file'])}"
+        return f"{cfg['baseUrl']}/downloads/{release['file']}"
+    base = resolve_artifact_base(cfg) or f"{cfg['baseUrl']}/downloads"
+    return f"{base}/{release['file']}"
+
+
+def gh_request(method: str, url: str, token: str = "", body=None,
+               length: int = 0, timeout: int = 60) -> tuple:
+    """Call the GitHub API. Returns (status, parsed JSON). Status 0 is offline."""
+    if url.startswith("/"):
+        url = "https://api.github.com" + url
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/vnd.github+json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    if isinstance(body, (dict, list)):
+        body = json.dumps(body).encode()
+        headers["Content-Type"] = "application/json"
+    elif body is not None:
+        headers["Content-Type"] = "application/zip"
+        headers["Content-Length"] = str(length)
+    request = urllib.request.Request(url, data=body, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            raw, status = response.read(), response.status
+    except urllib.error.HTTPError as exc:
+        raw, status = exc.read(), exc.code
+    except (urllib.error.URLError, OSError) as exc:
+        return 0, {"message": str(getattr(exc, "reason", exc))}
+    try:
+        return status, json.loads(raw) if raw else {}
+    except ValueError:
+        return status, {"message": raw[:200].decode("utf-8", "replace")}
+
+
+def gh_token_candidates(repo: str) -> list:
+    """Credentials this Mac already has for GitHub, most specific first.
+
+    The GitHub CLI is not required to publish - setup skips it when git can
+    already reach the repo - so git's own saved sign-in is used as well.
+    """
+    found = []
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never",
+               GIT_ASKPASS="/usr/bin/true", SSH_ASKPASS="/usr/bin/true")
+    # The app starts with a bare PATH, which has no Homebrew in it.
+    gh = (shutil.which("gh") or shutil.which(
+        "gh", path="/opt/homebrew/bin:/usr/local/bin"))
+
+    def attempt(cmd, stdin=None):
+        try:
+            out = subprocess.run(cmd, input=stdin, capture_output=True, text=True,
+                                 env=env, cwd=str(ROOT), timeout=20)
+        except (OSError, subprocess.TimeoutExpired):
+            return ""
+        return out.stdout if out.returncode == 0 else ""
+
+    if gh:
+        # Several accounts can be signed in; the repo owner's is the likely one.
+        found.append(attempt([gh, "auth", "token", "--user", repo.split("/")[0]]))
+        found.append(attempt([gh, "auth", "token"]))
+    filled = attempt(["git", "credential", "fill"],
+                     f"protocol=https\nhost=github.com\npath={repo}.git\n\n")
+    for line in filled.splitlines():
+        if line.startswith("password="):
+            found.append(line[len("password="):])
+    unique = []
+    for token in (t.strip() for t in found):
+        if token and token not in unique:
+            unique.append(token)
+    return unique
+
+
+def gh_upload_token(repo: str) -> str:
+    """A credential that can write to the repo, or NoUploadAccess."""
+    supplied = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if supplied:
+        return supplied
+    for token in gh_token_candidates(repo):
+        status, info = gh_request("GET", f"/repos/{repo}", token)
+        if status == 0:
+            raise Fail(f"Could not reach GitHub: {info.get('message')}\n"
+                       "Nothing was published. Check the connection and run the "
+                       "same command again.")
+        if status == 200 and (info.get("permissions") or {}).get("push"):
+            return token
+    raise NoUploadAccess()
+
+
+class GitHubRelease:
+    """The rolling releases holding the store's archives."""
+
+    def __init__(self, cfg: dict):
+        store = storage_config(cfg)
+        self.repo, self.tag = store["repo"], store["tag"]
+        if not self.repo:
+            raise Fail("artifactStore.repo is not set in config.json.")
+        self.token = gh_upload_token(self.repo)
+        status, info = self.call("GET", f"/repos/{self.repo}")
+        if status != 200:
+            raise Fail(f"Cannot see {self.repo} on GitHub (HTTP {status}).")
+        if info.get("private"):
+            raise Fail(
+                f"{self.repo} is private. Files on a private repo are served "
+                "through links that expire, so installs and updates would break.")
+        self.releases = self._load()
+
+    def call(self, method, path, body=None, **kw):
+        return gh_request(method, path, self.token, body, **kw)
+
+    def _pages(self, path):
+        items, page = [], 1
+        while True:
+            status, batch = self.call("GET", f"{path}?per_page=100&page={page}")
+            if status != 200:
+                raise Fail(f"GitHub did not list {path} (HTTP {status}): "
+                           f"{batch.get('message', '')}")
+            items += batch
+            if len(batch) < 100:
+                return items
+            page += 1
+
+    def _load(self) -> list:
+        """[number, tag, release id, {name: asset}], oldest first."""
+        pattern = re.compile(re.escape(self.tag) + r"(?:-(\d+))?$")
+        out = []
+        for rel in self._pages(f"/repos/{self.repo}/releases"):
+            match = pattern.match(rel["tag_name"])
+            if match and not rel.get("draft"):
+                assets = {a["name"]: a for a in self._pages(
+                    f"/repos/{self.repo}/releases/{rel['id']}/assets")}
+                out.append([int(match.group(1) or 1), rel["tag_name"],
+                            rel["id"], assets])
+        return sorted(out, key=lambda r: r[0])
+
+    def find(self, name: str) -> tuple:
+        for _, tag, _, assets in self.releases:
+            if name in assets:
+                return tag, assets[name]
+        return "", {}
+
+    def _open_release(self) -> list:
+        """The newest release with room in it, created when there is none."""
+        if self.releases and len(self.releases[-1][3]) < GH_ASSETS_PER_RELEASE:
+            return self.releases[-1]
+        number = self.releases[-1][0] + 1 if self.releases else 1
+        tag = self.tag if number == 1 else f"{self.tag}-{number}"
+        status, rel = self.call("POST", f"/repos/{self.repo}/releases", {
+            "tag_name": tag, "name": f"QStore app archives {number}",
+            "body": "The app archives QStore installs from. Managed by `qstore`; "
+                    "do not edit by hand.",
+            "make_latest": "false",
+        })
+        if status != 201:
+            raise Fail(f"Could not create the '{tag}' release (HTTP {status}): "
+                       f"{rel.get('message', '')}")
+        ok(f"created release '{tag}'")
+        self.releases.append([number, tag, rel["id"], {}])
+        return self.releases[-1]
+
+    @staticmethod
+    def matches(asset: dict, digest: str) -> bool:
+        return (asset.get("state") == "uploaded"
+                and asset.get("digest") == f"sha256:{digest}")
+
+    def put(self, src: Path, digest: str) -> tuple:
+        """Upload one archive. Returns (tag, asset name, was it sent).
+
+        A finished file is never replaced. The live store may be handing out
+        that exact link with the old checksum, so different bytes under the same
+        name go up under a new name instead.
+        """
+        name = src.name
+        for name in (src.name, f"{src.stem}-{digest[:8]}{src.suffix}"):
+            tag, asset = self.find(name)
+            if not asset:
+                break
+            if self.matches(asset, digest):
+                return tag, name, False
+            if asset.get("state") != "uploaded":
+                self.remove(name)   # an upload that was cut off half way
+                break
+        else:
+            raise Fail(f"{name} is already on GitHub with different contents.")
+
+        target = self._open_release()
+        size = src.stat().st_size
+        url = (f"https://uploads.github.com/repos/{self.repo}/releases/{target[2]}"
+               f"/assets?name={urllib.parse.quote(name)}")
+        for attempt in range(3):
+            with src.open("rb") as handle:
+                status, asset = self.call("POST", url, handle, length=size,
+                                          timeout=900)
+            if status == 201 and self.matches(asset, digest):
+                target[3][name] = asset
+                return target[1], name, True
+            if status in (401, 403, 404):
+                raise NoUploadAccess()
+            # Either it was cut off, or somebody (CI, usually) got there first.
+            self.releases = self._load()
+            tag, existing = self.find(name)
+            if existing and self.matches(existing, digest):
+                return tag, name, False
+            if existing and existing.get("state") != "uploaded":
+                self.remove(name)
+            target = next(r for r in self.releases if r[2] == target[2])
+        raise Fail(f"Uploading {name} to GitHub failed (HTTP {status}): "
+                   f"{asset.get('message', 'the uploaded file did not match')}\n"
+                   "Nothing was published. Run the same command again.")
+
+    def remove(self, name: str) -> bool:
+        for _, _, _, assets in self.releases:
+            if name in assets:
+                status, _ = self.call(
+                    "DELETE", f"/repos/{self.repo}/releases/assets/{assets[name]['id']}")
+                if status in (204, 404):
+                    del assets[name]
+                    return True
+        return False
+
+
+def upload_release(remote: GitHubRelease, release: dict) -> bool:
+    """Upload one release's archive and record where it went."""
+    src = ROOT / "artifacts" / release["file"]
+    if sha256_file(src) != release.get("sha256"):
+        raise Fail(f"{src.name} does not match its recorded sha256. "
+                   "Refusing to upload a modified archive.")
+    tag, name, sent = remote.put(src, release["sha256"])
+    if name != src.name:
+        # Copied, not moved: another entry or git may still know the old name.
+        shutil.copy2(src, src.with_name(name))
+        release["file"] = name
+    release["assetTag"] = tag
+    return sent
+
+
+def store_archive(cfg: dict, app_id: str) -> list:
+    """Get the newest archive somewhere the store can serve it from.
+
+    Returns the paths to commit beside the registry entry. Normally that is
+    nothing: the archive goes to GitHub. When this Mac has no credential that
+    can upload, the archive travels through git instead and CI uploads it.
+    """
+    reg_path = registry_path(app_id)
+    app = read_json(reg_path)
+    latest = sorted_releases(app)[0]
+    artifact = ROOT / "artifacts" / latest["file"]
+    if uses_gh_release(cfg) and not latest.get("assetTag"):
+        if not artifact.exists():
+            raise Fail(f"Artifact missing: artifacts/{latest['file']}")
+        say("sending the archive to GitHub")
+        try:
+            upload_release(GitHubRelease(cfg), latest)
+        except NoUploadAccess:
+            if artifact.stat().st_size > GIT_FILE_LIMIT:
+                raise Fail(
+                    f"{artifact.name} is {human_size(artifact.stat().st_size)}, "
+                    "and nothing on this Mac can upload\nit to GitHub. Sign in "
+                    "and run the same command again:\n  brew install gh\n"
+                    "  gh auth login")
+            warn("This Mac cannot upload to GitHub itself, so the store will do it.")
+            return [artifact]
+        write_json(reg_path, app)
+        artifact = ROOT / "artifacts" / latest["file"]
+        ok(f"archive stored on GitHub ({human_size(latest['length'])})")
+    # Until archives are gitignored they are committed as well, so a colleague
+    # whose QStore predates this still builds a complete store.
+    ignored = subprocess.run(
+        ["/usr/bin/git", "check-ignore", "-q", "--no-index", str(artifact)],
+        cwd=str(ROOT)).returncode == 0
+    return [artifact] if artifact.exists() and not ignored else []
+
+
+def fetch_archive(cfg: dict, release: dict) -> Path:
+    """The local copy of an archive, downloaded and checked if there is none."""
+    dest = ROOT / "artifacts" / release["file"]
+    if dest.exists() or not (uses_gh_release(cfg) and release.get("assetTag")):
+        return dest
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    partial = dest.with_name(dest.name + ".part")
+    download(release_url(cfg, release), partial)
+    if sha256_file(partial) != release.get("sha256"):
+        partial.unlink()
+        raise Fail(f"{dest.name}: the copy on GitHub does not match the registry.")
+    partial.rename(dest)
+    return dest
+
+
+def download(url: str, dest: Path) -> None:
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response, \
+                dest.open("wb") as out:
+            shutil.copyfileobj(response, out, 1 << 20)
+    except (urllib.error.URLError, OSError) as exc:
+        dest.unlink(missing_ok=True)
+        raise Fail(f"Could not download {url}: {exc}")
 
 
 def _sigv4(store: dict, method: str, key: str, payload_sha: str,
@@ -723,12 +1055,10 @@ def cmd_publish(args) -> None:
 
     # Caught here rather than at deploy time, where it surfaces as an opaque
     # upload failure with no hint about what to do.
-    if length > SITE_HOST_FILE_LIMIT and not resolve_artifact_base(cfg):
-        warn(f"This is over the {human_size(SITE_HOST_FILE_LIMIT)} per-file limit "
-             "on Cloudflare Pages.")
-        warn("The store will build, but `qstore deploy` will reject this file.")
-        warn("Set artifactBaseUrl in config.json to serve archives from object")
-        warn("storage instead - see docs/STORAGE.md. Nothing else changes.")
+    if length > archive_limit(cfg):
+        warn(f"This is over the {human_size(archive_limit(cfg))} per-file limit "
+             "of the store's host.")
+        warn("It cannot be served - see docs/STORAGE.md.")
 
     # 3. Integrity. The EdDSA signature is what lets Sparkle trust an update
     #    from an app Apple has never notarized. Contributors usually do not hold
@@ -794,11 +1124,12 @@ def cmd_publish(args) -> None:
     # publish overwrote the bytes, and the first entry's hash no longer described
     # anything that existed - which is exactly what `verify` is there to catch,
     # and it failed the whole store's CI until the stale entry was removed.
-    superseded = release["file"]
+    #
+    # Matched on the version, not the filename: a replaced archive that was
+    # already on GitHub goes up under a new name, so names no longer collide.
     app["releases"] = [
         r for r in app["releases"]
-        if not (r.get("version") == version and str(r.get("build")) == build)
-        and r.get("file") != superseded
+        if r.get("version") != version and r.get("file") != filename
     ]
     app["releases"].append(release)
     if info.get("CFBundleIdentifier"):
@@ -1319,13 +1650,21 @@ def preflight(cfg: dict, bundle: Path, app_id: str = "", launch: bool = True) ->
                   "until a maintainer runs `qstore sign && qstore deploy`."))
 
     # --- size -------------------------------------------------------------
-    total = sum(f.stat().st_size for f in bundle.rglob("*") if f.is_file())
-    if total > SITE_HOST_FILE_LIMIT and not resolve_artifact_base(cfg):
-        add(Check("warn", "Size", human_size(total),
-                  f"Over the {human_size(SITE_HOST_FILE_LIMIT)} per-file limit on "
-                  "Cloudflare Pages. See docs/STORAGE.md."))
+    # The zip is what gets served, so it is what the limit applies to. An app
+    # is often twice the size of its archive, and judging the app raised a
+    # warning about files that would have gone through without trouble.
+    limit = archive_limit(cfg)
+    with tempfile.TemporaryDirectory(prefix="qstore-size-") as tmp:
+        probe = Path(tmp) / "app.zip"
+        make_zip(bundle, probe)
+        zipped = probe.stat().st_size
+    if zipped > limit:
+        add(Check("fail" if uses_gh_release(cfg) else "warn", "Download size",
+                  f"{human_size(zipped)} zipped",
+                  f"Over the {human_size(limit)} per-file limit of the store's "
+                  "host. See docs/STORAGE.md."))
     else:
-        add(Check("pass", "Size", human_size(total)))
+        add(Check("pass", "Download size", f"{human_size(zipped)} zipped"))
 
     # --- the one that matters most ---------------------------------------
     if launch:
@@ -1809,6 +2148,21 @@ def cmd_unpublish(args) -> None:
                    + (pull.stderr or pull.stdout).strip())
     run(["/usr/bin/git", "push", "origin", branch], cwd=str(ROOT))
     ok(f"pushed to {branch}")
+
+    # Last, once the store no longer points at them. Otherwise "removed" would
+    # leave every version downloadable by anyone holding the link.
+    hosted = [r["file"] for r in releases if r.get("assetTag")]
+    if hosted and uses_gh_release(cfg):
+        try:
+            remote = GitHubRelease(cfg)
+            gone = sum(remote.remove(f) for f in hosted)
+        except (NoUploadAccess, Fail):
+            gone = 0
+        if gone == len(hosted):
+            ok(f"removed {gone} download(s) from GitHub")
+        else:
+            warn(f"{len(hosted) - gone} download(s) are still on GitHub. Ask "
+                 "whoever runs the store to delete them.")
 
     build_dist(cfg)
     print()
@@ -2406,10 +2760,15 @@ def go_live(cfg: dict, app_id: str) -> None:
 
     app = read_json(registry_path(app_id))
     latest = sorted_releases(app)[0]
-    artifact = ROOT / "artifacts" / latest["file"]
 
     step("Publishing to the store")
-    to_stage = [str(registry_path(app_id)), str(artifact)]
+    archives = store_archive(cfg, app_id)
+    latest = sorted_releases(read_json(registry_path(app_id)))[0]
+    to_stage = [str(registry_path(app_id))]
+    if archives:
+        # -f because the archive may be gitignored and still have to go this way.
+        run(["/usr/bin/git", "add", "-f"] + [str(p) for p in archives],
+            cwd=str(ROOT))
     if (ROOT / "assets" / "icons").exists():
         to_stage.append(str(ROOT / "assets" / "icons"))
     run(["/usr/bin/git", "add"] + to_stage, cwd=str(ROOT))
@@ -2450,9 +2809,12 @@ def go_live(cfg: dict, app_id: str) -> None:
     ok(f"pushed to {branch}")
 
     # Deploy from here if this machine can; otherwise CI picks it up on push.
+    # When CI still has to upload the archive, a deploy from here would put out a
+    # store that cannot offer this release yet.
+    waiting_on_ci = uses_gh_release(cfg) and not latest.get("assetTag")
     npx = shutil.which("npx")
     deployed = False
-    if npx:
+    if npx and not waiting_on_ci:
         step("Deploying")
         build_dist(cfg)
         proc = subprocess.run(
@@ -2508,8 +2870,7 @@ def wait_until_live(cfg: dict, app_id: str, release: dict,
     """
     import time
 
-    base = resolve_artifact_base(cfg) or f"{cfg['baseUrl']}/downloads"
-    targets = [f"{base}/{release['file']}", f"{cfg['baseUrl']}/i/{app_id}"]
+    targets = [release_url(cfg, release), f"{cfg['baseUrl']}/i/{app_id}"]
     step("Waiting for the release to be reachable")
     for attempt in range(1, attempts + 1):
         missing = [url for url in targets if http_status(url) != 200]
@@ -2582,7 +2943,7 @@ def cmd_sign(args) -> None:
     the key as an encrypted secret. That keeps one copy of the key instead of
     one per contributor.
     """
-    load_config()
+    cfg = load_config()
     load_private_key()  # fail early with a useful message if absent
 
     signed = 0
@@ -2591,7 +2952,7 @@ def cmd_sign(args) -> None:
         for release in app["releases"]:
             if release.get("edSignature"):
                 continue
-            artifact = ROOT / "artifacts" / release.get("file", "")
+            artifact = fetch_archive(cfg, release)
             if not artifact.exists():
                 warn(f"{app['id']} {release.get('version')}: artifact missing, skipped")
                 continue
@@ -2656,10 +3017,6 @@ def cmd_submit(args) -> None:
     step(f"Submitting {app.get('name', app_id)} {latest['version']}")
     say(f"as {who['name']} <{who['email']}>")
 
-    artifact = ROOT / "artifacts" / latest["file"]
-    if not artifact.exists():
-        raise Fail(f"Artifact missing: artifacts/{latest['file']}")
-
     current = git("rev-parse", "--abbrev-ref", "HEAD")
     if current != branch:
         # Reuse the branch if a previous attempt already made it.
@@ -2671,7 +3028,11 @@ def cmd_submit(args) -> None:
 
     # Stage the whole icons folder: a previous publish may have left one behind
     # that belongs in the repo, and leaving it untracked breaks the next pull.
-    staged = [str(reg_path), str(artifact)]
+    archives = store_archive(cfg, app_id)
+    staged = [str(reg_path)]
+    if archives:
+        run(["/usr/bin/git", "add", "-f"] + [str(p) for p in archives],
+            cwd=str(ROOT))
     if (ROOT / "assets" / "icons").exists():
         staged.append(str(ROOT / "assets" / "icons"))
     run(["/usr/bin/git", "add"] + staged, cwd=str(ROOT))
@@ -2739,13 +3100,13 @@ def check_public_reads(cfg: dict) -> None:
     and still refuse anonymous reads, and that combination breaks every install
     and every Sparkle update while looking fine from the publisher's side.
     """
-    base = resolve_artifact_base(cfg)
-    artifacts = registry_artifacts()
-    if not (base and artifacts):
+    releases = [r for a in load_registry() for r in a["releases"]
+                if r.get("assetTag") or not uses_gh_release(cfg)]
+    if not (resolve_artifact_base(cfg) and releases):
         return
     print()
     step("Checking public read access")
-    probe = f"{base}/{artifacts[0].name}"
+    probe = release_url(cfg, releases[-1])
     status = http_status(probe, timeout=30)
     if status == 200:
         ok(f"HTTP 200  {probe}")
@@ -2774,10 +3135,12 @@ def cmd_storage(args) -> None:
         ("region", store["region"] or "-"),
         ("repo", store["repo"] or "-"),
         ("artifactBaseUrl", resolve_artifact_base(cfg) or "-"),
-        ("credentials",
-         ("set" if (store["keyId"] and store["appKey"]) else "MISSING")
-         + "  (QSTORE_S3_KEY_ID / QSTORE_S3_APP_KEY)"),
     ]
+    if store["backend"] != "gh-release":
+        rows.append((
+            "credentials",
+            ("set" if (store["keyId"] and store["appKey"]) else "MISSING")
+            + "  (QSTORE_S3_KEY_ID / QSTORE_S3_APP_KEY)"))
     width = max(len(k) for k, _ in rows)
     for label, value in rows:
         say(f"{label.ljust(width)}  {value}")
@@ -2785,28 +3148,20 @@ def cmd_storage(args) -> None:
     print()
 
     if store["backend"] == "gh-release":
-        gh = shutil.which("gh")
-        if not gh:
-            raise Fail("GitHub CLI not found. Install it: brew install gh")
-        if not store["repo"]:
-            raise Fail('artifactStore.repo is not set, e.g. "Amjadvk/qstore-artifacts".')
-
-        step("Checking the artifacts repo")
-        visibility = subprocess.run(
-            [gh, "repo", "view", store["repo"], "--json", "visibility",
-             "-q", ".visibility"],
-            capture_output=True, text=True,
-        ).stdout.strip().upper()
-        if not visibility:
-            raise Fail(f"Cannot see '{store['repo']}'. Create it, or check gh auth.")
-        if visibility == "PUBLIC":
-            ok(f"{store['repo']} is public - asset URLs are permanent")
-        else:
-            raise Fail(
-                f"'{store['repo']}' is {visibility}. Assets on a non-public repo "
-                "use expiring signed URLs, which break installs and updates.\n"
-                "Make it public, or choose another store."
-            )
+        try:
+            remote = GitHubRelease(cfg)
+        except NoUploadAccess:
+            raise Fail(f"Nothing on this Mac can upload to {store['repo']}. "
+                       "Sign in with: gh auth login")
+        ok(f"{remote.repo} is public and this Mac can upload to it")
+        for _, tag, _, assets in remote.releases:
+            ok(f"release '{tag}' holds {len(assets)} of "
+               f"{GH_ASSETS_PER_RELEASE} files")
+        waiting = [f"{a['id']} {r['version']}" for a in load_registry()
+                   for r in a["releases"] if not r.get("assetTag")]
+        if waiting:
+            warn(f"{len(waiting)} release(s) not uploaded yet - "
+                 "run ./bin/qstore upload")
         check_public_reads(cfg)
         return
 
@@ -2857,11 +3212,11 @@ def cmd_upload(args) -> None:
         warn("No artifact base URL resolves, so the store still expects archives")
         warn("on the site host. Uploading anyway.")
 
+    backend = args.backend or store["backend"]
     wanted = registry_artifacts()
-    if not wanted:
+    if not wanted and backend != "gh-release":
         raise Fail("No artifacts to upload.")
 
-    backend = args.backend or store["backend"]
     if backend == "s3":
         if not (store["keyId"] and store["appKey"]):
             raise Fail(
@@ -2884,60 +3239,29 @@ def cmd_upload(args) -> None:
             sent += 1
 
     elif backend == "gh-release":
-        gh = shutil.which("gh")
-        if not gh:
-            raise Fail("GitHub CLI not found. Install it: brew install gh")
-        repo = store["repo"]
-        tag = store["tag"]
-        if not repo:
-            raise Fail('artifactStore.repo is not set, e.g. "Amjadvk/qstore-artifacts".')
-
-        # A private repo serves release assets through expiring signed URLs,
-        # which cannot be baked into a static appcast. Fail loudly rather than
-        # publish a store whose downloads quietly 404 for everyone else.
-        visibility = subprocess.run(
-            [gh, "repo", "view", repo, "--json", "visibility", "-q", ".visibility"],
-            capture_output=True, text=True,
-        ).stdout.strip().upper()
-        if not visibility:
-            raise Fail(f"Cannot see repo '{repo}'. Create it first, or check gh auth.")
-        if visibility != "PUBLIC":
-            raise Fail(
-                f"Repo '{repo}' is {visibility}. Release assets on a non-public "
-                "repo are served via expiring signed URLs, so installs and "
-                "Sparkle updates would break.\n"
-                "Make it public, or pick a different artifact store."
-            )
-        ok(f"{repo} is public - asset URLs will be permanent")
-
-        # One rolling release holds every archive, keeping URLs at
-        # <base>/<filename>.
-        seen = subprocess.run(
-            [gh, "release", "view", tag, "--repo", repo, "--json", "assets",
-             "-q", ".assets[].name"],
-            capture_output=True, text=True,
-        )
-        if seen.returncode != 0:
-            run([gh, "release", "create", tag, "--repo", repo,
-                 "--title", "QStore artifacts",
-                 "--notes", "Application archives served to the QStore front end. "
-                            "Managed by `qstore upload`; do not edit by hand."])
-            ok(f"created release '{tag}'")
-            existing_assets = ""
-        else:
-            existing_assets = seen.stdout
-
-        step(f"Uploading {len(wanted)} archive(s) to {repo}@{tag}")
+        # Only what is not recorded as uploaded, so CI can run this every time.
+        apps = load_registry()
+        todo = [(app, r) for app in apps for r in sorted_releases(app)
+                if not r.get("assetTag")
+                and (ROOT / "artifacts" / r.get("file", "")).exists()]
         sent = skipped = 0
-        for src in wanted:
-            if src.name in existing_assets and not args.force:
-                say(f"skip  {src.name} (already there)")
-                skipped += 1
-                continue
-            run([gh, "release", "upload", tag, str(src),
-                 "--repo", repo, "--clobber"])
-            ok(f"sent  {src.name} ({human_size(src.stat().st_size)})")
-            sent += 1
+        if todo:
+            try:
+                remote = GitHubRelease(cfg)
+                step(f"Uploading {len(todo)} archive(s) to {remote.repo}")
+                for app, release in todo:
+                    if upload_release(remote, release):
+                        ok(f"sent  {release['file']} "
+                           f"({human_size(release['length'])})")
+                        sent += 1
+                    else:
+                        say(f"skip  {release['file']} (already there)")
+                        skipped += 1
+                    # Saved as it goes, so an interrupted run picks up here.
+                    write_json(registry_path(app["id"]), app)
+            except NoUploadAccess:
+                raise Fail(f"Nothing here can upload to {store['repo']}. "
+                           "Sign in with: gh auth login")
 
     elif backend == "r2-wrangler":
         # Uses the existing wrangler OAuth session, so no keys are needed.
@@ -3033,16 +3357,28 @@ def cmd_build(args) -> None:
 
 
 def cmd_verify(args) -> None:
-    load_config()
+    cfg = load_config()
+    if args.remote:
+        verify_remote(cfg)
+        return
     apps = load_registry()
     problems = 0
     pending = 0
     checked = 0
+    on_github = 0
     for app in apps:
         for release in sorted_releases(app):
             checked += 1
             label = f"{app['id']} {release.get('version')}"
             artifact = ROOT / "artifacts" / release.get("file", "")
+            # Already signed and already on GitHub: the upload was checked when
+            # its tag was recorded, so do not download the whole back catalogue
+            # on every run. `verify --remote` does exactly that when wanted.
+            if not artifact.exists() and release.get("edSignature") \
+                    and uses_gh_release(cfg) and release.get("assetTag"):
+                on_github += 1
+                continue
+            artifact = fetch_archive(cfg, release)
             if not artifact.exists():
                 warn(f"{label}: artifact missing ({release.get('file')})")
                 problems += 1
@@ -3065,10 +3401,44 @@ def cmd_verify(args) -> None:
     print()
     if problems:
         raise Fail(f"{problems} of {checked} releases failed verification.")
-    summary = f"All {checked} release(s) verified."
+    summary = f"All {checked - on_github} release(s) here verified."
+    if on_github:
+        summary += (f" {on_github} more are only on GitHub: "
+                    "./bin/qstore verify --remote checks those.")
     if pending:
         summary += f" {pending} awaiting signature."
     step(summary)
+
+
+def verify_remote(cfg: dict) -> None:
+    """Download every archive as a stranger would, and check each one."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    jobs = [(app["id"], r) for app in load_registry() for r in sorted_releases(app)]
+
+    def check(job):
+        app_id, release = job
+        label = f"{app_id} {release['version']}"
+        with tempfile.TemporaryDirectory(prefix="qstore-verify-") as tmp:
+            copy = Path(tmp) / "app.zip"
+            try:
+                download(release_url(cfg, release), copy)
+            except Fail as exc:
+                return label, str(exc)
+            if sha256_file(copy) != release.get("sha256"):
+                return label, "sha256 MISMATCH"
+            if release.get("edSignature") and not ed_verify(copy, release["edSignature"]):
+                return label, "EdDSA signature does not verify"
+        return label, ""
+
+    step(f"Downloading and checking {len(jobs)} archive(s)")
+    with ThreadPoolExecutor(6) as pool:
+        bad = [(label, why) for label, why in pool.map(check, jobs) if why]
+    for label, why in bad:
+        warn(f"{label}: {why}")
+    if bad:
+        raise Fail(f"{len(bad)} of {len(jobs)} downloads failed verification.")
+    step(f"All {len(jobs)} downloads match the registry.")
 
 
 def cmd_info(args) -> None:
@@ -3151,6 +3521,7 @@ def build_dist(cfg: dict) -> None:
     if artifact_base:
         ok(f"artifacts served from {artifact_base}")
     catalog_apps = []
+    moved = []
 
     for app in apps:
         releases = sorted_releases(app)
@@ -3160,10 +3531,6 @@ def build_dist(cfg: dict) -> None:
 
         published = []
         for release in releases:
-            src = ROOT / "artifacts" / release["file"]
-            if not src.exists():
-                warn(f"{app['id']} {release['version']}: artifact missing, skipped")
-                continue
             # One invariant worth keeping: nothing reaches the store unsigned.
             # Sparkle would reject it anyway, and a listing that cannot update
             # is worse than no listing.
@@ -3171,22 +3538,25 @@ def build_dist(cfg: dict) -> None:
                 warn(f"{app['id']} {release['version']}: unsigned, left out of the "
                      "store - run ./bin/qstore sign")
                 continue
-            if artifact_base:
-                # Served from object storage: deliberately not copied into
-                # dist/, so the site host never sees a file it would reject.
-                url = f"{artifact_base}/{release['file']}"
-            else:
+            url = release_url(cfg, release)
+            if url.startswith(f"{base}/downloads/"):
+                # Served by the site itself, so the archive has to be here.
+                src = ROOT / "artifacts" / release["file"]
+                if not src.exists():
+                    warn(f"{app['id']} {release['version']}: artifact missing, skipped")
+                    continue
+                if src.stat().st_size > SITE_HOST_FILE_LIMIT:
+                    # Left out rather than copied: one oversized file makes
+                    # Cloudflare reject the deploy for every app in the store.
+                    warn(f"{app['id']} {release['version']}: "
+                         f"{human_size(release['length'])} is too big for the site "
+                         "to serve, skipped - run ./bin/qstore upload")
+                    continue
                 dest = DIST / "downloads" / release["file"]
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(src, dest)
-                url = f"{base}/downloads/{release['file']}"
-                if release["length"] > SITE_HOST_FILE_LIMIT:
-                    warn(f"{app['id']} {release['version']}: "
-                         f"{human_size(release['length'])} exceeds the "
-                         f"{human_size(SITE_HOST_FILE_LIMIT)} per-file limit on "
-                         "Cloudflare Pages - deploy will reject it.")
-                    warn("  Fix: set artifactBaseUrl in config.json "
-                         "(see docs/STORAGE.md)")
+            elif url.startswith("https://github.com/"):
+                moved.append((release["date"], f"/downloads/{release['file']} {url} 302"))
             entry = dict(release)
             entry["url"] = url
             entry["sizeHuman"] = human_size(release["length"])
@@ -3271,6 +3641,14 @@ def build_dist(cfg: dict) -> None:
     if headers_src.exists():
         shutil.copy2(headers_src, DIST / "_headers")
         ok("_headers")
+
+    # Links from before archives moved to GitHub. One line per file, because a
+    # wildcard would also catch the files still served from here: Cloudflare
+    # follows a redirect even when the file exists. It allows 2,000 of these.
+    if moved:
+        newest = [line for _, line in sorted(moved, reverse=True)[:1900]]
+        (DIST / "_redirects").write_text("\n".join(newest) + "\n")
+        ok(f"_redirects ({len(newest)} old download links)")
 
     notfound_src = SITE / "404.html"
     if notfound_src.exists():
@@ -3651,6 +4029,8 @@ def main() -> int:
     p.set_defaults(func=cmd_serve)
 
     p = sub.add_parser("verify", help="re-check artifact hashes and signatures")
+    p.add_argument("--remote", action="store_true",
+                   help="download every archive from the store and check that")
     p.set_defaults(func=cmd_verify)
 
     p = sub.add_parser("info", help="show config and registry summary")
