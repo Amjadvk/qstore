@@ -155,6 +155,20 @@
       "publishedBy": "Amjad VK",
       "publishedByEmail": "amjadvktdr@gmail.com",
       "assetTag": "app-files"
+    },
+    {
+      "version": "2.4",
+      "build": "2701021239",
+      "date": "2027-01-02T07:11:14+00:00",
+      "file": "clonix-2.4.zip",
+      "length": 3338451,
+      "sha256": "cef384cc81c98b0bf8939719419901d52c8bfb1b9aca56865738ccd8db4436eb",
+      "edSignature": "wncD540LbxAvA6rh8sh4btq5aVI6yW2zV4A6aisbBjFmRBSjtNcfA6UHWz9jYyAlz/WvgBcMhA1n+FIEP24wBQ==",
+      "minimumSystemVersion": "14.0",
+      "notes": "- Clones now update even when reopened right after quitting\n- A clone keeps its working copy if an update can't be completed, and tries again",
+      "publishedBy": "Amjad VK",
+      "publishedByEmail": "amjadvktdr@gmail.com",
+      "assetTag": "app-files"
     }
   ]
 }
